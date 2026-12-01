@@ -31,7 +31,7 @@ public final class Payloads {
     /** One button press in a grave screen. */
     public record Action(int action, int grave, int index, String text) implements CustomPacketPayload {
         public static final int OPEN_MENU = 0, VIEW = 1, TAKE = 2, TAKE_ALL = 3, TELEPORT = 4, OPEN_TO_ALL = 5, REVOKE = 6,
-                RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10;
+                RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10, CRAFT = 11;
         public static final Type<Action> TYPE = typeOf("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of(
                 (b, p) -> { b.writeVarInt(p.action); b.writeVarInt(p.grave); b.writeVarInt(p.index); b.writeUtf(p.text, 32767); },

@@ -94,6 +94,7 @@ public final class ServerNet {
                 data.setDirty();
                 sendMenu(p);
             }
+            case Payloads.Action.CRAFT -> craft(p, a.text(), Math.max(1, Math.min(64, a.grave())));
             case Payloads.Action.SAVE_SETTINGS -> {
                 if (!admin) return;
                 GravesConfig.INSTANCE = GravesConfig.fromJson(a.text());
@@ -155,5 +156,32 @@ public final class ServerNet {
         Payloads.toClient.accept(p, new Payloads.View(g.id, g.ownerName, g.dimension, g.pos, (now - g.created) / 1200,
                 g.isProtected(now) ? (g.protectedUntil - now) / 1200 + 1 : 0, g.xpLevel, g.deathMessage, slots, items,
                 canTake, p.getUUID().equals(g.owner), p.hasPermissions(2), GraveManager.canTeleport(p, g)));
+    }
+
+    /** Quick craft from the Recipes tab: checked fully here, ingredients come from the main inventory. */
+    private static void craft(ServerPlayer p, String id, int times) {
+        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        if (rl == null || !rl.getNamespace().equals(com.alexgodly.graves.Graves.MODID)) return;
+        com.alexgodly.graves.Crafting.Entry e = com.alexgodly.graves.Crafting.find(p.server.getRecipeManager(), p.server.registryAccess(), rl);
+        if (e == null || !com.alexgodly.graves.Crafting.visible(e.result())) {
+            deny(p, "That recipe is turned off on this server.");
+            return;
+        }
+        int made = 0;
+        while (made < times && com.alexgodly.graves.Crafting.craftOnce(e, p.getInventory())) {
+            ItemStack out = e.result().copy();
+            if (!p.getInventory().add(out)) p.drop(out, false);
+            made++;
+        }
+        p.containerMenu.broadcastChanges();
+        p.inventoryMenu.broadcastChanges();
+        if (made == 0) {
+            p.displayClientMessage(Component.literal("You don't have the ingredients.").withStyle(ChatFormatting.RED), true);
+        } else {
+            p.displayClientMessage(Component.literal("Crafted " + made + " × ").withStyle(ChatFormatting.GREEN)
+                    .append(e.result().getHoverName().copy().withStyle(ChatFormatting.GOLD)), true);
+            p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1f);
+        }
     }
 }

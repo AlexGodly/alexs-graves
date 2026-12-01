@@ -766,15 +766,24 @@ def _(m):
 
 @style('void_monolith', 'Void Monolith', 'end', R('OEO|OBO|OCO', {'O': 'obsidian', 'E': 'ender_eye', 'B': 'bone', 'C': 'crying_obsidian'}), light=7)
 def _(m):
-    m.box(2, 0, 4, 14, 1, 14, 'end_stone')
-    m.box(5, 0, 7, 11, 24, 10, 'obsidian')
-    m.box(5.5, 24, 7.5, 10.5, 26, 9.5, 'crying_obsidian')
-    m.box(5, 2, 7, 11, 6, 10, 'crying_obsidian')
-    m.box(5.5, 15, 6.99, 10.5, 17, 6.99, 'ag:eyes', faces='n', uv=[8, 6, 13, 8])
-    m.box(5.5, 17, 6.99, 10.5, 19, 6.99, 'ag:eyes', faces='n', uv=[8, 8, 13, 10])
-    for (x, y, z, s, a) in ((1.5, 12, 6, 2, 45), (13, 18, 8, 1.5, 22.5), (2.5, 21, 10, 1.5, -22.5), (12, 8, 11, 2, 45)):
-        m.box(x, y, z, x + s, y + s, z + s, 'obsidian', rot=('y', a, (x + s / 2, y, z + s / 2)))
-    engrave(m, 'rune', 8, 7, 6.99, 'ag:engrave_glow')
+    m.box(1, 0, 3, 15, 1, 15, 'end_stone_bricks')
+    m.box(3, 1, 5, 13, 2.5, 13, 'obsidian')
+    m.box(5, 2.5, 7, 11, 22, 11, 'obsidian')
+    m.box(5.5, 22, 7.5, 10.5, 24, 10.5, 'obsidian')
+    m.box(6.5, 24, 8.5, 9.5, 25.5, 9.5, 'obsidian')
+    # carved eye: dark socket, purple iris, black pupil
+    m.box(5.5, 13, 6.7, 10.5, 18, 7, 'black_concrete')
+    m.box(6, 13.5, 6.5, 10, 17.5, 6.7, 'purple_concrete', shade=False)
+    m.box(6.5, 14, 6.4, 9.5, 17, 6.5, 'magenta_concrete', shade=False)
+    m.box(7.5, 14, 6.2, 8.5, 17, 6.4, 'black_concrete')
+    m.box(5, 18, 6.5, 11, 19, 7, 'crying_obsidian')
+    m.box(5, 12, 6.5, 11, 13, 7, 'crying_obsidian')
+    # tears running down from the eye
+    for (x, y) in ((6.5, 7), (9, 9.5)):
+        m.box(x, y, 6.85, x + 0.5, 12, 6.95, 'purple_concrete', shade=False)
+    # obsidian shards floating around it
+    for (x, y, z, s, a) in ((1.5, 12, 7, 1.5, 45), (13, 17, 8.5, 1.5, 22.5), (2.5, 20, 10, 1, -22.5), (12.5, 8, 10.5, 1.5, 45)):
+        m.box(x, y, z, x + s, y + s, z + s, 'crying_obsidian' if s < 1.5 else 'obsidian', rot=('y', a, (x + s / 2, y, z + s / 2)))
 
 
 @style('shulker_coffin', 'Shulker Coffin', 'end', R('SSS|PBP|PPP', {'S': 'shulker_shell', 'P': 'purpur_block', 'B': 'bone'}), head=(8, 6.2, 3.5))

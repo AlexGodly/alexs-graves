@@ -19,6 +19,10 @@ import net.minecraft.world.level.Level;
 public class StyleItem extends BlockItem {
     private final int style;
 
+    public int style() {
+        return style;
+    }
+
     public StyleItem(StyleBlock block, Properties props) {
         super(block, props);
         this.style = block.style;

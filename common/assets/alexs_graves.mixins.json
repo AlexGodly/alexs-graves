@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.alexgodly.graves.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "alexs-graves-refmap.json",
+  "mixins": ["PlayerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

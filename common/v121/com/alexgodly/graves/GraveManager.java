@@ -1,0 +1,374 @@
+package com.alexgodly.graves;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** Making, opening, sharing and expiring graves. */
+public final class GraveManager {
+    public enum Mode { OWNER, ANYONE, LOOT, ADMIN }
+
+    private GraveManager() {}
+
+    public static long now(MinecraftServer server) {
+        return server.overworld().getGameTime();
+    }
+
+    // ------------------------------------------------------------------ death
+
+    /** Called from the player's death, right before vanilla would drop the inventory. */
+    public static void onDeath(ServerPlayer p) {
+        GravesConfig cfg = GravesConfig.get();
+        ServerLevel level = p.serverLevel();
+        if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
+        if (cfg.disabledDimensions.contains(level.dimension().location().toString())) return;
+        MinecraftServer server = level.getServer();
+        GraveData data = GraveData.get(server);
+
+        GraveRecord g = new GraveRecord();
+        Inventory inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.isEmpty()) continue;
+            if (EnchantmentHelper.has(s, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+                inv.setItem(i, ItemStack.EMPTY); // curse of vanishing
+                continue;
+            }
+            if (cfg.itemsNeverInGraves.contains(BuiltInRegistries.ITEM.getKey(s.getItem()).toString())) continue;
+            g.items.add(new GraveRecord.Entry("inv:" + i, s.copy()));
+            inv.setItem(i, ItemStack.EMPTY);
+        }
+        Compat.collect(p, g);
+
+        g.xpLevel = p.experienceLevel;
+        g.xpProgress = p.experienceProgress;
+        g.xpTotal = totalXp(p);
+        g.xpVanilla = Math.min(p.experienceLevel * 7, 100);
+        if (g.items.isEmpty() && g.xpTotal <= 0) return;
+        // vanilla must not drop the XP again
+        p.experienceLevel = 0;
+        p.experienceProgress = 0;
+        p.totalExperience = 0;
+
+        long now = now(server);
+        g.id = data.nextId++;
+        g.owner = p.getUUID();
+        g.ownerName = p.getGameProfile().getName();
+        g.dimension = level.dimension().location().toString();
+        g.created = now;
+        g.protectedUntil = cfg.protectionMinutes > 0 ? now + cfg.protectionMinutes * 1200L : 0;
+        g.expiresAt = cfg.expireMinutes > 0 ? now + cfg.expireMinutes * 1200L : 0;
+        g.deathMessage = p.getCombatTracker().getDeathMessage().getString();
+        g.style = GraveStyles.pick(level, data.styles.getOrDefault(p.getUUID(), 0));
+        g.pos = findSpot(level, p.blockPosition());
+
+        BlockState state = Graves.GRAVE_BLOCK.get().defaultBlockState()
+                .setValue(GraveBlock.FACING, p.getDirection().getOpposite())
+                .setValue(GraveBlock.STYLE, g.style);
+        level.setBlock(g.pos, state, 3);
+        if (level.getBlockEntity(g.pos) instanceof GraveBlockEntity be) {
+            be.graveId = g.id;
+            be.owner = g.owner;
+            be.ownerName = g.ownerName;
+            be.profile = new ResolvableProfile(p.getGameProfile());
+            be.protectedUntil = g.protectedUntil;
+            be.sync();
+        }
+        data.graves.put(g.id, g);
+        enforceLimit(server, data, p.getUUID());
+        data.trimHistory(p.getUUID());
+        data.setDirty();
+        level.playSound(null, g.pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.6f, 0.6f);
+
+        if (cfg.deathMessage) {
+            p.sendSystemMessage(prefix().append(gray("Your items are safe in a grave at "))
+                    .append(coords(g)).append(gray(" (" + dimName(g.dimension) + "). "))
+                    .append(button("My graves", "/graves list", "Show your graves", ChatFormatting.AQUA)));
+        }
+    }
+
+    private static int totalXp(ServerPlayer p) {
+        int lvl = p.experienceLevel, total = 0;
+        for (int i = 0; i < lvl; i++) total += xpForLevel(i);
+        return total + Math.round(p.experienceProgress * xpForLevel(lvl));
+    }
+
+    private static int xpForLevel(int level) {
+        if (level >= 30) return 112 + (level - 30) * 9;
+        if (level >= 15) return 37 + (level - 15) * 5;
+        return 7 + level * 2;
+    }
+
+    /** A free spot near the death position that is not in the void, in lava or in the air. */
+    static BlockPos findSpot(ServerLevel level, BlockPos start) {
+        int min = level.getMinBuildHeight() + 1, max = level.getMaxBuildHeight() - 2;
+        BlockPos.MutableBlockPos pos = start.mutable();
+        pos.setY(Math.max(min, Math.min(max, pos.getY())));
+        for (int i = 0; i < 128 && pos.getY() < max && level.getFluidState(pos).is(net.minecraft.tags.FluidTags.LAVA); i++) pos.move(0, 1, 0);
+        if (GravesConfig.get().placeOnGround) {
+            for (int i = 0; i < 128 && pos.getY() > min; i++) {
+                BlockPos below = pos.below();
+                BlockState b = level.getBlockState(below);
+                if (!(b.isAir() || (b.canBeReplaced() && !level.getFluidState(below).is(net.minecraft.tags.FluidTags.LAVA)))) break;
+                pos.move(0, -1, 0);
+            }
+        }
+        for (int i = 0; i < 64 && pos.getY() < max; i++) {
+            BlockState s = level.getBlockState(pos);
+            if (s.isAir() || s.canBeReplaced()) return pos.immutable();
+            pos.move(0, 1, 0);
+        }
+        return pos.immutable();
+    }
+
+    private static void enforceLimit(MinecraftServer server, GraveData data, UUID owner) {
+        int max = GravesConfig.get().maxGravesPerPlayer;
+        if (max <= 0) return;
+        List<GraveRecord> mine = new ArrayList<>();
+        for (GraveRecord g : data.of(owner)) if (g.isActive()) mine.add(g);
+        for (int i = 0; i < mine.size() - max; i++) expire(server, mine.get(i), true);
+    }
+
+    // ------------------------------------------------------------------ using a grave
+
+    public static void use(ServerPlayer p, GraveBlockEntity be) {
+        MinecraftServer server = p.getServer();
+        GraveData data = GraveData.get(server);
+        GraveRecord g = data.graves.get(be.graveId);
+        if (g == null || !g.isActive()) {
+            p.level().removeBlock(be.getBlockPos(), false);
+            p.sendSystemMessage(prefix().append(gray("This grave was already emptied.")));
+            return;
+        }
+        UUID me = p.getUUID();
+        boolean owner = me.equals(g.owner);
+        if (p.isShiftKeyDown() && (owner || p.hasPermissions(2))) {
+            view(p, g);
+        } else if (owner) {
+            claim(server, g, p, Mode.OWNER);
+        } else if (g.loot.contains(me)) {
+            claim(server, g, p, Mode.LOOT);
+        } else if (g.carry.contains(me)) {
+            carry(server, g, p);
+        } else if (!g.isProtected(now(server))) {
+            claim(server, g, p, Mode.ANYONE);
+        } else {
+            long mins = (g.protectedUntil - now(server)) / 1200 + 1;
+            p.sendSystemMessage(prefix().append(gray("This is " + g.ownerName + "'s grave. It is protected for about " + mins + " more min. "))
+                    .append(button("Ask for access", "/graves ask " + g.id, "Ask " + g.ownerName + " to let you carry or collect it", ChatFormatting.AQUA)));
+            p.level().playSound(null, be.getBlockPos(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.7f, 1f);
+        }
+    }
+
+    /** Give everything in grave g to player p. */
+    public static void claim(MinecraftServer server, GraveRecord g, ServerPlayer p, Mode mode) {
+        GravesConfig cfg = GravesConfig.get();
+        Inventory inv = p.getInventory();
+        List<ItemStack> overflow = new ArrayList<>();
+        for (GraveRecord.Entry e : g.items) {
+            ItemStack s = e.stack().copy();
+            if (e.slot().startsWith("inv:")) {
+                int slot = Integer.parseInt(e.slot().substring(4));
+                if (slot < inv.getContainerSize() && inv.getItem(slot).isEmpty()) {
+                    inv.setItem(slot, s);
+                    continue;
+                }
+            } else if (Compat.restore(p, e.slot(), s)) {
+                continue;
+            }
+            overflow.add(s);
+        }
+        for (ItemStack s : overflow) {
+            if (!inv.add(s) && !s.isEmpty()) p.drop(s, false);
+        }
+        int xp = cfg.exactXp ? g.xpTotal : g.xpVanilla;
+        GraveData data = GraveData.get(server);
+        if (mode == Mode.LOOT) {
+            if (xp > 0 && g.owner != null) data.owedXp.merge(g.owner, xp, Integer::sum);
+        } else if (xp > 0) {
+            p.giveExperiencePoints(xp);
+        }
+        g.items.clear();
+        g.state = switch (mode) {
+            case OWNER -> GraveRecord.State.CLAIMED;
+            case ANYONE -> GraveRecord.State.TAKEN;
+            case LOOT -> GraveRecord.State.COLLECTED;
+            case ADMIN -> GraveRecord.State.RESTORED;
+        };
+        removeBlock(server, g);
+        data.setDirty();
+        p.level().playSound(null, p.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.8f, 0.8f);
+        if (mode == Mode.OWNER || mode == Mode.ADMIN) {
+            p.sendSystemMessage(prefix().append(Component.literal("You got your items back.").withStyle(ChatFormatting.GREEN)));
+        } else {
+            p.sendSystemMessage(prefix().append(Component.literal(mode == Mode.LOOT
+                    ? "You collected " + g.ownerName + "'s items. Remember to give them back!"
+                    : "You collected " + g.ownerName + "'s grave.").withStyle(ChatFormatting.GREEN)));
+            tell(server, g.owner, prefix().append(Component.literal(p.getGameProfile().getName()
+                    + (mode == Mode.LOOT ? " collected your grave for you. You get the XP back automatically." : " collected your grave.")).withStyle(ChatFormatting.YELLOW)));
+            payOwedXp(server);
+        }
+    }
+
+    /** A friend with carry access picks the grave up as a sealed item. */
+    public static void carry(MinecraftServer server, GraveRecord g, ServerPlayer friend) {
+        ItemStack sealed = SealedGraveItem.create(g);
+        if (!friend.getInventory().add(sealed)) friend.drop(sealed, false);
+        g.state = GraveRecord.State.CARRIED;
+        removeBlock(server, g);
+        GraveData.get(server).setDirty();
+        friend.sendSystemMessage(prefix().append(Component.literal("You picked up " + g.ownerName + "'s sealed grave. Give it to them; only they can open it.").withStyle(ChatFormatting.GREEN)));
+        tell(server, g.owner, prefix().append(Component.literal(friend.getGameProfile().getName() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
+    }
+
+    /** Owner right-clicks a sealed grave. Returns true when the item should be used up. */
+    public static boolean openSealed(ServerPlayer p, int id, UUID owner) {
+        GraveData data = GraveData.get(p.getServer());
+        GraveRecord g = data.graves.get(id);
+        if (owner != null && !owner.equals(p.getUUID())) {
+            p.sendSystemMessage(prefix().append(Component.literal("Only " + (g != null ? g.ownerName : "its owner") + " can open this grave.").withStyle(ChatFormatting.RED)));
+            return false;
+        }
+        if (g == null || g.state != GraveRecord.State.CARRIED) {
+            p.sendSystemMessage(prefix().append(Component.literal("This grave no longer exists.").withStyle(ChatFormatting.RED)));
+            return true;
+        }
+        claim(p.getServer(), g, p, Mode.OWNER);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ timers
+
+    public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) return;
+        GraveData data = GraveData.get(server);
+        long now = now(server);
+        for (GraveRecord g : new ArrayList<>(data.graves.values())) {
+            if (g.isActive() && g.expiresAt > 0 && now >= g.expiresAt) expire(server, g, GravesConfig.get().dropItemsOnExpire);
+        }
+        if (!data.owedXp.isEmpty()) payOwedXp(server);
+    }
+
+    static void payOwedXp(MinecraftServer server) {
+        GraveData data = GraveData.get(server);
+        Iterator<Map.Entry<UUID, Integer>> it = data.owedXp.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Integer> e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p == null || !p.isAlive()) continue;
+            p.giveExperiencePoints(e.getValue());
+            p.sendSystemMessage(prefix().append(Component.literal("You got the XP from your grave back.").withStyle(ChatFormatting.GREEN)));
+            it.remove();
+            data.setDirty();
+        }
+    }
+
+    public static void expire(MinecraftServer server, GraveRecord g, boolean dropItems) {
+        ServerLevel level = level(server, g.dimension);
+        if (dropItems && level != null && level.isLoaded(g.pos)) {
+            Vec3 c = Vec3.atCenterOf(g.pos);
+            for (GraveRecord.Entry e : g.items) {
+                ItemEntity ie = new ItemEntity(level, c.x, c.y, c.z, e.stack().copy());
+                level.addFreshEntity(ie);
+            }
+            if (g.xpVanilla > 0) ExperienceOrb.award(level, c, g.xpVanilla);
+        }
+        g.items.clear();
+        g.state = GraveRecord.State.EXPIRED;
+        removeBlock(server, g);
+        GraveData.get(server).setDirty();
+        tell(server, g.owner, prefix().append(Component.literal("Your grave at " + g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ() + " expired.").withStyle(ChatFormatting.YELLOW)));
+    }
+
+    public static void removeBlock(MinecraftServer server, GraveRecord g) {
+        ServerLevel level = level(server, g.dimension);
+        if (level == null || !level.isLoaded(g.pos)) return;
+        if (level.getBlockEntity(g.pos) instanceof GraveBlockEntity be && be.graveId == g.id) {
+            level.removeBlock(g.pos, false);
+        }
+    }
+
+    // ------------------------------------------------------------------ chat helpers
+
+    public static void view(ServerPlayer p, GraveRecord g) {
+        p.sendSystemMessage(prefix().append(Component.literal("Grave #" + g.id + " of " + g.ownerName).withStyle(ChatFormatting.GOLD))
+                .append(gray(" • " + g.stackCount() + " stacks • " + g.xpLevel + " levels")));
+        if (!g.deathMessage.isEmpty()) p.sendSystemMessage(Component.literal("  " + g.deathMessage).withStyle(ChatFormatting.DARK_GRAY));
+        for (GraveRecord.Entry e : g.items) {
+            ItemStack s = e.stack();
+            p.sendSystemMessage(Component.literal("  " + s.getCount() + "× ").withStyle(ChatFormatting.GRAY)
+                    .append(s.getHoverName().copy().withStyle(st -> st.withColor(ChatFormatting.WHITE)
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(s))))));
+        }
+    }
+
+    public static ServerLevel level(MinecraftServer server, String dim) {
+        ResourceLocation id = ResourceLocation.tryParse(dim);
+        return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+    }
+
+    public static void tell(MinecraftServer server, UUID who, Component msg) {
+        if (who == null) return;
+        ServerPlayer p = server.getPlayerList().getPlayer(who);
+        if (p != null) p.sendSystemMessage(msg);
+    }
+
+    public static MutableComponent prefix() {
+        return Component.literal("☠ ").withStyle(ChatFormatting.DARK_GRAY)
+                .append(Component.literal("Graves").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+                .append(Component.literal(" » ").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static MutableComponent gray(String s) {
+        return Component.literal(s).withStyle(ChatFormatting.GRAY);
+    }
+
+    public static MutableComponent button(String label, String command, String hover, ChatFormatting color) {
+        return Component.literal("[" + label + "]").withStyle(s -> s.withColor(color)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
+    }
+
+    public static MutableComponent coords(GraveRecord g) {
+        return Component.literal(g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/graves tp " + g.id))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to teleport here (admins only)"))));
+    }
+
+    public static String dimName(String dim) {
+        return dim.startsWith("minecraft:") ? dim.substring(10).replace('_', ' ') : dim;
+    }
+
+    public static boolean isGrave(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(Graves.GRAVE_BLOCK.get());
+    }
+}

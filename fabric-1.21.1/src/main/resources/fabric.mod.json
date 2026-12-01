@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "alexs_graves",
+  "version": "${version}",
+  "name": "Alex's Graves",
+  "description": "Graves that keep every item when you die, with exact slot restore, accessory mod support, protection, sharing and admin tools.",
+  "authors": ["Alex Godly"],
+  "contact": {"homepage": "https://modrinth.com/user/AlexGodly"},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/alexs_graves/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.alexgodly.graves.fabric.GravesFabric"],
+    "client": ["com.alexgodly.graves.fabric.GravesFabricClient"]
+  },
+  "mixins": ["alexs_graves.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.21 <1.21.2",
+    "fabric-api": "*",
+    "java": ">=21"
+  },
+  "breaks": {}
+}

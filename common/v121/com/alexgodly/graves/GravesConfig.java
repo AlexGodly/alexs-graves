@@ -1,0 +1,81 @@
+package com.alexgodly.graves;
+
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+/** Settings, stored in config/alexs_graves.json. */
+public final class GravesConfig {
+    public static GravesConfig INSTANCE = new GravesConfig();
+
+    /** Turn graves on or off. */
+    public boolean enabled = true;
+    /** Minutes only the owner can open a grave. 0 = anyone can open it right away. */
+    public int protectionMinutes = 30;
+    /** Minutes before a grave expires. 0 = never. */
+    public int expireMinutes = 0;
+    /** When a grave expires: true = drop its items on the ground, false = delete them. */
+    public boolean dropItemsOnExpire = true;
+    /** true = get back your exact XP, false = what vanilla would drop (7 per level, max 100). */
+    public boolean exactXp = false;
+    /** Players may teleport to their own graves with /graves tp. Admins always can. */
+    public boolean playersCanTeleport = false;
+    /** Show the owner's name and status above graves. */
+    public boolean showLabel = true;
+    /** Move graves down to the ground when you die in the air. */
+    public boolean placeOnGround = true;
+    /** Pick a random grave style each death (players can still choose their own with /graves style). */
+    public boolean randomStyle = true;
+    /** Use the Nether style in the Nether and the End style in the End. */
+    public boolean dimensionStyles = false;
+    /** Give the player a message with the grave's coordinates when they die. */
+    public boolean deathMessage = true;
+    /** Highest number of graves one player can have. Oldest ones drop their items when this is passed. 0 = no limit. */
+    public int maxGravesPerPlayer = 0;
+    /** Dimensions where no grave is made (items drop like vanilla), for example "minecraft:the_end". */
+    public java.util.List<String> disabledDimensions = new java.util.ArrayList<>();
+    /** Items that never go into graves and drop like vanilla, for example "minecraft:dirt". */
+    public java.util.List<String> itemsNeverInGraves = new java.util.ArrayList<>();
+    /** How many past deaths are kept per player in /graves history. */
+    public int historySize = 50;
+
+    private static Path file() {
+        return Graves.configDir.resolve("alexs_graves.json");
+    }
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    public static void load() {
+        try {
+            Path f = file();
+            if (Files.exists(f)) {
+                try (Reader r = Files.newBufferedReader(f)) {
+                    GravesConfig c = GSON.fromJson(r, GravesConfig.class);
+                    if (c != null) INSTANCE = c;
+                }
+            }
+            save();
+        } catch (Exception e) {
+            Graves.LOG.error("Could not read the Alex's Graves config, using defaults", e);
+        }
+    }
+
+    public static void save() {
+        try {
+            Files.createDirectories(Graves.configDir);
+            try (Writer w = Files.newBufferedWriter(file())) {
+                GSON.toJson(INSTANCE, w);
+            }
+        } catch (Exception e) {
+            Graves.LOG.error("Could not save the Alex's Graves config", e);
+        }
+    }
+
+    public static GravesConfig get() {
+        return INSTANCE;
+    }
+}

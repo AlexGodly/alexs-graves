@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "alexs_graves"
+version = "${version}"
+displayName = "Alex's Graves"
+authors = "Alex Godly"
+logoFile = "assets/alexs_graves/icon.png"
+description = '''Graves that keep every item when you die, with exact slot restore, accessory mod support, protection, sharing and admin tools.'''
+
+[[mixins]]
+config = "alexs_graves.mixins.json"
+
+[[dependencies.alexs_graves]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.alexs_graves]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

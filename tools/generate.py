@@ -105,7 +105,8 @@ def main():
         assert any('bone' in v or 'skull' in v for v in ing.values()), k
         sig = json.dumps([pattern, sorted(ing.items())])
         canon = tuple(''.join(ing.get(c, '_') + '|' for c in row) for row in pattern)
-        assert canon not in seen_recipes, (k, seen_recipes.get(canon))
+        mirror = tuple(''.join(ing.get(c, '_') + '|' for c in row[::-1]) for row in pattern)
+        assert canon not in seen_recipes and mirror not in seen_recipes, (k, seen_recipes.get(canon), seen_recipes.get(mirror))
         seen_recipes[canon] = k
         write(os.path.join(D, 'alexs_graves', 'recipe', k + '.json'), {
             'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'alexs_graves_styles',

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " M ",
+  "MMM",
+  " MB"
+ ],
+ "key": {
+  "M": {
+   "item": "minecraft:cobblestone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:cobblestone_cross_headstone",
+  "count": 1
+ }
+}

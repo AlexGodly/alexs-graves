@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "  M",
+  " MM",
+  "BMM"
+ ],
+ "key": {
+  "M": {
+   "item": "minecraft:stone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:stone_slanted_headstone",
+  "count": 1
+ }
+}

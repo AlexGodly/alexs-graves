@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/stone_cross_headstone"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/stone_cross_headstone",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/stone_cross_headstone",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/stone_cross_headstone",
+   "y": 270
+  }
+ }
+}

@@ -14,7 +14,7 @@ for i, s in enumerate(styles.STYLES):
     if missing: continue
     out.append((i, s, models.render(m, 200)))
 print('missing', missing)
-cols = 8
+cols = 10
 W = Image.new('RGBA', (cols*200, ((len(out)+cols-1)//cols)*222), (34, 38, 48, 255))
 d = ImageDraw.Draw(W)
 try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 13)

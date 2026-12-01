@@ -4,15 +4,15 @@ package com.alexgodly.graves;
 
 /** Every grave style, in saved order. Models: assets/alexs_graves/models/block/grave/<key>.json */
 public final class GraveStyles {
-    public static final int COUNT = 110;
+    public static final int COUNT = 135;
     public static final String[] THEMES = {"overworld", "nether", "end", "aether", "bloody", "horror", "spooky", "simple"};
     public static final int OVERWORLD = 0, NETHER = 1, END = 2, AETHER = 3, BLOODY = 4, HORROR = 5, SPOOKY = 6, SIMPLE = 7;
-    public static final String[] KEYS = {"wooden_cross", "headstone", "mossy_tombstone", "coffin", "nether_tombstone", "end_obelisk", "celtic_cross", "stone_angel", "grand_obelisk", "mausoleum", "fenced_grave", "flower_grave", "birch_memorial", "warrior_grave", "miners_grave", "sailors_grave", "desert_grave", "frozen_grave", "jungle_idol", "torii_shrine", "stone_cairn", "runestone", "tree_stump", "lantern_post", "knights_tomb", "candle_slab", "royal_tomb", "archers_grave", "copper_memorial", "amethyst_grave", "deep_dark_grave", "pet_grave", "scholars_grave", "alchemists_grave", "redstone_grave", "blown_up_grave", "soul_pyre", "crimson_cross", "warped_grave", "basalt_pillar", "piglin_tomb", "wither_altar", "fortress_grave", "end_crystal_shrine", "chorus_grave", "void_monolith", "shulker_coffin", "dragons_rest", "cloud_grave", "holystone_shrine", "winged_pillar", "sky_temple", "skyroot_grave", "bloody_headstone", "butchers_block", "impaled", "guillotine", "meat_hooks", "blood_altar", "reaching_hand", "clawing_hands", "skeleton_hand", "open_grave", "iron_maiden", "gibbet_cage", "ritual_circle", "watching_stone", "buried_alive", "flesh_mound", "pumpkin_grave", "ghost_grave", "witchs_grave", "spider_grave", "scarecrow", "hollow_tree", "skull_pile", "ribcage", "broken_statue", "plain_slab", "small_headstone", "square_headstone", "stick_cross", "plank_marker", "dirt_mound", "stone_pile", "simple_cross", "flat_plaque", "brick_marker", "marker_post", "wooden_box", "iron_plate", "flower_pot_grave", "candle_stone", "concrete_block", "bone_marker", "sign_grave", "mini_cairn", "banner_pole", "lonely_cross", "stone_sarcophagus", "ossuary_wall", "brazier_grave", "urn_shrine", "raven_perch", "gallows", "mushroom_grave", "pedestal_grave", "bone_staff", "crypt_stairs", "wither_bones"};
-    public static final String[] NAMES = {"Wooden Cross", "Headstone", "Mossy Tombstone", "Coffin", "Nether Tombstone", "End Obelisk", "Celtic Cross", "Stone Angel", "Grand Obelisk", "Mausoleum", "Fenced Grave", "Flower Grave", "Birch Memorial", "Warrior's Grave", "Miner's Grave", "Sailor's Grave", "Desert Grave", "Frozen Grave", "Jungle Idol", "Torii Shrine", "Stone Cairn", "Runestone", "Tree Stump", "Lantern Post", "Knight's Tomb", "Candle Slab", "Royal Tomb", "Archer's Grave", "Copper Memorial", "Amethyst Grave", "Deep Dark Grave", "Pet Grave", "Scholar's Grave", "Alchemist's Grave", "Redstoner's Grave", "Blown-Up Grave", "Soul Pyre", "Crimson Cross", "Warped Grave", "Basalt Pillar", "Golden Hoard", "Wither Altar", "Fortress Grave", "End Crystal Shrine", "Chorus Grave", "Void Monolith", "Shulker Coffin", "Dragon's Rest", "Golden Cloud Grave", "Holystone Shrine", "Winged Pillar", "Sky Temple", "Skyroot Grave", "Bloody Headstone", "Butcher's Block", "Impaled", "Guillotine", "Meat Hooks", "Blood Altar", "Reaching Hand", "Clawing Hands", "Skeleton Hand", "Open Grave", "Iron Maiden", "Gibbet Cage", "Ritual Circle", "Watching Stone", "Buried Alive", "Flesh Mound", "Pumpkin Grave", "Ghost Grave", "Witch's Grave", "Spider Grave", "Scarecrow", "Hollow Tree", "Skull Pile", "Giant Ribcage", "Broken Statue", "Plain Slab", "Small Headstone", "Square Headstone", "Stick Cross", "Plank Marker", "Dirt Mound", "Stone Pile", "Simple Cross", "Flat Plaque", "Brick Marker", "Marker Post", "Wooden Box", "Iron Plate", "Flower Pot Grave", "Candle Stone", "Concrete Block", "Bone Marker", "Sign Grave", "Mini Cairn", "Banner Pole", "Lonely Cross", "Stone Sarcophagus", "Ossuary Wall", "Brazier Grave", "Urn Shrine", "Raven Perch", "Gallows", "Mushroom Grave", "Pedestal Grave", "Bone Staff", "Crypt Stairs", "Wither Bone Pile"};
-    public static final int[] THEME = {0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 5, 5, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 5, 6, 0, 6, 5, 0, 0, 5, 5, 1};
-    public static final int[] LIGHT = {0, 0, 0, 0, 10, 6, 0, 0, 0, 0, 0, 0, 13, 0, 13, 0, 0, 0, 4, 0, 0, 0, 0, 15, 0, 12, 0, 0, 0, 6, 4, 0, 10, 8, 11, 0, 10, 12, 8, 9, 3, 2, 14, 12, 4, 7, 0, 10, 6, 9, 4, 12, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 9, 5, 0, 0, 15, 7, 6, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 4, 9, 0};
+    public static final String[] KEYS = {"wooden_cross", "headstone", "mossy_tombstone", "coffin", "nether_tombstone", "end_obelisk", "celtic_cross", "stone_angel", "grand_obelisk", "mausoleum", "fenced_grave", "flower_grave", "birch_memorial", "warrior_grave", "miners_grave", "sailors_grave", "desert_grave", "frozen_grave", "jungle_idol", "torii_shrine", "stone_cairn", "runestone", "tree_stump", "lantern_post", "knights_tomb", "candle_slab", "royal_tomb", "archers_grave", "copper_memorial", "amethyst_grave", "deep_dark_grave", "pet_grave", "scholars_grave", "alchemists_grave", "redstone_grave", "blown_up_grave", "soul_pyre", "crimson_cross", "warped_grave", "basalt_pillar", "piglin_tomb", "wither_altar", "fortress_grave", "end_crystal_shrine", "chorus_grave", "void_monolith", "shulker_coffin", "dragons_rest", "cloud_grave", "holystone_shrine", "winged_pillar", "sky_temple", "skyroot_grave", "bloody_headstone", "butchers_block", "impaled", "guillotine", "meat_hooks", "blood_altar", "reaching_hand", "clawing_hands", "skeleton_hand", "open_grave", "iron_maiden", "gibbet_cage", "ritual_circle", "watching_stone", "buried_alive", "flesh_mound", "pumpkin_grave", "ghost_grave", "witchs_grave", "spider_grave", "scarecrow", "hollow_tree", "skull_pile", "ribcage", "broken_statue", "plain_slab", "small_headstone", "square_headstone", "stick_cross", "plank_marker", "dirt_mound", "stone_pile", "simple_cross", "flat_plaque", "brick_marker", "marker_post", "wooden_box", "iron_plate", "flower_pot_grave", "candle_stone", "concrete_block", "bone_marker", "sign_grave", "mini_cairn", "banner_pole", "lonely_cross", "stone_sarcophagus", "ossuary_wall", "brazier_grave", "urn_shrine", "raven_perch", "gallows", "mushroom_grave", "pedestal_grave", "bone_staff", "crypt_stairs", "wither_bones", "stone_upright_headstone", "cobblestone_upright_headstone", "wooden_upright_headstone", "golden_upright_headstone", "deepslate_upright_headstone", "stone_slanted_headstone", "cobblestone_slanted_headstone", "wooden_slanted_headstone", "golden_slanted_headstone", "deepslate_slanted_headstone", "stone_cross_headstone", "cobblestone_cross_headstone", "wooden_cross_headstone", "golden_cross_headstone", "deepslate_cross_headstone", "stone_wall_headstone", "cobblestone_wall_headstone", "wooden_wall_headstone", "golden_wall_headstone", "deepslate_wall_headstone", "stone_gravel_grave", "cobblestone_gravel_grave", "wooden_gravel_grave", "golden_gravel_grave", "deepslate_gravel_grave"};
+    public static final String[] NAMES = {"Wooden Cross", "Headstone", "Mossy Tombstone", "Coffin", "Nether Tombstone", "End Obelisk", "Celtic Cross", "Stone Angel", "Grand Obelisk", "Mausoleum", "Fenced Grave", "Flower Grave", "Birch Memorial", "Warrior's Grave", "Miner's Grave", "Sailor's Grave", "Desert Grave", "Frozen Grave", "Jungle Idol", "Torii Shrine", "Stone Cairn", "Runestone", "Tree Stump", "Lantern Post", "Knight's Tomb", "Candle Slab", "Royal Tomb", "Archer's Grave", "Copper Memorial", "Amethyst Grave", "Deep Dark Grave", "Pet Grave", "Scholar's Grave", "Alchemist's Grave", "Redstoner's Grave", "Blown-Up Grave", "Soul Pyre", "Crimson Cross", "Warped Grave", "Basalt Pillar", "Golden Hoard", "Wither Altar", "Fortress Grave", "End Crystal Shrine", "Chorus Grave", "Void Monolith", "Shulker Coffin", "Dragon's Rest", "Golden Cloud Grave", "Holystone Shrine", "Winged Pillar", "Sky Temple", "Skyroot Grave", "Bloody Headstone", "Butcher's Block", "Impaled", "Guillotine", "Meat Hooks", "Blood Altar", "Reaching Hand", "Clawing Hands", "Skeleton Hand", "Open Grave", "Iron Maiden", "Gibbet Cage", "Ritual Circle", "Watching Stone", "Buried Alive", "Flesh Mound", "Pumpkin Grave", "Ghost Grave", "Witch's Grave", "Spider Grave", "Scarecrow", "Hollow Tree", "Skull Pile", "Giant Ribcage", "Broken Statue", "Plain Slab", "Small Headstone", "Square Headstone", "Stick Cross", "Plank Marker", "Dirt Mound", "Stone Pile", "Simple Cross", "Flat Plaque", "Brick Marker", "Marker Post", "Wooden Box", "Iron Plate", "Flower Pot Grave", "Candle Stone", "Concrete Block", "Bone Marker", "Sign Grave", "Mini Cairn", "Banner Pole", "Lonely Cross", "Stone Sarcophagus", "Ossuary Wall", "Brazier Grave", "Urn Shrine", "Raven Perch", "Gallows", "Mushroom Grave", "Pedestal Grave", "Bone Staff", "Crypt Stairs", "Wither Bone Pile", "Stone Upright Headstone", "Cobblestone Upright Headstone", "Wooden Upright Headstone", "Golden Upright Headstone", "Deepslate Upright Headstone", "Stone Slanted Headstone", "Cobblestone Slanted Headstone", "Wooden Slanted Headstone", "Golden Slanted Headstone", "Deepslate Slanted Headstone", "Stone Cross Headstone", "Cobblestone Cross Headstone", "Wooden Cross Headstone", "Golden Cross Headstone", "Deepslate Cross Headstone", "Stone Wall Headstone", "Cobblestone Wall Headstone", "Wooden Wall Headstone", "Golden Wall Headstone", "Deepslate Wall Headstone", "Stone Gravel Grave", "Cobblestone Gravel Grave", "Wooden Gravel Grave", "Golden Gravel Grave", "Deepslate Gravel Grave"};
+    public static final int[] THEME = {0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 5, 5, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 5, 6, 0, 6, 5, 0, 0, 5, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    public static final int[] LIGHT = {0, 0, 0, 0, 10, 6, 0, 0, 0, 0, 0, 0, 13, 0, 13, 0, 0, 0, 4, 0, 0, 0, 0, 15, 0, 12, 0, 0, 0, 6, 4, 0, 10, 8, 11, 0, 10, 12, 8, 9, 3, 2, 14, 12, 4, 7, 0, 10, 6, 9, 4, 12, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 9, 5, 0, 0, 15, 7, 6, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 4, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     /** 0 = clean, 1 = a little blood, 2 = gory. */
-    public static final int[] GORE = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0, 1, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    public static final int[] GORE = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0, 1, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     /** Owner head position for a grave facing north: x, y, z (pixels, centre of the head) and scale. */
     public static final float[][] HEAD = {
         {8f, 1.5f, 3.5f, 0.5f},
@@ -125,9 +125,34 @@ public final class GraveStyles {
         {5f, 1.4f, 3.5f, 0.5f},
         {8f, 1f, 3.5f, 0.5f},
         {5f, 2f, 2f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 2.5f, 0.5f},
+        {8f, 0f, 2.5f, 0.5f},
+        {8f, 0f, 2.5f, 0.5f},
+        {8f, 0f, 2.5f, 0.5f},
+        {8f, 0f, 2.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 0f, 3.5f, 0.5f},
+        {8f, 2.2f, 3.5f, 0.5f},
+        {8f, 2.2f, 3.5f, 0.5f},
+        {8f, 2.2f, 3.5f, 0.5f},
+        {8f, 2.2f, 3.5f, 0.5f},
+        {8f, 2.2f, 3.5f, 0.5f},
     };
     /** Height of the floating name, in blocks. */
-    public static final float[] LABEL = {1.3f, 1.18f, 1.08f, 1f, 1.21f, 1.93f, 1.68f, 1.48f, 2.14f, 1.61f, 1f, 1.18f, 1.43f, 1.19f, 1.24f, 1.43f, 1.05f, 1.24f, 1.62f, 1.46f, 1.33f, 1.68f, 1.33f, 1.55f, 1f, 1f, 1f, 1.16f, 1.86f, 1.18f, 1.18f, 1f, 1.55f, 1.05f, 1.24f, 1f, 1.05f, 1.43f, 1.27f, 1.77f, 1.26f, 1.3f, 1.24f, 1.39f, 1.18f, 1.93f, 1f, 1.24f, 1.55f, 1.36f, 1.68f, 1.3f, 1.11f, 1.18f, 1.11f, 1.61f, 1.93f, 1.55f, 1.14f, 1.11f, 1.17f, 1.11f, 1.2f, 1.8f, 1.93f, 1f, 1.43f, 1.11f, 1.17f, 1.55f, 1.33f, 1.43f, 1.3f, 1.93f, 1.68f, 1.36f, 1.09f, 1.11f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1.11f, 1f, 1f, 1.05f, 1f, 1f, 1.09f, 1f, 1f, 1f, 1.05f, 1f, 1.43f, 1.47f, 1f, 1.3f, 1.11f, 1.18f, 1.33f, 1.93f, 1.11f, 1.36f, 1.64f, 1.46f, 1f};
+    public static final float[] LABEL = {1.3f, 1.18f, 1.08f, 1f, 1.21f, 1.93f, 1.68f, 1.48f, 2.14f, 1.61f, 1f, 1.18f, 1.43f, 1.19f, 1.24f, 1.43f, 1.05f, 1.24f, 1.62f, 1.46f, 1.33f, 1.68f, 1.33f, 1.55f, 1f, 1f, 1f, 1.16f, 1.86f, 1.18f, 1.18f, 1f, 1.55f, 1.05f, 1.24f, 1f, 1.05f, 1.43f, 1.27f, 1.77f, 1.26f, 1.3f, 1.24f, 1.39f, 1.18f, 1.93f, 1f, 1.24f, 1.55f, 1.36f, 1.68f, 1.3f, 1.11f, 1.18f, 1.11f, 1.61f, 1.93f, 1.55f, 1.14f, 1.11f, 1.17f, 1.11f, 1.2f, 1.8f, 1.93f, 1f, 1.43f, 1.11f, 1.17f, 1.55f, 1.33f, 1.43f, 1.3f, 1.93f, 1.68f, 1.36f, 1.09f, 1.11f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1.11f, 1f, 1f, 1.05f, 1f, 1f, 1.09f, 1f, 1f, 1f, 1.05f, 1f, 1.43f, 1.47f, 1f, 1.3f, 1.11f, 1.18f, 1.33f, 1.93f, 1.11f, 1.36f, 1.64f, 1.46f, 1f, 1.11f, 1.11f, 1.11f, 1.11f, 1.11f, 1f, 1f, 1f, 1f, 1f, 1.24f, 1.24f, 1.24f, 1.24f, 1.24f, 1.24f, 1.24f, 1.24f, 1.24f, 1.24f, 1.05f, 1.05f, 1.05f, 1.05f, 1.05f};
     /** Outline box for a grave facing north, in pixels: x1, y1, z1, x2, y2, z2. */
     public static final double[][] SHAPE = {
         {2.38, 0, 1, 13, 16, 14},
@@ -240,6 +265,31 @@ public final class GraveStyles {
         {2.69, 0, 0, 13.31, 16, 14},
         {0, 0, 0, 16, 16, 16},
         {1, 0, 1, 16, 7, 15},
+        {3, 0, 9, 13, 13, 13},
+        {3, 0, 9, 13, 13, 13},
+        {3, 0, 9, 13, 13, 13},
+        {3, 0, 9, 13, 13, 13},
+        {3, 0, 9, 13, 13, 13},
+        {3, 0, 5, 13, 9.04, 15.49},
+        {3, 0, 5, 13, 9.04, 15.49},
+        {3, 0, 5, 13, 9.04, 15.49},
+        {3, 0, 5, 13, 9.04, 15.49},
+        {3, 0, 5, 13, 9.04, 15.49},
+        {4, 0, 9, 12, 15, 13},
+        {4, 0, 9, 12, 15, 13},
+        {4, 0, 9, 12, 15, 13},
+        {4, 0, 9, 12, 15, 13},
+        {4, 0, 9, 12, 15, 13},
+        {1.5, 0, 14, 14.5, 15, 16},
+        {1.5, 0, 14, 14.5, 15, 16},
+        {1.5, 0, 14, 14.5, 15, 16},
+        {1.5, 0, 14, 14.5, 15, 16},
+        {1.5, 0, 14, 14.5, 15, 16},
+        {2.5, 0, 0.5, 13.5, 12, 14},
+        {2.5, 0, 0.5, 13.5, 12, 14},
+        {2.5, 0, 0.5, 13.5, 12, 14},
+        {2.5, 0, 0.5, 13.5, 12, 14},
+        {2.5, 0, 0.5, 13.5, 12, 14},
     };
 
     private GraveStyles() {}

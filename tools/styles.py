@@ -1485,3 +1485,59 @@ def _(m):
         m.box(x, 1 + (i % 2), z, x + 6, 2 + (i % 2), z + 1, 'ag:wither_skull', uv=[6, 6, 12, 7], rot=('y', a, (x + 3, 1, z)) if a else None)
     skull(m, 5, 1, 4, tex='ag:wither_skull')
     skull(m, 9.5, 2, 9, small=True, tex='ag:wither_skull', rot=('y', -22.5, (11.5, 2, 11)))
+
+
+# ================================================================ CLASSIC HEADSTONE SET (5 shapes x 5 materials)
+MATERIALS = [
+    ('stone', 'Stone', 'stone', 'stone', 'ag:engrave'),
+    ('cobblestone', 'Cobblestone', 'cobblestone', 'cobblestone', 'ag:engrave'),
+    ('wooden', 'Wooden', 'oak_planks', 'oak_planks', 'ag:engrave'),
+    ('golden', 'Golden', 'gold_block', 'gold_ingot', 'ag:engrave'),
+    ('deepslate', 'Deepslate', 'polished_deepslate', 'polished_deepslate', 'ag:engrave_light'),
+]
+
+
+def _classic(shape, mat, tex, ink):
+    def build(m):
+        if shape == 'upright':
+            m.box(3, 0, 9, 13, 1, 13, tex)
+            headstone(m, tex, 4, 12, 1, 10, 10, 12, 2)
+            engrave(m, 'rip', 8, 6.5, 9.99, ink)
+            engrave(m, 'lines', 8, 2, 9.99, ink)
+        elif shape == 'slanted':
+            m.box(3, 0, 5, 13, 1.5, 14, tex)
+            r = ('x', 22.5, (8, 1.5, 13))
+            m.box(4, 1.5, 9, 12, 8, 13, tex, rot=r)
+            m.box(3.5, 2.5, 8.99, 12.5, 7.5, 8.99, ink, faces='n', uv=[0, 0, 9, 5], rot=r)
+        elif shape == 'cross':
+            m.box(4, 0, 9, 12, 2, 13, tex)
+            m.box(7, 2, 10, 9, 15, 12, tex)
+            m.box(4, 10, 10, 12, 12, 12, tex)
+        elif shape == 'wall':
+            m.box(2, 2, 14.5, 14, 14, 16, tex)
+            m.box(3, 13, 14, 13, 15, 16, tex)
+            m.box(1.5, 1.5, 14, 14.5, 2.5, 16, tex)
+            engrave(m, 'cross', 8, 7, 14.49, ink)
+            engrave(m, 'lines', 8, 3, 14.49, ink)
+        else:  # gravel grave bed
+            m.box(3, 0, 1, 13, 1.5, 12, 'gravel')
+            m.box(4, 1.5, 2, 12, 2.2, 11, 'gravel')
+            m.box(2.5, 0, 0.5, 13.5, 1, 12.5, tex)
+            headstone(m, tex, 4, 12, 0, 10, 12, 14, 2)
+            engrave(m, 'rip', 8, 5, 11.99, ink)
+    return build
+
+
+SHAPES = [
+    ('upright', 'Upright Headstone', ' M |MMM|B B'),
+    ('slanted', 'Slanted Headstone', '  M| MM|BMM'),
+    ('cross', 'Cross Headstone', ' M |MMM| MB'),
+    ('wall', 'Wall Headstone', 'MMM|MBM|   '),
+    ('gravel', 'Gravel Grave', ' M |GGG|BGB'),
+]
+for _shape, _sname, _pat in SHAPES:
+    for _key, _mname, _tex, _item, _ink in MATERIALS:
+        _keys = {'M': _item, 'B': 'bone'}
+        if 'G' in _pat:
+            _keys['G'] = 'gravel'
+        style('%s_%s' % (_key, _shape + ('_grave' if _shape == 'gravel' else '_headstone')), '%s %s' % (_mname, _sname), 'overworld', R(_pat, _keys))(_classic(_shape, _key, _tex, _ink))

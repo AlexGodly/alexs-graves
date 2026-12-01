@@ -51,6 +51,13 @@ public final class GraveManager {
         ServerLevel level = p.serverLevel();
         if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
         if (cfg.disabledDimensions.contains(level.dimension().location().toString())) return;
+        boolean inVoid = p.getY() < level.getMinBuildHeight()
+                || (p.getLastDamageSource() != null && p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD));
+        boolean inLava = p.isInLava() || p.isOnFire() && p.getLastDamageSource() != null
+                && (p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.LAVA)
+                || p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.IN_FIRE)
+                || p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE));
+        if ((inVoid || inLava) && cfg.loseItemsInLavaOrVoid) return;
         MinecraftServer server = level.getServer();
         GraveData data = GraveData.get(server);
 
@@ -89,7 +96,7 @@ public final class GraveManager {
         g.expiresAt = cfg.expireMinutes > 0 ? now + cfg.expireMinutes * 1200L : 0;
         g.deathMessage = p.getCombatTracker().getDeathMessage().getString();
         g.style = GraveStyles.pick(level, data.styles.getOrDefault(p.getUUID(), 0));
-        g.pos = findSpot(level, p.blockPosition());
+        g.pos = placeFor(p, level, inVoid, inLava);
 
         BlockState state = Graves.GRAVE_BLOCK.get().defaultBlockState()
                 .setValue(GraveBlock.FACING, p.getDirection().getOpposite())
@@ -126,6 +133,55 @@ public final class GraveManager {
         if (level >= 30) return 112 + (level - 30) * 9;
         if (level >= 15) return 37 + (level - 15) * 5;
         return 7 + level * 2;
+    }
+
+    /** Last safe ground each player stood on (dimension + position), for the nearest-safe-spot setting and void deaths. */
+    private static final Map<UUID, Map.Entry<String, BlockPos>> LAST_SAFE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Remember where each player last stood on safe ground. */
+    public static void trackSafeGround(MinecraftServer server) {
+        if (server.getTickCount() % 10 != 0) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.onGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.level().getMinBuildHeight()) {
+                LAST_SAFE.put(p.getUUID(), Map.entry(p.level().dimension().location().toString(), p.blockPosition()));
+            }
+        }
+    }
+
+    private static BlockPos placeFor(ServerPlayer p, ServerLevel level, boolean inVoid, boolean inLava) {
+        GravesConfig cfg = GravesConfig.get();
+        Map.Entry<String, BlockPos> safe = LAST_SAFE.get(p.getUUID());
+        boolean safeHere = safe != null && safe.getKey().equals(level.dimension().location().toString());
+        if ((inVoid || inLava) && cfg.nearestSafeSpot && safeHere) {
+            return findSpot(level, safe.getValue());
+        }
+        if (inVoid) {
+            int y = safeHere ? safe.getValue().getY() : level.getMinBuildHeight() + 1;
+            BlockPos pos = new BlockPos(p.getBlockX(), Math.max(level.getMinBuildHeight() + 1, Math.min(level.getMaxBuildHeight() - 2, y)), p.getBlockZ());
+            support(level, pos);
+            return pos;
+        }
+        if (inLava) {
+            BlockPos pos = p.blockPosition();
+            pos = new BlockPos(pos.getX(), Math.max(level.getMinBuildHeight() + 1, Math.min(level.getMaxBuildHeight() - 2, pos.getY())), pos.getZ());
+            BlockState here = level.getBlockState(pos);
+            if (!(here.isAir() || here.canBeReplaced())) pos = findSpot(level, pos);
+            support(level, pos);
+            return pos;
+        }
+        return findSpot(level, p.blockPosition());
+    }
+
+    /** Put a block under the grave when it would sit in lava or over nothing. */
+    private static void support(ServerLevel level, BlockPos pos) {
+        BlockPos below = pos.below();
+        BlockState b = level.getBlockState(below);
+        if (b.isAir() || b.canBeReplaced() || level.getFluidState(below).is(net.minecraft.tags.FluidTags.LAVA)) {
+            ResourceLocation id = ResourceLocation.tryParse(GravesConfig.get().supportBlock);
+            net.minecraft.world.level.block.Block block = id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
+            if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) block = net.minecraft.world.level.block.Blocks.COBBLESTONE;
+            level.setBlock(below, block.defaultBlockState(), 3);
+        }
     }
 
     /** A free spot near the death position that is not in the void, in lava or in the air. */
@@ -327,6 +383,7 @@ public final class GraveManager {
     // ------------------------------------------------------------------ timers
 
     public static void tick(MinecraftServer server) {
+        trackSafeGround(server);
         if (server.getTickCount() % 20 != 0) return;
         GraveData data = GraveData.get(server);
         long now = now(server);

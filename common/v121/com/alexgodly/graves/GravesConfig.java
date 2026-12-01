@@ -28,6 +28,12 @@ public final class GravesConfig {
     public boolean showLabel = true;
     /** Move graves down to the ground when you die in the air. */
     public boolean placeOnGround = true;
+    /** Dying in lava, fire or the void makes no grave and the items are lost, like vanilla. */
+    public boolean loseItemsInLavaOrVoid = false;
+    /** Put the grave on the last safe ground the player stood on instead of where they died in lava or the void. */
+    public boolean nearestSafeSpot = false;
+    /** Block placed under a grave that would otherwise sit in lava or over the void. */
+    public String supportBlock = "minecraft:cobblestone";
     /** Pick a random grave style each death (players can still choose their own with /graves style). */
     public boolean randomStyle = true;
     /** Use the Nether style in the Nether and the End style in the End. */

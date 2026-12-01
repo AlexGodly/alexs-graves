@@ -1,4 +1,6 @@
 {
  "block.alexs_graves.grave": "Grave",
- "item.alexs_graves.sealed_grave": "Sealed Grave"
+ "item.alexs_graves.sealed_grave": "Sealed Grave",
+ "key.alexs_graves.menu": "Open graves menu",
+ "key.categories.alexs_graves": "Alex's Graves"
 }

@@ -7,7 +7,12 @@ import com.alexgodly.graves.Graves;
 import com.alexgodly.graves.GravesCommands;
 import com.alexgodly.graves.SealedGraveItem;
 
+import com.alexgodly.graves.net.Payloads;
+import com.alexgodly.graves.net.ServerNet;
+
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -37,6 +42,11 @@ public class GravesFabric implements ModInitializer {
         Graves.SEALED_GRAVE = () -> sealed;
         CommandRegistrationCallback.EVENT.register((d, ctx, env) -> GravesCommands.register(d));
         ServerTickEvents.END_SERVER_TICK.register(GraveManager::tick);
+        PayloadTypeRegistry.playC2S().register(Payloads.Action.TYPE, Payloads.Action.CODEC);
+        PayloadTypeRegistry.playS2C().register(Payloads.Menu.TYPE, Payloads.Menu.CODEC);
+        PayloadTypeRegistry.playS2C().register(Payloads.View.TYPE, Payloads.View.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Action.TYPE, (payload, ctx) -> ctx.server().execute(() -> ServerNet.handle(ctx.player(), payload)));
+        Payloads.toClient = ServerPlayNetworking::send;
     }
 
     private static ResourceLocation id(String path) {

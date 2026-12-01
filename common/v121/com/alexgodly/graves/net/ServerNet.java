@@ -1,0 +1,154 @@
+package com.alexgodly.graves.net;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import com.alexgodly.graves.GraveData;
+import com.alexgodly.graves.GraveManager;
+import com.alexgodly.graves.GraveRecord;
+import com.alexgodly.graves.GraveStyles;
+import com.alexgodly.graves.GravesConfig;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+/** Handles button presses from the grave screens. Every permission is checked here, on the server. */
+public final class ServerNet {
+    private ServerNet() {}
+
+    public static void handle(ServerPlayer p, Payloads.Action a) {
+        MinecraftServer server = p.getServer();
+        if (server == null) return;
+        GraveData data = GraveData.get(server);
+        GraveRecord g = data.graves.get(a.grave());
+        boolean admin = p.hasPermissions(2);
+        boolean owner = g != null && p.getUUID().equals(g.owner);
+        switch (a.action()) {
+            case Payloads.Action.OPEN_MENU -> sendMenu(p);
+            case Payloads.Action.VIEW -> {
+                if (g != null && (owner || admin || GraveManager.accessMode(p, g) != null)) sendView(p, g);
+            }
+            case Payloads.Action.TAKE, Payloads.Action.TAKE_ALL -> {
+                if (g == null || !g.isActive()) {
+                    sendMenu(p);
+                    return;
+                }
+                GraveManager.Mode mode = GraveManager.accessMode(p, g);
+                if (mode == null || !GraveManager.near(p, g)) {
+                    deny(p, mode == null ? "You can't open this grave." : "Go to the grave to take items out.");
+                    sendView(p, g);
+                    return;
+                }
+                if (a.action() == Payloads.Action.TAKE_ALL) GraveManager.claim(server, g, p, mode);
+                else GraveManager.takeOne(server, g, p, a.index(), mode);
+                if (g.isActive()) sendView(p, g);
+                else sendMenu(p);
+            }
+            case Payloads.Action.TELEPORT -> {
+                if (g == null) return;
+                if (!GraveManager.canTeleport(p, g)) {
+                    deny(p, "You don't have permission to teleport to graves. Only admins can do that.");
+                    return;
+                }
+                GraveManager.teleport(p, g);
+            }
+            case Payloads.Action.OPEN_TO_ALL -> {
+                if (g != null && g.isActive() && (owner || admin)) GraveManager.openToAll(server, g);
+                refresh(p, g, a);
+            }
+            case Payloads.Action.REVOKE -> {
+                if (g != null && (owner || admin)) {
+                    g.carry.clear();
+                    g.loot.clear();
+                    data.setDirty();
+                }
+                refresh(p, g, a);
+            }
+            case Payloads.Action.RESTORE -> {
+                if (!admin || g == null || !(g.isActive() || g.state == GraveRecord.State.CARRIED)) return;
+                ServerPlayer o = server.getPlayerList().getPlayer(g.owner);
+                if (o == null) deny(p, "The owner must be online.");
+                else GraveManager.claim(server, g, o, GraveManager.Mode.ADMIN);
+                sendMenu(p);
+            }
+            case Payloads.Action.DELETE -> {
+                if (!admin || g == null) return;
+                g.items.clear();
+                g.state = GraveRecord.State.DELETED;
+                GraveManager.removeBlock(server, g);
+                data.setDirty();
+                sendMenu(p);
+            }
+            case Payloads.Action.SET_STYLE -> {
+                int s = Math.max(0, Math.min(GraveStyles.COUNT, a.index()));
+                data.styles.put(p.getUUID(), s);
+                data.setDirty();
+                sendMenu(p);
+            }
+            case Payloads.Action.SAVE_SETTINGS -> {
+                if (!admin) return;
+                GravesConfig.INSTANCE = GravesConfig.fromJson(a.text());
+                GravesConfig.save();
+                p.sendSystemMessage(GraveManager.prefix().append(Component.literal("Settings saved.").withStyle(ChatFormatting.GREEN)));
+                sendMenu(p);
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static void refresh(ServerPlayer p, GraveRecord g, Payloads.Action a) {
+        if (a.index() == 1 && g != null) sendView(p, g);
+        else sendMenu(p);
+    }
+
+    private static void deny(ServerPlayer p, String msg) {
+        p.sendSystemMessage(GraveManager.prefix().append(Component.literal(msg).withStyle(ChatFormatting.RED)));
+    }
+
+    private static Payloads.Row row(MinecraftServer server, GraveRecord g) {
+        long now = GraveManager.now(server);
+        long prot = g.isProtected(now) ? (g.protectedUntil - now) / 1200 + 1 : 0;
+        return new Payloads.Row(g.id, g.ownerName, g.dimension, g.pos, (now - g.created) / 1200, g.stackCount(),
+                g.state.name(), prot, g.isActive());
+    }
+
+    public static void sendMenu(ServerPlayer p) {
+        MinecraftServer server = p.getServer();
+        GraveData data = GraveData.get(server);
+        boolean admin = p.hasPermissions(2);
+        List<Payloads.Row> mine = new ArrayList<>(), history = new ArrayList<>(), all = new ArrayList<>();
+        List<GraveRecord> own = new ArrayList<>(data.of(p.getUUID()));
+        Collections.reverse(own);
+        for (GraveRecord g : own) {
+            if (g.isActive()) mine.add(row(server, g));
+            if (history.size() < 100) history.add(row(server, g));
+        }
+        if (admin) {
+            List<GraveRecord> act = data.active();
+            Collections.reverse(act);
+            for (GraveRecord g : act) all.add(row(server, g));
+        }
+        Payloads.toClient.accept(p, new Payloads.Menu(admin, admin || GravesConfig.get().playersCanTeleport,
+                data.styles.getOrDefault(p.getUUID(), 0), mine, history, all, admin ? GravesConfig.toJson() : ""));
+    }
+
+    public static void sendView(ServerPlayer p, GraveRecord g) {
+        MinecraftServer server = p.getServer();
+        long now = GraveManager.now(server);
+        List<String> slots = new ArrayList<>();
+        List<ItemStack> items = new ArrayList<>();
+        for (GraveRecord.Entry e : g.items) {
+            slots.add(e.slot());
+            items.add(e.stack().copy());
+        }
+        boolean canTake = GraveManager.accessMode(p, g) != null && GraveManager.near(p, g);
+        Payloads.toClient.accept(p, new Payloads.View(g.id, g.ownerName, g.dimension, g.pos, (now - g.created) / 1200,
+                g.isProtected(now) ? (g.protectedUntil - now) / 1200 + 1 : 0, g.xpLevel, g.deathMessage, slots, items,
+                canTake, p.getUUID().equals(g.owner), p.hasPermissions(2), GraveManager.canTeleport(p, g)));
+    }
+}

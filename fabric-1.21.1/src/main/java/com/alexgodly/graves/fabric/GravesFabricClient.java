@@ -1,14 +1,24 @@
 package com.alexgodly.graves.fabric;
 
 import com.alexgodly.graves.Graves;
+import com.alexgodly.graves.client.ClientNet;
 import com.alexgodly.graves.client.GraveRenderer;
+import com.alexgodly.graves.net.Payloads;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
 public class GravesFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockEntityRenderers.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.Menu.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onMenu(p)));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.View.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onView(p)));
+        Payloads.toServer = ClientPlayNetworking::send;
+        KeyBindingHelper.registerKeyBinding(ClientNet.MENU_KEY);
+        ClientTickEvents.END_CLIENT_TICK.register(c -> ClientNet.tick());
     }
 }

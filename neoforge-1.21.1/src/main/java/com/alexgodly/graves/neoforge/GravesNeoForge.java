@@ -17,7 +17,18 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.api.distmarker.Dist;
+import com.alexgodly.graves.client.ClientNet;
+import com.alexgodly.graves.client.GravesSettingsScreen;
+import com.alexgodly.graves.net.Payloads;
+import com.alexgodly.graves.net.ServerNet;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
@@ -43,7 +54,7 @@ public class GravesNeoForge {
             () -> BlockEntityType.Builder.of(GraveBlockEntity::new, GRAVE.get()).build(null));
     static final DeferredItem<Item> SEALED = ITEMS.register("sealed_grave", () -> new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
 
-    public GravesNeoForge(IEventBus bus) {
+    public GravesNeoForge(IEventBus bus, ModContainer container) {
         Graves.init(FMLPaths.CONFIGDIR.get());
         BLOCKS.register(bus);
         ITEMS.register(bus);
@@ -53,8 +64,27 @@ public class GravesNeoForge {
         Graves.SEALED_GRAVE = SEALED::get;
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GravesCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> GraveManager.tick(e.getServer()));
+        Payloads.toClient = (p, pl) -> PacketDistributor.sendToPlayer(p, pl);
+        bus.addListener((RegisterPayloadHandlersEvent e) -> {
+            var r = e.registrar("1");
+            r.playToServer(Payloads.Action.TYPE, Payloads.Action.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> ServerNet.handle((ServerPlayer) ctx.player(), payload)));
+            r.playToClient(Payloads.Menu.TYPE, Payloads.Menu.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> ClientNet.onMenu(payload)));
+            r.playToClient(Payloads.View.TYPE, Payloads.View.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> ClientNet.onView(payload)));
+        });
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            Client.init(bus, container);
+        }
+    }
+
+    /** Client-only setup, kept in its own class so servers never load it. */
+    static final class Client {
+        static void init(IEventBus bus, ModContainer container) {
+            Payloads.toServer = pl -> PacketDistributor.sendToServer(pl);
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(GRAVE_BE.get(), GraveRenderer::new));
+            bus.addListener((RegisterKeyMappingsEvent e) -> e.register(ClientNet.MENU_KEY));
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientNet.tick());
+            container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> GravesSettingsScreen.local(parent));
         }
     }
 }

@@ -32,7 +32,11 @@ public final class GravesCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("graves")
-                .executes(c -> help(c.getSource()))
+                .executes(c -> {
+                    com.alexgodly.graves.net.ServerNet.sendMenu(c.getSource().getPlayerOrException());
+                    return 1;
+                })
+                .then(Commands.literal("help").executes(c -> help(c.getSource())))
                 .then(Commands.literal("list").executes(c -> list(c, null, false))
                         .then(Commands.argument("player", StringArgumentType.word()).requires(s -> s.hasPermission(2))
                                 .executes(c -> list(c, StringArgumentType.getString(c, "player"), false))))

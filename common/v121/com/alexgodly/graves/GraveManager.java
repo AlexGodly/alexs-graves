@@ -171,8 +171,8 @@ public final class GraveManager {
         }
         UUID me = p.getUUID();
         boolean owner = me.equals(g.owner);
-        if (p.isShiftKeyDown() && (owner || p.hasPermissions(2))) {
-            view(p, g);
+        if (p.isShiftKeyDown() && (owner || p.hasPermissions(2) || accessMode(p, g) != null)) {
+            com.alexgodly.graves.net.ServerNet.sendView(p, g);
         } else if (owner) {
             claim(server, g, p, Mode.OWNER);
         } else if (g.loot.contains(me)) {
@@ -264,6 +264,64 @@ public final class GraveManager {
         }
         claim(p.getServer(), g, p, Mode.OWNER);
         return true;
+    }
+
+    /** How player p may open grave g right now, or null when they may not. */
+    public static Mode accessMode(ServerPlayer p, GraveRecord g) {
+        if (!g.isActive()) return null;
+        UUID me = p.getUUID();
+        if (me.equals(g.owner)) return Mode.OWNER;
+        if (g.loot.contains(me)) return Mode.LOOT;
+        if (!g.isProtected(now(p.getServer())) && !g.carry.contains(me)) return Mode.ANYONE;
+        return null;
+    }
+
+    /** Close enough to take things out of the grave (same dimension, within 8 blocks). */
+    public static boolean near(ServerPlayer p, GraveRecord g) {
+        return p.level().dimension().location().toString().equals(g.dimension)
+                && p.blockPosition().distSqr(g.pos) <= 64;
+    }
+
+    /** Take a single stack out of a grave. The grave closes when it is empty. */
+    public static void takeOne(MinecraftServer server, GraveRecord g, ServerPlayer p, int index, Mode mode) {
+        if (index < 0 || index >= g.items.size()) return;
+        GraveRecord.Entry e = g.items.remove(index);
+        ItemStack s = e.stack().copy();
+        boolean placed = false;
+        if (mode == Mode.OWNER && e.slot().startsWith("inv:")) {
+            int slot = Integer.parseInt(e.slot().substring(4));
+            Inventory inv = p.getInventory();
+            if (slot < inv.getContainerSize() && inv.getItem(slot).isEmpty()) {
+                inv.setItem(slot, s);
+                placed = true;
+            }
+        } else if (mode == Mode.OWNER) {
+            placed = Compat.restore(p, e.slot(), s);
+        }
+        if (!placed && !p.getInventory().add(s) && !s.isEmpty()) p.drop(s, false);
+        GraveData.get(server).setDirty();
+        p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.2f);
+        if (g.items.isEmpty()) claim(server, g, p, mode);
+    }
+
+    public static boolean canTeleport(ServerPlayer p, GraveRecord g) {
+        return p.hasPermissions(2) || (GravesConfig.get().playersCanTeleport && p.getUUID().equals(g.owner));
+    }
+
+    public static void teleport(ServerPlayer p, GraveRecord g) {
+        ServerLevel level = level(p.getServer(), g.dimension);
+        if (level == null) return;
+        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.getYRot(), p.getXRot());
+    }
+
+    public static void openToAll(MinecraftServer server, GraveRecord g) {
+        g.protectedUntil = 0;
+        ServerLevel level = level(server, g.dimension);
+        if (level != null && level.isLoaded(g.pos) && level.getBlockEntity(g.pos) instanceof GraveBlockEntity be) {
+            be.protectedUntil = 0;
+            be.sync();
+        }
+        GraveData.get(server).setDirty();
     }
 
     // ------------------------------------------------------------------ timers

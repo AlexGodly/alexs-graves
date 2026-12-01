@@ -75,6 +75,23 @@ public final class GravesConfig {
         }
     }
 
+    public static String toJson() {
+        return GSON.toJson(INSTANCE);
+    }
+
+    public static String toJson(GravesConfig c) {
+        return GSON.toJson(c);
+    }
+
+    public static GravesConfig fromJson(String json) {
+        try {
+            GravesConfig c = GSON.fromJson(json, GravesConfig.class);
+            return c != null ? c : new GravesConfig();
+        } catch (Exception e) {
+            return new GravesConfig();
+        }
+    }
+
     public static GravesConfig get() {
         return INSTANCE;
     }

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/soul_pyre"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/soul_pyre",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/soul_pyre",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/soul_pyre",
+   "y": 270
+  }
+ }
+}

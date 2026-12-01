@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "RDR",
+  "EBE",
+  "EEE"
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:end_rod"
+  },
+  "D": {
+   "item": "minecraft:dragon_breath"
+  },
+  "E": {
+   "item": "minecraft:end_stone_bricks"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:dragons_rest",
+  "count": 1
+ }
+}

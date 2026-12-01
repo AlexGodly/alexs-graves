@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " A ",
+  " A ",
+  "BSB"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:polished_andesite"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:stone_bricks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:grand_obelisk",
+  "count": 1
+ }
+}

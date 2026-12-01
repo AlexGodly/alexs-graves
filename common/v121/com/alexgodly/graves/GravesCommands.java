@@ -56,7 +56,12 @@ public final class GravesCommands {
                 .then(Commands.literal("deny").then(Commands.argument("id", IntegerArgumentType.integer(1))
                         .then(Commands.argument("player", EntityArgument.player()).executes(GravesCommands::deny))))
                 .then(Commands.literal("style").executes(GravesCommands::styles)
-                        .then(Commands.argument("style", IntegerArgumentType.integer(0, GraveStyles.COUNT)).executes(GravesCommands::setStyle)))
+                        .then(Commands.argument("style", StringArgumentType.word())
+                                .suggests((ctx, b) -> {
+                                    b.suggest("random");
+                                    for (String k : GraveStyles.KEYS) b.suggest(k);
+                                    return b.buildFuture();
+                                }).executes(GravesCommands::setStyle)))
                 .then(Commands.literal("restore").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::restore)))
                 .then(Commands.literal("delete").requires(s -> s.hasPermission(2))
@@ -249,18 +254,28 @@ public final class GravesCommands {
     }
 
     private static int styles(CommandContext<CommandSourceStack> c) {
-        MutableComponent m = Component.literal(" ").append(button("Random", "/graves style 0", "A random style every time", ChatFormatting.YELLOW));
-        for (int i = 0; i < GraveStyles.COUNT; i++) {
-            m.append(" ").append(button(GraveStyles.NAMES[i], "/graves style " + (i + 1), "Always use the " + GraveStyles.NAMES[i], ChatFormatting.AQUA));
+        c.getSource().sendSystemMessage(prefix().append(Component.literal("Pick your grave style (or press G for the menu)").withStyle(ChatFormatting.GOLD)));
+        c.getSource().sendSystemMessage(Component.literal(" ").append(button("Random", "/graves style random", "A random style every time", ChatFormatting.YELLOW)));
+        for (int t = 0; t < GraveStyles.THEMES.length; t++) {
+            String th = GraveStyles.THEMES[t];
+            MutableComponent m = Component.literal(" " + Character.toUpperCase(th.charAt(0)) + th.substring(1) + ":").withStyle(ChatFormatting.GOLD);
+            for (int i = 0; i < GraveStyles.COUNT; i++) {
+                if (GraveStyles.THEME[i] != t || !StylePicker.allowed(i)) continue;
+                m.append(" ").append(button(GraveStyles.NAMES[i], "/graves style " + GraveStyles.KEYS[i], "Always use the " + GraveStyles.NAMES[i], ChatFormatting.AQUA));
+            }
+            c.getSource().sendSystemMessage(m);
         }
-        c.getSource().sendSystemMessage(prefix().append(Component.literal("Pick your grave style").withStyle(ChatFormatting.GOLD)));
-        c.getSource().sendSystemMessage(m);
         return 1;
     }
 
     private static int setStyle(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        int st = IntegerArgumentType.getInteger(c, "style");
+        String key = StringArgumentType.getString(c, "style");
+        int st = key.equals("random") || key.equals("0") ? 0 : GraveStyles.byKey(key) + 1;
+        if (st < 0 || (st > 0 && !StylePicker.allowed(st - 1))) {
+            c.getSource().sendFailure(Component.literal("No grave style called " + key + "."));
+            return 0;
+        }
         data(c).styles.put(p.getUUID(), st);
         data(c).setDirty();
         c.getSource().sendSuccess(() -> prefix().append(Component.literal("Grave style saved.").withStyle(ChatFormatting.GREEN)), false);

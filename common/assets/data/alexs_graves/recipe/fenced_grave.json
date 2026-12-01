@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "I I",
+  "IBI",
+  "PSP"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_bars"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "P": {
+   "item": "minecraft:podzol"
+  },
+  "S": {
+   "item": "minecraft:stone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:fenced_grave",
+  "count": 1
+ }
+}

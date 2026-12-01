@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " S ",
+  " C ",
+  "BAB"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stone"
+  },
+  "C": {
+   "item": "minecraft:cobblestone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "A": {
+   "item": "minecraft:andesite"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:stone_cairn",
+  "count": 1
+ }
+}

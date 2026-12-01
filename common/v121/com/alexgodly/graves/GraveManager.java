@@ -95,7 +95,7 @@ public final class GraveManager {
         g.protectedUntil = cfg.protectionMinutes > 0 ? now + cfg.protectionMinutes * 1200L : 0;
         g.expiresAt = cfg.expireMinutes > 0 ? now + cfg.expireMinutes * 1200L : 0;
         g.deathMessage = p.getCombatTracker().getDeathMessage().getString();
-        g.style = GraveStyles.pick(level, data.styles.getOrDefault(p.getUUID(), 0));
+        g.style = StylePicker.pick(level, data.styles.getOrDefault(p.getUUID(), 0));
         g.pos = placeFor(p, level, inVoid, inLava);
 
         BlockState state = Graves.GRAVE_BLOCK.get().defaultBlockState()

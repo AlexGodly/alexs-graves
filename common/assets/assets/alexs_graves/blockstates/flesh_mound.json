@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/flesh_mound"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/flesh_mound",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/flesh_mound",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/flesh_mound",
+   "y": 270
+  }
+ }
+}

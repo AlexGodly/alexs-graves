@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " S ",
+  "LBL",
+  " D "
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stick"
+  },
+  "L": {
+   "item": "minecraft:lead"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "D": {
+   "item": "minecraft:dirt"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:pet_grave",
+  "count": 1
+ }
+}

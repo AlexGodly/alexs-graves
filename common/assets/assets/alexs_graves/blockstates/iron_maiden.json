@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/iron_maiden"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/iron_maiden",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/iron_maiden",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/iron_maiden",
+   "y": 270
+  }
+ }
+}

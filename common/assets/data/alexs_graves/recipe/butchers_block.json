@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "IRI",
+  "LBL",
+  "LLL"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "R": {
+   "item": "minecraft:rotten_flesh"
+  },
+  "L": {
+   "item": "minecraft:oak_log"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:butchers_block",
+  "count": 1
+ }
+}

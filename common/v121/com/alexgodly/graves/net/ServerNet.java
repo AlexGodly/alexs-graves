@@ -85,6 +85,11 @@ public final class ServerNet {
             }
             case Payloads.Action.SET_STYLE -> {
                 int s = Math.max(0, Math.min(GraveStyles.COUNT, a.index()));
+                if (s > 0 && !com.alexgodly.graves.StylePicker.allowed(s - 1)) {
+                    p.sendSystemMessage(GraveManager.prefix().append(net.minecraft.network.chat.Component.literal("That grave style is turned off on this server.")
+                            .withStyle(net.minecraft.ChatFormatting.RED)));
+                    return;
+                }
                 data.styles.put(p.getUUID(), s);
                 data.setDirty();
                 sendMenu(p);

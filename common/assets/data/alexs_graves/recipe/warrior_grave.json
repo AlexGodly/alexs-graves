@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " W ",
+  "SBS",
+  "CCC"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:iron_sword"
+  },
+  "S": {
+   "item": "minecraft:shield"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "C": {
+   "item": "minecraft:cobblestone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:warrior_grave",
+  "count": 1
+ }
+}

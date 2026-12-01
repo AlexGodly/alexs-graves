@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " M ",
+  " M ",
+  "BVB"
+ ],
+ "key": {
+  "M": {
+   "item": "minecraft:mossy_cobblestone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "V": {
+   "item": "minecraft:vine"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:mossy_tombstone",
+  "count": 1
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "HHH",
+  "PBP",
+  "CCC"
+ ],
+ "key": {
+  "H": {
+   "item": "minecraft:smooth_quartz"
+  },
+  "P": {
+   "item": "minecraft:quartz_pillar"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "C": {
+   "item": "minecraft:white_wool"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:sky_temple",
+  "count": 1
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "LIL",
+  "L L",
+  "PBP"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:dark_oak_log"
+  },
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "P": {
+   "item": "minecraft:dark_oak_planks"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:guillotine",
+  "count": 1
+ }
+}

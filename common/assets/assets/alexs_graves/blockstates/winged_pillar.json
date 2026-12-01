@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/winged_pillar"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/winged_pillar",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/winged_pillar",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/winged_pillar",
+   "y": 270
+  }
+ }
+}

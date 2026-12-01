@@ -27,7 +27,7 @@ public class GravesSettingsScreen extends Screen {
     private final GravesConfig c;
     private final List<Runnable> apply = new ArrayList<>();
     private int left, top;
-    private static final int W = 330, H = 260;
+    private static final int W = 330, H = 284;
 
     public GravesSettingsScreen(Screen parent, String json, boolean remote) {
         super(Component.literal("Graves settings"));
@@ -68,9 +68,14 @@ public class GravesSettingsScreen extends Screen {
         toggle(0, 4, "Name above graves", "Show the owner's name and status above graves.", c.showLabel, v -> c.showLabel = v);
         toggle(1, 0, "Place on ground", "Move graves down to the ground when you die in the air.", c.placeOnGround, v -> c.placeOnGround = v);
         toggle(1, 1, "Random style", "Pick a random grave style each death (players can still choose their own).", c.randomStyle, v -> c.randomStyle = v);
-        toggle(1, 2, "Nether/End styles", "Nether style in the Nether and End style in the End.", c.dimensionStyles, v -> c.dimensionStyles = v);
+        toggle(1, 2, "Dimension themes", "Random graves match the dimension: Nether styles in the Nether, End styles in the End, sky styles in the Aether.", c.dimensionStyles, v -> c.dimensionStyles = v);
         toggle(0, 7, "Lose items: lava/void", "Dying in lava, fire or the void makes no grave and the items are lost, like vanilla.", c.loseItemsInLavaOrVoid, v -> c.loseItemsInLavaOrVoid = v);
         toggle(1, 7, "Nearest safe spot", "Put the grave on the last safe ground you stood on, instead of in lava or over the void.", c.nearestSafeSpot, v -> c.nearestSafeSpot = v);
+        CycleButton<Integer> gore = CycleButton.<Integer>builder(v -> Component.literal(v == 2 ? "Full" : v == 1 ? "Mild" : "Off"))
+                .withValues(2, 1, 0).withInitialValue(c.goreLevel)
+                .create(left + 8, top + 26 + 8 * 24, 154, 20, Component.literal("Blood & gore"), (btn, v) -> c.goreLevel = v);
+        gore.setTooltip(Tooltip.create(Component.literal("Full: every grave style. Mild: no gory styles. Off: no blood at all.")));
+        addRenderableWidget(gore);
         toggle(1, 3, "Death message", "Tell players where their grave is when they die.", c.deathMessage, v -> c.deathMessage = v);
         number(0, 5, "Protection (min)", "Minutes only the owner can open a grave. 0 = anyone right away.", c.protectionMinutes, v -> c.protectionMinutes = v);
         number(1, 5, "Expires (min)", "Minutes before a grave expires. 0 = never.", c.expireMinutes, v -> c.expireMinutes = v);

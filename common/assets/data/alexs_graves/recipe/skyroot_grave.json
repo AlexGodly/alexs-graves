@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " L ",
+  "PBP",
+  "CCC"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:birch_log"
+  },
+  "P": {
+   "item": "minecraft:birch_planks"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "C": {
+   "item": "minecraft:light_blue_wool"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:skyroot_grave",
+  "count": 1
+ }
+}

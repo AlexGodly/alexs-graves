@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/runestone"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/runestone",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/runestone",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/runestone",
+   "y": 270
+  }
+ }
+}

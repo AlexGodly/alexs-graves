@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "C C",
+  "CBC",
+  "SSS"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:chiseled_stone_bricks"
+  },
+  "S": {
+   "item": "minecraft:stone_bricks"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:broken_statue",
+  "count": 1
+ }
+}

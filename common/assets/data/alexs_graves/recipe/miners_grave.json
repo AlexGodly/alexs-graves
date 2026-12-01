@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " P ",
+  "OBO",
+  "DDD"
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:iron_pickaxe"
+  },
+  "O": {
+   "item": "minecraft:coal_ore"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "D": {
+   "item": "minecraft:cobbled_deepslate"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:miners_grave",
+  "count": 1
+ }
+}

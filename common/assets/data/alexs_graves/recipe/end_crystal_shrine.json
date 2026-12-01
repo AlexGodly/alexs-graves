@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "GEG",
+  "OBO",
+  "OOO"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "E": {
+   "item": "minecraft:end_crystal"
+  },
+  "O": {
+   "item": "minecraft:obsidian"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:end_crystal_shrine",
+  "count": 1
+ }
+}

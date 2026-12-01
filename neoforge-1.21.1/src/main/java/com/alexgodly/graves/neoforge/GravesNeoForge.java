@@ -6,6 +6,12 @@ import com.alexgodly.graves.GraveManager;
 import com.alexgodly.graves.Graves;
 import com.alexgodly.graves.GravesCommands;
 import com.alexgodly.graves.SealedGraveItem;
+import com.alexgodly.graves.GraveStyles;
+import com.alexgodly.graves.StyleBlock;
+import com.alexgodly.graves.StyleItem;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import com.alexgodly.graves.client.GraveRenderer;
 
 import net.minecraft.core.registries.Registries;
@@ -49,16 +55,36 @@ public class GravesNeoForge {
 
     static final DeferredBlock<Block> GRAVE = BLOCKS.register("grave", () -> new GraveBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
-            .pushReaction(PushReaction.BLOCK).sound(SoundType.STONE)));
+            .pushReaction(PushReaction.BLOCK).sound(SoundType.STONE)
+            .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GraveBlockEntity>> GRAVE_BE = BES.register("grave",
             () -> BlockEntityType.Builder.of(GraveBlockEntity::new, GRAVE.get()).build(null));
     static final DeferredItem<Item> SEALED = ITEMS.register("sealed_grave", () -> new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
+    static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Graves.MODID);
+
+    static {
+        for (int i = 0; i < GraveStyles.COUNT; i++) {
+            final int style = i;
+            DeferredBlock<StyleBlock> b = BLOCKS.register(GraveStyles.KEYS[i], () -> new StyleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(1.5F, 6.0F).noOcclusion().sound(SoundType.STONE)
+                    .lightLevel(s -> GraveStyles.LIGHT[style]), style));
+            DeferredItem<Item> it = ITEMS.register(GraveStyles.KEYS[i], () -> new StyleItem(b.get(), new Item.Properties()));
+            Graves.STYLE_BLOCKS.add(b::get);
+            Graves.STYLE_ITEMS.add(it::get);
+        }
+        TABS.register("main", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.alexs_graves"))
+                .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))
+                .displayItems((params, out) -> Graves.STYLE_ITEMS.forEach(s -> out.accept(s.get())))
+                .build());
+    }
 
     public GravesNeoForge(IEventBus bus, ModContainer container) {
         Graves.init(FMLPaths.CONFIGDIR.get());
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BES.register(bus);
+        TABS.register(bus);
         Graves.GRAVE_BLOCK = GRAVE::get;
         Graves.GRAVE_BE = GRAVE_BE::get;
         Graves.SEALED_GRAVE = SEALED::get;

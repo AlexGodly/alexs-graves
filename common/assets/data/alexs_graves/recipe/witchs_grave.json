@@ -1,0 +1,31 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "PHP",
+  "CBC",
+  "SSS"
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:purple_wool"
+  },
+  "H": {
+   "item": "minecraft:cauldron"
+  },
+  "C": {
+   "item": "minecraft:black_wool"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:stone_bricks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:witchs_grave",
+  "count": 1
+ }
+}

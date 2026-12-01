@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/mausoleum"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/mausoleum",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/mausoleum",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/mausoleum",
+   "y": 270
+  }
+ }
+}

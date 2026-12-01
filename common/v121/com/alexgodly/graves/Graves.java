@@ -17,6 +17,9 @@ public final class Graves {
     public static Supplier<Block> GRAVE_BLOCK;
     public static Supplier<BlockEntityType<GraveBlockEntity>> GRAVE_BE;
     public static Supplier<Item> SEALED_GRAVE;
+    /** One decoration block and item per grave style, in style order. */
+    public static final java.util.List<Supplier<Block>> STYLE_BLOCKS = new java.util.ArrayList<>();
+    public static final java.util.List<Supplier<Item>> STYLE_ITEMS = new java.util.ArrayList<>();
 
     public static Path configDir;
 

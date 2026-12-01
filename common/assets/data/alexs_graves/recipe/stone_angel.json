@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "FCF",
+  " C ",
+  "BSB"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:feather"
+  },
+  "C": {
+   "item": "minecraft:calcite"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:stone_bricks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:stone_angel",
+  "count": 1
+ }
+}

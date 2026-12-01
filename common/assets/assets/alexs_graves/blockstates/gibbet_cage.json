@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/gibbet_cage"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/gibbet_cage",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/gibbet_cage",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/gibbet_cage",
+   "y": 270
+  }
+ }
+}

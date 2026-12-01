@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "SSS",
+  "PBP",
+  "PPP"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:shulker_shell"
+  },
+  "P": {
+   "item": "minecraft:purpur_block"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:shulker_coffin",
+  "count": 1
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "GCG",
+  "QBQ",
+  "QQQ"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:gold_ingot"
+  },
+  "C": {
+   "item": "minecraft:golden_helmet"
+  },
+  "Q": {
+   "item": "minecraft:quartz_block"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:royal_tomb",
+  "count": 1
+ }
+}

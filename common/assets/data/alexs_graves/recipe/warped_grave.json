@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "VVV",
+  "SBS",
+  " N "
+ ],
+ "key": {
+  "V": {
+   "item": "minecraft:twisting_vines"
+  },
+  "S": {
+   "item": "minecraft:warped_stem"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "N": {
+   "item": "minecraft:warped_nylium"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:warped_grave",
+  "count": 1
+ }
+}

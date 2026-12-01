@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "W W",
+  "EBE",
+  "SSS"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:cobweb"
+  },
+  "E": {
+   "item": "minecraft:spider_eye"
+  },
+  "S": {
+   "item": "minecraft:stone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:spider_grave",
+  "count": 1
+ }
+}

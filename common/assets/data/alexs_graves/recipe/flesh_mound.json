@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "EFE",
+  "FBF",
+  "FFF"
+ ],
+ "key": {
+  "E": {
+   "item": "minecraft:spider_eye"
+  },
+  "F": {
+   "item": "minecraft:rotten_flesh"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:flesh_mound",
+  "count": 1
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "GPG",
+  "CBC",
+  "SSS"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glass_bottle"
+  },
+  "P": {
+   "item": "minecraft:potion"
+  },
+  "C": {
+   "item": "minecraft:cauldron"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:smooth_stone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:alchemists_grave",
+  "count": 1
+ }
+}

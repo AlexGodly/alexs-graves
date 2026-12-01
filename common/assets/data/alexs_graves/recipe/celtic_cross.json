@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " S ",
+  "SBS",
+  " C "
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "C": {
+   "item": "minecraft:chiseled_stone_bricks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:celtic_cross",
+  "count": 1
+ }
+}

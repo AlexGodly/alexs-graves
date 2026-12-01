@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " S ",
+  " S ",
+  "BSB"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:headstone",
+  "count": 1
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " K ",
+  " K ",
+  "BSB"
+ ],
+ "key": {
+  "K": {
+   "item": "minecraft:blackstone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:soul_sand"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:nether_tombstone",
+  "count": 1
+ }
+}

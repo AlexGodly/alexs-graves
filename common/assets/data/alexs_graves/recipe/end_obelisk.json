@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " P ",
+  " P ",
+  "BEB"
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:purpur_pillar"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "E": {
+   "item": "minecraft:end_stone_bricks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:end_obelisk",
+  "count": 1
+ }
+}

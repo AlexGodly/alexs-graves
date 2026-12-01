@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " A ",
+  "MBM",
+  "KKK"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:basalt"
+  },
+  "M": {
+   "item": "minecraft:magma_block"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "K": {
+   "item": "minecraft:blackstone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:basalt_pillar",
+  "count": 1
+ }
+}

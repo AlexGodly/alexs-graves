@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "FFF",
+  "PBP",
+  "SSS"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:soul_torch"
+  },
+  "P": {
+   "item": "minecraft:polished_basalt"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:soul_soil"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:soul_pyre",
+  "count": 1
+ }
+}

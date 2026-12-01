@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "FNF",
+  "NBN",
+  "NNN"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:nether_brick_fence"
+  },
+  "N": {
+   "item": "minecraft:nether_bricks"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:fortress_grave",
+  "count": 1
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "SSS",
+  "SBS",
+  "BBB"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:skeleton_skull"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:skull_pile",
+  "count": 1
+ }
+}

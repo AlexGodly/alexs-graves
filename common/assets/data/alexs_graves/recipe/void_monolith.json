@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "OEO",
+  "OBO",
+  "OCO"
+ ],
+ "key": {
+  "O": {
+   "item": "minecraft:obsidian"
+  },
+  "E": {
+   "item": "minecraft:ender_eye"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "C": {
+   "item": "minecraft:crying_obsidian"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:void_monolith",
+  "count": 1
+ }
+}

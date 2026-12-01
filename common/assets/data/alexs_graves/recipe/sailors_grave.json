@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " I ",
+  "CBC",
+  "SSS"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "C": {
+   "item": "minecraft:tube_coral"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:sand"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:sailors_grave",
+  "count": 1
+ }
+}

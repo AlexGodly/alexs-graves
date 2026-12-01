@@ -36,8 +36,14 @@ public final class GravesConfig {
     public String supportBlock = "minecraft:cobblestone";
     /** Pick a random grave style each death (players can still choose their own with /graves style). */
     public boolean randomStyle = true;
-    /** Use the Nether style in the Nether and the End style in the End. */
+    /** Random graves match the dimension: Nether styles in the Nether, End styles in the End, sky styles in the Aether. */
     public boolean dimensionStyles = false;
+    /** Style used when randomStyle is off and the player picked none (a style key, for example "headstone"). */
+    public String defaultStyle = "headstone";
+    /** Blood and gore: 2 = everything, 1 = mild (no gory styles), 0 = off (no blood at all). */
+    public int goreLevel = 2;
+    /** Grave styles nobody can get, by key, for example "guillotine". See /graves style for the keys. */
+    public java.util.List<String> disabledStyles = new java.util.ArrayList<>();
     /** Give the player a message with the grave's coordinates when they die. */
     public boolean deathMessage = true;
     /** Highest number of graves one player can have. Oldest ones drop their items when this is passed. 0 = no limit. */

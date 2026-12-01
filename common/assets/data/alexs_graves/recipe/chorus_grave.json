@@ -1,0 +1,31 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "CFC",
+  "PBP",
+  "EEE"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:chorus_fruit"
+  },
+  "F": {
+   "item": "minecraft:chorus_flower"
+  },
+  "P": {
+   "item": "minecraft:purpur_block"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "E": {
+   "item": "minecraft:end_stone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:chorus_grave",
+  "count": 1
+ }
+}

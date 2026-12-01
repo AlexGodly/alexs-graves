@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "A A",
+  "SBS",
+  " P "
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:arrow"
+  },
+  "S": {
+   "item": "minecraft:string"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "P": {
+   "item": "minecraft:podzol"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:archers_grave",
+  "count": 1
+ }
+}

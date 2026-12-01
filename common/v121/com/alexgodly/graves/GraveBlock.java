@@ -28,9 +28,6 @@ public class GraveBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty STYLE = IntegerProperty.create("style", 0, GraveStyles.COUNT - 1);
 
-    private static final VoxelShape UPRIGHT = Block.box(1, 0, 1, 15, 16, 15);
-    private static final VoxelShape COFFIN_NS = Block.box(2, 0, 0, 14, 7, 16);
-    private static final VoxelShape COFFIN_EW = Block.box(0, 0, 2, 16, 7, 14);
 
     public GraveBlock(Properties props) {
         super(props);
@@ -54,11 +51,7 @@ public class GraveBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        if (state.getValue(STYLE) == GraveStyles.COFFIN) {
-            Direction f = state.getValue(FACING);
-            return f.getAxis() == Direction.Axis.Z ? COFFIN_NS : COFFIN_EW;
-        }
-        return UPRIGHT;
+        return StylePicker.shape(state.getValue(STYLE), state.getValue(FACING));
     }
 
     @Override

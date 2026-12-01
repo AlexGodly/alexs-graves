@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/meat_hooks"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/meat_hooks",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/meat_hooks",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/meat_hooks",
+   "y": 270
+  }
+ }
+}

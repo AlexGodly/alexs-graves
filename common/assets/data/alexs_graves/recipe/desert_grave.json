@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " C ",
+  "SBS",
+  "AAA"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:cactus"
+  },
+  "S": {
+   "item": "minecraft:cut_sandstone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "A": {
+   "item": "minecraft:sand"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:desert_grave",
+  "count": 1
+ }
+}

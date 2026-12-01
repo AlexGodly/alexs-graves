@@ -1,0 +1,31 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "TLT",
+  "RBR",
+  "SSS"
+ ],
+ "key": {
+  "T": {
+   "item": "minecraft:redstone_torch"
+  },
+  "L": {
+   "item": "minecraft:redstone_lamp"
+  },
+  "R": {
+   "item": "minecraft:repeater"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:smooth_stone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:redstone_grave",
+  "count": 1
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "AAA",
+  "ABA",
+  "DDD"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:amethyst_shard"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "D": {
+   "item": "minecraft:calcite"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:amethyst_grave",
+  "count": 1
+ }
+}

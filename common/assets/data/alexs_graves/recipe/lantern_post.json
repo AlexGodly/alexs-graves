@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " C ",
+  "LBL",
+  " P "
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:chain"
+  },
+  "L": {
+   "item": "minecraft:lantern"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "P": {
+   "item": "minecraft:dark_oak_fence"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:lantern_post",
+  "count": 1
+ }
+}

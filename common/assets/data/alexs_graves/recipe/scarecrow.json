@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " P ",
+  "HBH",
+  " S "
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:carved_pumpkin"
+  },
+  "H": {
+   "item": "minecraft:hay_block"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:scarecrow",
+  "count": 1
+ }
+}

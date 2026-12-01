@@ -103,16 +103,88 @@ public class GravesMenuScreen extends Screen {
         }
     }
 
+    private static final int CELL = 22;
+
+    private int styleCols() {
+        return (W - 16) / CELL;
+    }
+
+    private int styleRowsVisible() {
+        return Math.max(1, (h - 62 - 14) / CELL);
+    }
+
+    private int styleRowsTotal() {
+        return (GraveStyles.COUNT + 1 + styleCols() - 1) / styleCols();
+    }
+
     private void initStyles() {
-        int bw = 140, x0 = left + W / 2 - bw - 2, y0 = listTop + 4;
-        for (int i = 0; i <= GraveStyles.COUNT; i++) {
-            final int st = i;
-            String label = (i == 0 ? "Random" : GraveStyles.NAMES[i - 1]) + (m.style() == i ? "  ✔" : "");
-            Button b = Button.builder(Component.literal(label), x -> send(Payloads.Action.SET_STYLE, 0, st))
-                    .bounds(x0 + (i % 2) * (bw + 4), y0 + (i / 2) * 24, bw, 20).build();
-            b.active = m.style() != i;
-            addRenderableWidget(b);
+        scroll = Math.max(0, Math.min(scroll, styleRowsTotal() - styleRowsVisible()));
+    }
+
+    /** Cell index under the mouse: 0 = random, i + 1 = style i, -1 = none. */
+    private int styleAt(double mx, double my) {
+        int cols = styleCols();
+        int x0 = left + (W - cols * CELL) / 2, y0 = listTop + 12;
+        if (mx < x0 || my < y0) return -1;
+        int c = (int) ((mx - x0) / CELL), r = (int) ((my - y0) / CELL);
+        if (c >= cols || r >= styleRowsVisible()) return -1;
+        int i = (r + scroll) * cols + c;
+        return i <= GraveStyles.COUNT ? i : -1;
+    }
+
+    private void renderStyles(GuiGraphics g, int mx, int my) {
+        int cols = styleCols();
+        int x0 = left + (W - cols * CELL) / 2, y0 = listTop + 12;
+        g.drawString(font, Component.literal("Click a grave to use it. Crafted ones work too: right-click one in the air.").withStyle(ChatFormatting.GRAY),
+                left + 8, listTop - 4, 0xFFFFFF);
+        int hover = styleAt(mx, my);
+        for (int r = 0; r < styleRowsVisible(); r++) {
+            for (int c = 0; c < cols; c++) {
+                int i = (r + scroll) * cols + c;
+                if (i > GraveStyles.COUNT) break;
+                int x = x0 + c * CELL, y = y0 + r * CELL;
+                Theme.row(g, x, y, CELL - 2, CELL - 2, i == hover);
+                if (m.style() == i) {
+                    g.renderOutline(x - 1, y - 1, CELL, CELL, 0xFFFFC040);
+                }
+                if (i == 0) {
+                    g.drawCenteredString(font, Component.literal("?").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), x + 10, y + 6, 0xFFFFFF);
+                } else if (i - 1 < com.alexgodly.graves.Graves.STYLE_ITEMS.size()) {
+                    g.renderItem(new net.minecraft.world.item.ItemStack(com.alexgodly.graves.Graves.STYLE_ITEMS.get(i - 1).get()), x + 2, y + 2);
+                }
+            }
         }
+        String cur = m.style() == 0 ? "Random" : GraveStyles.NAMES[Math.min(GraveStyles.COUNT, m.style()) - 1];
+        g.drawString(font, Component.literal("Your style: ").withStyle(ChatFormatting.GRAY).append(Component.literal(cur).withStyle(ChatFormatting.GOLD)),
+                left + 8, top + h - 12, 0xFFFFFF);
+        if (styleRowsTotal() > styleRowsVisible()) {
+            g.drawString(font, Component.literal("scroll for more").withStyle(ChatFormatting.DARK_GRAY), left + W - 80, top + h - 12, 0xFFFFFF);
+        }
+        if (hover >= 0) {
+            java.util.List<Component> tip = new java.util.ArrayList<>();
+            if (hover == 0) {
+                tip.add(Component.literal("Random").withStyle(ChatFormatting.YELLOW));
+                tip.add(Component.literal("A different style every time you die").withStyle(ChatFormatting.GRAY));
+            } else {
+                String t = GraveStyles.THEMES[GraveStyles.THEME[hover - 1]];
+                tip.add(Component.literal(GraveStyles.NAMES[hover - 1]).withStyle(ChatFormatting.GOLD));
+                tip.add(Component.literal(Character.toUpperCase(t.charAt(0)) + t.substring(1)).withStyle(ChatFormatting.DARK_PURPLE));
+            }
+            g.renderComponentTooltip(font, tip, mx, my);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (tab == STYLE && button == 0) {
+            int i = styleAt(mx, my);
+            if (i >= 0 && i != m.style()) {
+                send(Payloads.Action.SET_STYLE, 0, i);
+                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
     }
 
     private void confirmDelete(Payloads.Row r) {
@@ -133,7 +205,7 @@ public class GravesMenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-        int max = Math.max(0, rows().size() - listRows);
+        int max = tab == STYLE ? Math.max(0, styleRowsTotal() - styleRowsVisible()) : Math.max(0, rows().size() - listRows);
         int ns = Math.max(0, Math.min(max, scroll - (int) Math.signum(dy)));
         if (ns != scroll) {
             scroll = ns;
@@ -153,8 +225,7 @@ public class GravesMenuScreen extends Screen {
         super.render(g, mx, my, pt);
         g.drawString(font, Component.literal("☠ Graves").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), left + 8, top + 8, 0xFFFFFF);
         if (tab == STYLE) {
-            g.drawString(font, Component.literal("Pick how your grave looks. Random picks a new style each time.").withStyle(ChatFormatting.GRAY),
-                    left + 8, listTop - 6 + 120, 0xFFFFFF);
+            renderStyles(g, mx, my);
             return;
         }
         if (tab == SETTINGS) {

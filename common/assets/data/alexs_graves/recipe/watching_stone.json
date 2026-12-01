@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "ESE",
+  "SBS",
+  "SSS"
+ ],
+ "key": {
+  "E": {
+   "item": "minecraft:spider_eye"
+  },
+  "S": {
+   "item": "minecraft:cobbled_deepslate"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:watching_stone",
+  "count": 1
+ }
+}

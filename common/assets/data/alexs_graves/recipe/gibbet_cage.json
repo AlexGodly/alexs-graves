@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "LLL",
+  "CBL",
+  " SL"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:dark_oak_log"
+  },
+  "C": {
+   "item": "minecraft:chain"
+  },
+  "S": {
+   "item": "minecraft:skeleton_skull"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:gibbet_cage",
+  "count": 1
+ }
+}

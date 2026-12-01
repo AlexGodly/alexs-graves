@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/grand_obelisk"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/grand_obelisk",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/grand_obelisk",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/grand_obelisk",
+   "y": 270
+  }
+ }
+}

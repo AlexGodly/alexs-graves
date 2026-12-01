@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " I ",
+  "PBP",
+  "SSS"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:ice"
+  },
+  "P": {
+   "item": "minecraft:packed_ice"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:snow_block"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:frozen_grave",
+  "count": 1
+ }
+}

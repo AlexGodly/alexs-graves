@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/ritual_circle"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/ritual_circle",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/ritual_circle",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/ritual_circle",
+   "y": 270
+  }
+ }
+}

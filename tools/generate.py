@@ -1,0 +1,178 @@
+"""Writes every grave style into the mod: block models, block states, item models, recipes, loot tables,
+language names and the GraveStyles.java table. Run: python3 tools/generate.py"""
+import json, os, shutil, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import models, styles, textures
+
+ROOT = models.ROOT
+RES = os.path.join(ROOT, 'common', 'assets')
+A = os.path.join(RES, 'assets', 'alexs_graves')
+D = os.path.join(RES, 'data')
+JAVA = os.path.join(ROOT, 'common', 'v121', 'com', 'alexgodly', 'graves', 'GraveStyles.java')
+ROT = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
+THEMES = ['overworld', 'nether', 'end', 'aether', 'bloody', 'horror', 'spooky']
+
+
+def write(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(obj, f, indent=1)
+        f.write('\n')
+
+
+def head_spot(m):
+    """Lowest free place in front for the owner's head (4px cube)."""
+    best = None
+    for z in (3.5, 2.5, 5, 2, 7):
+        for x in (8, 5, 11, 3.5, 12.5, 2.5, 13.5):
+            y = 0.0
+            for _ in range(20):
+                moved = False
+                for el in m.elements:
+                    pts = m.corners(el)
+                    ex1, ex2 = min(p[0] for p in pts), max(p[0] for p in pts)
+                    ey1, ey2 = min(p[1] for p in pts), max(p[1] for p in pts)
+                    ez1, ez2 = min(p[2] for p in pts), max(p[2] for p in pts)
+                    if any(abs(el['from'][i] - el['to'][i]) < 1e-6 for i in range(3)):
+                        continue  # flat things (plants, carvings, blood) don't block the head
+                    if ex2 <= x - 2 or ex1 >= x + 2 or ez2 <= z - 2 or ez1 >= z + 2:
+                        continue
+                    if ey1 < y + 4 and ey2 > y + 0.01:
+                        y = ey2
+                        moved = True
+                if not moved:
+                    break
+            cand = (round(y, 2), abs(x - 8) + abs(z - 3.5), x, z)
+            if best is None or cand < best:
+                best = cand
+    return best[2], best[0], best[3]
+
+
+def main():
+    textures.main()
+    # clean old generated files
+    for p in (os.path.join(A, 'models', 'block'), os.path.join(A, 'models', 'item'), os.path.join(A, 'blockstates')):
+        if os.path.isdir(p):
+            for f in os.listdir(p):
+                fp = os.path.join(p, f)
+                if os.path.isdir(fp):
+                    shutil.rmtree(fp)
+                elif f not in ('sealed_grave.json',):
+                    os.remove(fp)
+    for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table')):
+        shutil.rmtree(p, ignore_errors=True)
+
+    lang = json.load(open(os.path.join(A, 'lang', 'en_us.json')))
+    lang = {k: v for k, v in lang.items() if not k.startswith('block.alexs_graves.') or k == 'block.alexs_graves.grave'}
+    grave_variants = {}
+    rows = []
+    seen_recipes = {}
+    keys = []
+    for i, s in enumerate(styles.STYLES):
+        k = s['key']
+        assert k not in keys, k
+        keys.append(k)
+        assert s['theme'] in THEMES, s['theme']
+        m = models.Model()
+        s['build'](m)
+        m.finalize()
+        for el in m.elements:
+            for a in el['from'] + el['to']:
+                assert -16 <= a <= 32, (k, a)
+            if 'rot' in el:
+                assert el['rot'][1] in (0, 22.5, -22.5, 45, -45), (k, el['rot'])
+            for f, (t, uv) in el['faces'].items():
+                assert os.path.exists(models.tex_file(t)), (k, t)
+                assert all(0 <= v <= 16 for v in uv), (k, t, uv)
+        write(os.path.join(A, 'models', 'block', 'grave', k + '.json'), m.to_json())
+        # decoration block
+        write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
+            'facing=' + f: dict({'model': 'alexs_graves:block/grave/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
+        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/grave/' + k, 'display': {
+            'gui': {'rotation': [30, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.5, 0.5, 0.5]},
+            'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
+            'fixed': {'scale': [0.5, 0.5, 0.5]},
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.3, 0.3, 0.3]},
+            'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.3, 0.3, 0.3]},
+            'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.3, 0.3, 0.3]}}})
+        for f, r in ROT.items():
+            grave_variants['facing=%s,style=%d' % (f, i)] = dict({'model': 'alexs_graves:block/grave/' + k}, **({'y': r} if r else {}))
+        lang['block.alexs_graves.' + k] = s['name']
+        # recipe
+        pattern, ing = s['recipe']
+        assert len(pattern) == 3 and all(len(r) == 3 for r in pattern), k
+        assert any('bone' in v or 'skull' in v for v in ing.values()), k
+        sig = json.dumps([pattern, sorted(ing.items())])
+        canon = tuple(''.join(ing.get(c, '_') + '|' for c in row) for row in pattern)
+        assert canon not in seen_recipes, (k, seen_recipes.get(canon))
+        seen_recipes[canon] = k
+        write(os.path.join(D, 'alexs_graves', 'recipe', k + '.json'), {
+            'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'alexs_graves_styles',
+            'pattern': pattern, 'key': {c: {'item': v} for c, v in ing.items()},
+            'result': {'id': 'alexs_graves:' + k, 'count': 1}})
+        write(os.path.join(D, 'alexs_graves', 'loot_table', 'blocks', k + '.json'), {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'alexs_graves:' + k}],
+                                                  'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+        b = m.bounds()
+        x1, y1, z1 = max(0, b[0]), max(0, b[1]), max(0, b[2])
+        x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
+        hx, hy, hz = s['head'] if isinstance(s['head'], tuple) else head_spot(m)
+        rows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'],
+                         head=(hx, hy, hz), label=round(max(1.0, b[4] / 16 + 0.3), 2),
+                         shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
+    write(os.path.join(A, 'blockstates', 'grave.json'), {'variants': grave_variants})
+    write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))
+          if os.path.exists(os.path.join(A, 'models', 'item', 'sealed_grave.json')) else {'parent': 'minecraft:item/generated'})
+    lang['itemGroup.alexs_graves'] = "Alex's Graves"
+    lang['tooltip.alexs_graves.style'] = 'Right-click in the air to make this your grave style'
+    lang['tooltip.alexs_graves.theme'] = 'Theme: %s'
+    write(os.path.join(A, 'lang', 'en_us.json'), dict(sorted(lang.items())))
+    write(os.path.join(D, 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'),
+          {'replace': False, 'values': ['alexs_graves:' + k for k in keys]})
+    write(os.path.join(D, 'minecraft', 'tags', 'block', 'mineable', 'axe.json'),
+          {'replace': False, 'values': ['alexs_graves:' + k for k in keys]})
+
+    def farr(vals):
+        return ', '.join(('%sf' % (('%g' % v) if v != int(v) else '%d' % v)) for v in vals)
+    j = []
+    j.append('package com.alexgodly.graves;\n')
+    j.append('// Generated by tools/generate.py from tools/styles.py. Edit the styles there, not here.\n')
+    j.append('/** Every grave style, in saved order. Models: assets/alexs_graves/models/block/grave/<key>.json */')
+    j.append('public final class GraveStyles {')
+    j.append('    public static final int COUNT = %d;' % len(rows))
+    j.append('    public static final String[] THEMES = {%s};' % ', '.join('"%s"' % t for t in THEMES))
+    j.append('    public static final int OVERWORLD = 0, NETHER = 1, END = 2, AETHER = 3, BLOODY = 4, HORROR = 5, SPOOKY = 6;')
+    j.append('    public static final String[] KEYS = {%s};' % ', '.join('"%s"' % r['k'] for r in rows))
+    j.append('    public static final String[] NAMES = {%s};' % ', '.join(json.dumps(r['name']) for r in rows))
+    j.append('    public static final int[] THEME = {%s};' % ', '.join(str(r['theme']) for r in rows))
+    j.append('    public static final int[] LIGHT = {%s};' % ', '.join(str(r['light']) for r in rows))
+    j.append('    /** 0 = clean, 1 = a little blood, 2 = gory. */')
+    j.append('    public static final int[] GORE = {%s};' % ', '.join(str(r['gore']) for r in rows))
+    j.append('    /** Owner head position for a grave facing north: x, y, z (pixels, centre of the head) and scale. */')
+    j.append('    public static final float[][] HEAD = {')
+    for r in rows:
+        j.append('        {%s, 0.5f},' % farr(r['head']))
+    j.append('    };')
+    j.append('    /** Height of the floating name, in blocks. */')
+    j.append('    public static final float[] LABEL = {%s};' % farr([r['label'] for r in rows]))
+    j.append('    /** Outline box for a grave facing north, in pixels: x1, y1, z1, x2, y2, z2. */')
+    j.append('    public static final double[][] SHAPE = {')
+    for r in rows:
+        j.append('        {%s},' % ', '.join('%g' % v for v in r['shape']))
+    j.append('    };')
+    j.append('''
+    private GraveStyles() {}
+
+    public static int byKey(String key) {
+        for (int i = 0; i < COUNT; i++) if (KEYS[i].equals(key)) return i;
+        return -1;
+    }
+}''')
+    with open(JAVA, 'w') as f:
+        f.write('\n'.join(j) + '\n')
+    print('styles:', len(rows))
+
+
+if __name__ == '__main__':
+    main()

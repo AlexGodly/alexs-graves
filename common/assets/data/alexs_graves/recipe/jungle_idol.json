@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "LML",
+  "EBE",
+  "MMM"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:glow_lichen"
+  },
+  "M": {
+   "item": "minecraft:mossy_cobblestone"
+  },
+  "E": {
+   "item": "minecraft:emerald"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:jungle_idol",
+  "count": 1
+ }
+}

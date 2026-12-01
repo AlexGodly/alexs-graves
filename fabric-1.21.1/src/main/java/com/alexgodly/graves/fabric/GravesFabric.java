@@ -6,6 +6,12 @@ import com.alexgodly.graves.GraveManager;
 import com.alexgodly.graves.Graves;
 import com.alexgodly.graves.GravesCommands;
 import com.alexgodly.graves.SealedGraveItem;
+import com.alexgodly.graves.GraveStyles;
+import com.alexgodly.graves.StyleBlock;
+import com.alexgodly.graves.StyleItem;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 import com.alexgodly.graves.net.Payloads;
 import com.alexgodly.graves.net.ServerNet;
@@ -33,13 +39,27 @@ public class GravesFabric implements ModInitializer {
         Graves.init(FabricLoader.getInstance().getConfigDir());
         Block block = Registry.register(BuiltInRegistries.BLOCK, id("grave"), new GraveBlock(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
-                .pushReaction(PushReaction.BLOCK).sound(SoundType.STONE)));
+                .pushReaction(PushReaction.BLOCK).sound(SoundType.STONE)
+                .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
         BlockEntityType<GraveBlockEntity> be = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("grave"),
                 BlockEntityType.Builder.of(GraveBlockEntity::new, block).build(null));
         Item sealed = Registry.register(BuiltInRegistries.ITEM, id("sealed_grave"), new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
         Graves.GRAVE_BLOCK = () -> block;
         Graves.GRAVE_BE = () -> be;
         Graves.SEALED_GRAVE = () -> sealed;
+        for (int i = 0; i < GraveStyles.COUNT; i++) {
+            final int light = GraveStyles.LIGHT[i];
+            StyleBlock sb = Registry.register(BuiltInRegistries.BLOCK, id(GraveStyles.KEYS[i]), new StyleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(1.5F, 6.0F).noOcclusion().sound(SoundType.STONE).lightLevel(s -> light), i));
+            Item si = Registry.register(BuiltInRegistries.ITEM, id(GraveStyles.KEYS[i]), new StyleItem(sb, new Item.Properties()));
+            Graves.STYLE_BLOCKS.add(() -> sb);
+            Graves.STYLE_ITEMS.add(() -> si);
+        }
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricItemGroup.builder()
+                .title(Component.translatable("itemGroup.alexs_graves"))
+                .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))
+                .displayItems((params, out) -> Graves.STYLE_ITEMS.forEach(s -> out.accept(s.get())))
+                .build());
         CommandRegistrationCallback.EVENT.register((d, ctx, env) -> GravesCommands.register(d));
         ServerTickEvents.END_SERVER_TICK.register(GraveManager::tick);
         PayloadTypeRegistry.playC2S().register(Payloads.Action.TYPE, Payloads.Action.CODEC);

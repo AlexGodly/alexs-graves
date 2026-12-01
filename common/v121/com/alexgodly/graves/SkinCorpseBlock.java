@@ -1,0 +1,130 @@
+package com.alexgodly.graves;
+
+import java.util.Optional;
+
+import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * A corpse drawn with a real player model and any player's skin.
+ * Player head or name tag: use that player's skin. Sneak with an empty hand: your own skin. Rotten flesh: change the look.
+ */
+public class SkinCorpseBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged"};
+    public static final String[] LOOKS = {"Fresh", "Pale", "Rotting"};
+    public static final MapCodec<SkinCorpseBlock> CODEC = simpleCodec(p -> new SkinCorpseBlock(p, 0));
+    public final int pose;
+
+    public SkinCorpseBlock(Properties props, int pose) {
+        super(props);
+        this.pose = pose;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SkinCorpseBlockEntity(pos, state);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return pose <= 1 ? Block.box(0, 0, 0, 16, 5, 16) : pose == 2 ? Block.box(2, 0, 0, 14, 14, 16) : Shapes.block();
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        ResolvableProfile prof = profileFrom(stack);
+        if (prof != null) {
+            if (!level.isClientSide) be.setProfile(prof);
+            return done(level, pos, player, "Skin changed.");
+        }
+        if (stack.is(Items.BONE) && be.original >= 0 && be.original < CorpseStyles.COUNT) {
+            if (!level.isClientSide) {
+                level.setBlock(pos, Graves.CORPSE_BLOCKS.get(be.original).get().defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
+            }
+            return done(level, pos, player, "Back to normal.");
+        }
+        if (stack.is(Items.ROTTEN_FLESH)) {
+            if (!level.isClientSide) {
+                be.look = (be.look + 1) % LOOKS.length;
+                be.sync();
+            }
+            return done(level, pos, player, "Look: " + LOOKS[(be.look + (level.isClientSide ? 1 : 0)) % LOOKS.length]);
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.isShiftKeyDown() || !(level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be)) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            be.setProfile(new ResolvableProfile(player.getGameProfile()));
+            player.displayClientMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** A skin from a player head or a name tag with a player's name, or null. */
+    public static ResolvableProfile profileFrom(ItemStack stack) {
+        if (stack.is(Items.PLAYER_HEAD) && stack.has(DataComponents.PROFILE)) return stack.get(DataComponents.PROFILE);
+        if (stack.is(Items.NAME_TAG) && stack.has(DataComponents.CUSTOM_NAME)) {
+            String name = stack.getHoverName().getString().trim();
+            if (name.matches("[A-Za-z0-9_]{1,16}")) return new ResolvableProfile(Optional.of(name), Optional.empty(), new PropertyMap());
+        }
+        return null;
+    }
+
+    private static ItemInteractionResult done(Level level, BlockPos pos, Player player, String msg) {
+        if (!level.isClientSide) {
+            player.displayClientMessage(Component.literal(msg).withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

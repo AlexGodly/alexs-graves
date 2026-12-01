@@ -25,6 +25,10 @@ public final class Graves {
     public static final java.util.List<Supplier<Block>> CORPSE_BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> CORPSE_ITEMS = new java.util.ArrayList<>();
     public static Supplier<Item> RANDOM_CORPSE;
+    /** Player skin corpses, one per pose (SkinCorpseBlock.POSES). */
+    public static final java.util.List<Supplier<Block>> SKIN_CORPSE_BLOCKS = new java.util.ArrayList<>();
+    public static final java.util.List<Supplier<Item>> SKIN_CORPSE_ITEMS = new java.util.ArrayList<>();
+    public static Supplier<BlockEntityType<SkinCorpseBlockEntity>> SKIN_CORPSE_BE;
 
     public static Item newRandomCorpse() {
         return new RandomPlacerItem(new Item.Properties(), "corpse", "Random Corpse", () -> CORPSE_BLOCKS, CorpseStyles.THEME, CorpseStyles.GORE);

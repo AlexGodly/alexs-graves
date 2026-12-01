@@ -21,6 +21,25 @@ def write(path, obj):
         f.write('\n')
 
 
+def skin_pose(k):
+    if 'skeleton' in k or 'pile' in k:
+        return -1
+    if 'hanged' in k:
+        return 4
+    if 'hanging' in k or 'chained' in k:
+        return 3
+    if 'sitting' in k or 'slumped' in k or 'caged' in k or k == 'prisoner_corpse' or k == 'rotting_prisoner':
+        return 2
+    if 'face_down' in k:
+        return 1
+    return 0
+
+
+SKIN_POSES = ['lying', 'face_down', 'sitting', 'hanging', 'hanged']
+SKIN_NAMES = ['Lying', 'Face Down', 'Sitting', 'Hanging', 'Hanged']
+SKIN_RECIPES = [('leather', 'stick'), ('leather', 'string'), ('leather', 'oak_planks'), ('leather', 'chain'), ('leather', 'lead')]
+
+
 def head_spot(m):
     """Lowest free place in front for the owner's head (4px cube)."""
     best = None
@@ -58,7 +77,7 @@ def main():
                 fp = os.path.join(p, f)
                 if os.path.isdir(fp):
                     shutil.rmtree(fp)
-                elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json'):
+                elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json', 'skin_corpse.json'):
                     os.remove(fp)
     for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table')):
         shutil.rmtree(p, ignore_errors=True)
@@ -125,6 +144,34 @@ def main():
                            head=(hx, hy, hz), label=round(max(1.0, b[4] / 16 + 0.3), 2),
                            shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
     write(os.path.join(A, 'blockstates', 'grave.json'), {'variants': grave_variants})
+    for i, pose in enumerate(SKIN_POSES):
+        k = 'skin_corpse_' + pose
+        sm = models.Model()
+        if pose == 'hanging':
+            sm.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
+            for x in (3, 13):
+                styles.chain(sm, x, 8, 26, 30)
+        elif pose == 'hanged':
+            sm.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
+            sm.box(7.5, 26, 7.5, 8.5, 30, 8.5, 'ag:rope')
+        mj = sm.to_json() if sm.elements else {'parent': 'minecraft:block/block', 'textures': {'particle': 'alexs_graves:block/skin_tan'}, 'elements': []}
+        write(os.path.join(A, 'models', 'block', 'corpse', k + '.json'), mj)
+        write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
+            'facing=' + f: dict({'model': 'alexs_graves:block/corpse/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
+        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/skin_corpse'}})
+        lang['block.alexs_graves.' + k] = 'Player Skin Corpse (%s)' % SKIN_NAMES[i]
+        f1, f2 = SKIN_RECIPES[i]
+        write(os.path.join(D, 'alexs_graves', 'recipe', k + '.json'), {
+            'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'alexs_graves_skin_corpse',
+            'pattern': [' A ', 'FBF', ' G '], 'key': {'A': {'item': 'minecraft:armor_stand'}, 'F': {'item': 'minecraft:' + f1},
+                                                    'B': {'item': 'minecraft:bone'}, 'G': {'item': 'minecraft:' + f2}},
+            'result': {'id': 'alexs_graves:' + k, 'count': 1}})
+        write(os.path.join(D, 'alexs_graves', 'loot_table', 'blocks', k + '.json'), {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'alexs_graves:' + k,
+                'functions': [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:profile']}]}],
+                'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+        keys.append(k)
+    lang['tooltip.alexs_graves.skin'] = 'Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to normal.'
     write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))
           if os.path.exists(os.path.join(A, 'models', 'item', 'sealed_grave.json')) else {'parent': 'minecraft:item/generated'})
     write(os.path.join(A, 'models', 'item', 'random_grave.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_grave'}})
@@ -193,6 +240,8 @@ def main():
          '    public static final int[] THEME = {%s};' % ', '.join(str(r['theme']) for r in cr),
          '    public static final int[] LIGHT = {%s};' % ', '.join(str(r['light']) for r in cr),
          '    public static final int[] GORE = {%s};' % ', '.join(str(r['gore']) for r in cr),
+         '    /** Pose of the player-skin version (SkinCorpseBlock.POSES), -1 = no skin version. */',
+         '    public static final int[] SKIN_POSE = {%s};' % ', '.join(str(skin_pose(r['k'])) for r in cr),
          '    /** Rotting corpses give off flies. */',
          '    public static final boolean[] FLIES = {%s};' % ', '.join('true' if r['flies'] else 'false' for r in cr),
          '    public static final double[][] SHAPE = {']

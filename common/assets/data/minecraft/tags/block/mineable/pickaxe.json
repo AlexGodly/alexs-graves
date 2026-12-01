@@ -173,6 +173,11 @@
   "alexs_graves:legless_player_corpse",
   "alexs_graves:drowned_player_corpse",
   "alexs_graves:player_in_coffin",
-  "alexs_graves:covered_player"
+  "alexs_graves:covered_player",
+  "alexs_graves:skin_corpse_lying",
+  "alexs_graves:skin_corpse_face_down",
+  "alexs_graves:skin_corpse_sitting",
+  "alexs_graves:skin_corpse_hanging",
+  "alexs_graves:skin_corpse_hanged"
  ]
 }

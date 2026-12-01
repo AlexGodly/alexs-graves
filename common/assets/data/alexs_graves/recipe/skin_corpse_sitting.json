@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_skin_corpse",
+ "pattern": [
+  " A ",
+  "FBF",
+  " G "
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:armor_stand"
+  },
+  "F": {
+   "item": "minecraft:leather"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "G": {
+   "item": "minecraft:oak_planks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:skin_corpse_sitting",
+  "count": 1
+ }
+}

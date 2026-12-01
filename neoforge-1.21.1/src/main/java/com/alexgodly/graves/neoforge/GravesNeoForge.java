@@ -60,6 +60,7 @@ public class GravesNeoForge {
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GraveBlockEntity>> GRAVE_BE = BES.register("grave",
             () -> BlockEntityType.Builder.of(GraveBlockEntity::new, GRAVE.get()).build(null));
     static final DeferredItem<Item> SEALED = ITEMS.register("sealed_grave", () -> new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
+    static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity>> SKIN_BE;
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Graves.MODID);
 
     static {
@@ -83,6 +84,19 @@ public class GravesNeoForge {
             Graves.CORPSE_BLOCKS.add(cb::get);
             Graves.CORPSE_ITEMS.add(ci::get);
         }
+        java.util.List<DeferredBlock<com.alexgodly.graves.SkinCorpseBlock>> skin = new java.util.ArrayList<>();
+        for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
+            final int pose = i;
+            String key = "skin_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
+            DeferredBlock<com.alexgodly.graves.SkinCorpseBlock> sb = BLOCKS.register(key, () -> new com.alexgodly.graves.SkinCorpseBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F).noOcclusion().sound(SoundType.WOOL), pose));
+            DeferredItem<Item> si = ITEMS.register(key, () -> new com.alexgodly.graves.SkinCorpseItem(sb.get(), new Item.Properties()));
+            skin.add(sb);
+            Graves.SKIN_CORPSE_BLOCKS.add(sb::get);
+            Graves.SKIN_CORPSE_ITEMS.add(si::get);
+        }
+        SKIN_BE = BES.register("skin_corpse", () -> BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new,
+                skin.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
         DeferredItem<Item> rc = ITEMS.register("random_corpse", Graves::newRandomCorpse);
         Graves.RANDOM_CORPSE = rc::get;
         TABS.register("corpses", () -> CreativeModeTab.builder()
@@ -91,6 +105,7 @@ public class GravesNeoForge {
                 .withTabsBefore(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "main"))
                 .displayItems((params, out) -> {
                     out.accept(Graves.RANDOM_CORPSE.get());
+                    Graves.SKIN_CORPSE_ITEMS.forEach(s -> out.accept(s.get()));
                     for (var s : Graves.CORPSE_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }
@@ -116,6 +131,7 @@ public class GravesNeoForge {
         TABS.register(bus);
         Graves.GRAVE_BLOCK = GRAVE::get;
         Graves.GRAVE_BE = GRAVE_BE::get;
+        Graves.SKIN_CORPSE_BE = SKIN_BE::get;
         Graves.SEALED_GRAVE = SEALED::get;
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GravesCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> GraveManager.tick(e.getServer()));
@@ -137,6 +153,7 @@ public class GravesNeoForge {
         static void init(IEventBus bus, ModContainer container) {
             Payloads.toServer = pl -> PacketDistributor.sendToServer(pl);
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(GRAVE_BE.get(), GraveRenderer::new));
+            bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(SKIN_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new));
             bus.addListener((RegisterKeyMappingsEvent e) -> e.register(ClientNet.MENU_KEY));
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientNet.tick());
             container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> GravesSettingsScreen.local(parent));

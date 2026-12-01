@@ -157,8 +157,9 @@ public class GravesMenuScreen extends Screen {
             for (Crafting.Entry e : recipes) {
                 Themed t = e.result().getItem() instanceof Themed tt ? tt : null;
                 if (cat == 1 && (t == null || !t.category().equals(Themed.GRAVE))) continue;
-                if (cat == 2 && (t == null || !t.category().equals(Themed.CORPSE))) continue;
-                if (cat == 3 && t != null) continue;
+                boolean skin = e.result().getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof com.alexgodly.graves.SkinCorpseBlock;
+                if (cat == 2 && !skin && (t == null || !t.category().equals(Themed.CORPSE))) continue;
+                if (cat == 3 && (t != null || skin)) continue;
                 if (th > 0 && !(t != null && themedMatches(th, t))) continue;
                 if (!q.isEmpty() && !matchesRecipe(e, q)) continue;
                 if (canCraftOnly && minecraft.player != null && Crafting.canMake(e, minecraft.player.getInventory()) == 0) continue;

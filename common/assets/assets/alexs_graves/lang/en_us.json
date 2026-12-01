@@ -136,6 +136,11 @@
  "block.alexs_graves.sitting_player_corpse": "Sitting Player Corpse",
  "block.alexs_graves.sitting_player_skeleton": "Sitting Player Skeleton",
  "block.alexs_graves.skeleton_hand": "Skeleton Hand",
+ "block.alexs_graves.skin_corpse_face_down": "Player Skin Corpse (Face Down)",
+ "block.alexs_graves.skin_corpse_hanged": "Player Skin Corpse (Hanged)",
+ "block.alexs_graves.skin_corpse_hanging": "Player Skin Corpse (Hanging)",
+ "block.alexs_graves.skin_corpse_lying": "Player Skin Corpse (Lying)",
+ "block.alexs_graves.skin_corpse_sitting": "Player Skin Corpse (Sitting)",
  "block.alexs_graves.skull_pile": "Skull Pile",
  "block.alexs_graves.sky_temple": "Sky Temple",
  "block.alexs_graves.skyroot_grave": "Skyroot Grave",
@@ -180,6 +185,7 @@
  "itemGroup.alexs_graves.corpses": "Alex's Graves: Corpses",
  "key.alexs_graves.menu": "Open graves menu",
  "key.categories.alexs_graves": "Alex's Graves",
+ "tooltip.alexs_graves.skin": "Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to normal.",
  "tooltip.alexs_graves.style": "Right-click in the air to make this your grave style",
  "tooltip.alexs_graves.theme": "Theme: %s"
 }

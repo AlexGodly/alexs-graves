@@ -42,6 +42,39 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.item.component.ResolvableProfile p = SkinCorpseBlock.profileFrom(stack);
+        if (p == null || CorpseStyles.SKIN_POSE[corpse] < 0) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide) toSkin(level, pos, state, p, player);
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!player.isShiftKeyDown() || CorpseStyles.SKIN_POSE[corpse] < 0) return net.minecraft.world.InteractionResult.PASS;
+        if (!level.isClientSide) toSkin(level, pos, state, new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()), player);
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Swap this corpse for the player-model version of the same pose, wearing the given skin. */
+    private void toSkin(net.minecraft.world.level.Level level, BlockPos pos, BlockState state,
+                        net.minecraft.world.item.component.ResolvableProfile p, net.minecraft.world.entity.player.Player player) {
+        Block target = Graves.SKIN_CORPSE_BLOCKS.get(CorpseStyles.SKIN_POSE[corpse]).get();
+        level.setBlock(pos, target.defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
+        if (level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be) {
+            be.original = corpse;
+            be.look = CorpseStyles.KEYS[corpse].contains("rotting") ? 2 : 0;
+            be.setProfile(p);
+        }
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("Skin changed. Right-click with a bone to undo.")
+                .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(), net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+    }
+
+    @Override
     public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource r) {
         if (!CorpseStyles.FLIES[corpse] || r.nextInt(3) != 0) return;
         double x = pos.getX() + 0.2 + r.nextDouble() * 0.6, y = pos.getY() + 0.3 + r.nextDouble() * 0.6, z = pos.getZ() + 0.2 + r.nextDouble() * 0.6;

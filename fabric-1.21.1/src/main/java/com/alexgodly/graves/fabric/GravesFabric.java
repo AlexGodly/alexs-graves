@@ -66,6 +66,20 @@ public class GravesFabric implements ModInitializer {
             Graves.CORPSE_BLOCKS.add(() -> cb);
             Graves.CORPSE_ITEMS.add(() -> ci);
         }
+        java.util.List<Block> skinBlocks = new java.util.ArrayList<>();
+        for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
+            String key = "skin_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
+            com.alexgodly.graves.SkinCorpseBlock sb = Registry.register(BuiltInRegistries.BLOCK, id(key),
+                    new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                            .noOcclusion().sound(SoundType.WOOL), i));
+            Item si = Registry.register(BuiltInRegistries.ITEM, id(key), new com.alexgodly.graves.SkinCorpseItem(sb, new Item.Properties()));
+            skinBlocks.add(sb);
+            Graves.SKIN_CORPSE_BLOCKS.add(() -> sb);
+            Graves.SKIN_CORPSE_ITEMS.add(() -> si);
+        }
+        BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity> sbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("skin_corpse"),
+                BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build(null));
+        Graves.SKIN_CORPSE_BE = () -> sbe;
         Item rc = Registry.register(BuiltInRegistries.ITEM, id("random_corpse"), Graves.newRandomCorpse());
         Graves.RANDOM_CORPSE = () -> rc;
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("corpses"), FabricItemGroup.builder()
@@ -73,6 +87,7 @@ public class GravesFabric implements ModInitializer {
                 .icon(() -> new ItemStack(Graves.CORPSE_ITEMS.get(0).get()))
                 .displayItems((params, out) -> {
                     out.accept(Graves.RANDOM_CORPSE.get());
+                    Graves.SKIN_CORPSE_ITEMS.forEach(s -> out.accept(s.get()));
                     for (var s : Graves.CORPSE_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }

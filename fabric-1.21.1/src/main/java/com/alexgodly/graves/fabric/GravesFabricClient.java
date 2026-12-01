@@ -20,6 +20,8 @@ public class GravesFabricClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(Graves.GRAVE_BLOCK.get(), RenderType.cutout());
         Graves.STYLE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         Graves.CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
+        Graves.SKIN_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
+        BlockEntityRenderers.register(Graves.SKIN_CORPSE_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Menu.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onMenu(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.View.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onView(p)));
         Payloads.toServer = ClientPlayNetworking::send;

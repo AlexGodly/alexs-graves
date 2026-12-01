@@ -11,6 +11,8 @@ public final class CorpseStyles {
     public static final int[] THEME = {0, 0, 0, 0, 4, 4, 5, 1, 0, 0, 6, 6, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 1, 5, 4, 5, 1, 4, 4, 0, 0, 7};
     public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     public static final int[] GORE = {0, 0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 2, 1, 0, 2, 2, 0, 0, 0};
+    /** Pose of the player-skin version (SkinCorpseBlock.POSES), -1 = no skin version. */
+    public static final int[] SKIN_POSE = {0, 1, 2, 0, 0, 0, 0, 0, 0, 0, -1, -1, 2, 3, 2, 3, -1, -1, 3, 3, 2, 2, 4, 4, 0, 0, -1, 2, -1, -1, 2, 2, 2, 0, 0, 0, 0, 0};
     /** Rotting corpses give off flies. */
     public static final boolean[] FLIES = {false, false, false, false, false, false, true, false, false, false, false, false, false, false, true, true, false, false, false, true, false, true, false, true, false, true, false, false, false, true, false, true, false, false, false, false, false, false};
     public static final double[][] SHAPE = {

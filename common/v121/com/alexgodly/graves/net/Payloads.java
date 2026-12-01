@@ -23,7 +23,7 @@ public final class Payloads {
     public static BiConsumer<ServerPlayer, CustomPacketPayload> toClient;
     public static Consumer<CustomPacketPayload> toServer;
 
-    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String path) {
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typeOf(String path) {
         return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Graves.MODID, path));
     }
 
@@ -32,7 +32,7 @@ public final class Payloads {
     public record Action(int action, int grave, int index, String text) implements CustomPacketPayload {
         public static final int OPEN_MENU = 0, VIEW = 1, TAKE = 2, TAKE_ALL = 3, TELEPORT = 4, OPEN_TO_ALL = 5, REVOKE = 6,
                 RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10;
-        public static final Type<Action> TYPE = type("action");
+        public static final Type<Action> TYPE = typeOf("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of(
                 (b, p) -> { b.writeVarInt(p.action); b.writeVarInt(p.grave); b.writeVarInt(p.index); b.writeUtf(p.text, 32767); },
                 b -> new Action(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(32767)));
@@ -61,7 +61,7 @@ public final class Payloads {
     /** The graves menu: my graves, history and (admins) all graves. */
     public record Menu(boolean admin, boolean canTeleport, int style, List<Row> mine, List<Row> history, List<Row> all, String settingsJson)
             implements CustomPacketPayload {
-        public static final Type<Menu> TYPE = type("menu");
+        public static final Type<Menu> TYPE = typeOf("menu");
         public static final StreamCodec<RegistryFriendlyByteBuf, Menu> CODEC = StreamCodec.of(
                 (b, m) -> {
                     b.writeBoolean(m.admin); b.writeBoolean(m.canTeleport); b.writeVarInt(m.style);
@@ -79,7 +79,7 @@ public final class Payloads {
     public record View(int id, String owner, String dimension, BlockPos pos, long ageMinutes, long protectedMinutes, int xpLevels,
                        String death, List<String> slots, List<ItemStack> items, boolean canTake, boolean isOwner, boolean admin,
                        boolean canTeleport) implements CustomPacketPayload {
-        public static final Type<View> TYPE = type("view");
+        public static final Type<View> TYPE = typeOf("view");
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = StreamCodec.of(
                 (b, v) -> {
                     b.writeVarInt(v.id); b.writeUtf(v.owner); b.writeUtf(v.dimension); b.writeBlockPos(v.pos);

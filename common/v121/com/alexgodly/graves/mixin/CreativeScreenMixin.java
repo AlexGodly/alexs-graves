@@ -124,7 +124,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
         for (ItemStack s : selectedTab.getDisplayItems()) {
             if (ag$theme != -2) {
                 if (!(s.getItem() instanceof Themed t)) continue;
-                String key = t.category().equals(Themed.GRAVE) ? GraveStyles.KEYS[t.index()] : CorpseStyles.KEYS[t.index()];
+                String key = t.key();
                 if (ag$theme == -1 && !ClientPrefs.get().favourites.contains(key)) continue;
                 if (ag$theme >= 0 && t.theme() != ag$theme) continue;
             }

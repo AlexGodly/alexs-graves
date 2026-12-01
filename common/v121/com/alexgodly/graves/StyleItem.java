@@ -29,6 +29,11 @@ public class StyleItem extends BlockItem implements Themed {
     }
 
     @Override
+    public String key() {
+        return GraveStyles.KEYS[style];
+    }
+
+    @Override
     public int index() {
         return style;
     }

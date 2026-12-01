@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:gold_block"
+  },
+  "D": {
+   "item": "minecraft:bone"
+  },
+  "C": {
+   "item": "minecraft:barrel"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:golden_urn",
+  "count": 1
+ }
+}

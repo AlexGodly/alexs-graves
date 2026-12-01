@@ -61,6 +61,7 @@ public class GravesNeoForge {
             () -> BlockEntityType.Builder.of(GraveBlockEntity::new, GRAVE.get()).build(null));
     static final DeferredItem<Item> SEALED = ITEMS.register("sealed_grave", () -> new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity>> SKIN_BE;
+    static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.CoffinBlockEntity>> COFFIN_BE;
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Graves.MODID);
 
     static {
@@ -97,6 +98,32 @@ public class GravesNeoForge {
         }
         SKIN_BE = BES.register("skin_corpse", () -> BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new,
                 skin.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+        java.util.List<DeferredBlock<com.alexgodly.graves.CoffinBlock>> coffinBlocks = new java.util.ArrayList<>();
+        for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
+            final int c = i;
+            DeferredBlock<com.alexgodly.graves.CoffinBlock> cb = BLOCKS.register(com.alexgodly.graves.CoffinStyles.KEYS[i],
+                    () -> new com.alexgodly.graves.CoffinBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F)
+                            .noOcclusion().sound(SoundType.WOOD).lightLevel(s -> com.alexgodly.graves.CoffinStyles.LIGHT[c]), c));
+            DeferredItem<Item> ci = ITEMS.register(com.alexgodly.graves.CoffinStyles.KEYS[i], () -> new com.alexgodly.graves.CoffinItem(cb.get(), new Item.Properties()));
+            coffinBlocks.add(cb);
+            Graves.COFFIN_BLOCKS.add(cb::get);
+            Graves.COFFIN_ITEMS.add(ci::get);
+        }
+        COFFIN_BE = BES.register("coffin", () -> BlockEntityType.Builder.of(com.alexgodly.graves.CoffinBlockEntity::new,
+                coffinBlocks.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+        DeferredItem<Item> rcof = ITEMS.register("random_coffin", Graves::newRandomCoffin);
+        Graves.RANDOM_COFFIN = rcof::get;
+        TABS.register("coffins", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.alexs_graves.coffins"))
+                .icon(() -> new ItemStack(Graves.COFFIN_ITEMS.get(0).get()))
+                .withTabsBefore(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "corpses"))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_COFFIN.get());
+                    for (var s : Graves.COFFIN_ITEMS) {
+                        if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
+                    }
+                })
+                .build());
         DeferredItem<Item> rc = ITEMS.register("random_corpse", Graves::newRandomCorpse);
         Graves.RANDOM_CORPSE = rc::get;
         TABS.register("corpses", () -> CreativeModeTab.builder()
@@ -132,6 +159,7 @@ public class GravesNeoForge {
         Graves.GRAVE_BLOCK = GRAVE::get;
         Graves.GRAVE_BE = GRAVE_BE::get;
         Graves.SKIN_CORPSE_BE = SKIN_BE::get;
+        Graves.COFFIN_BE = COFFIN_BE::get;
         Graves.SEALED_GRAVE = SEALED::get;
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GravesCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> GraveManager.tick(e.getServer()));

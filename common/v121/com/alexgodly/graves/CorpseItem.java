@@ -22,6 +22,11 @@ public class CorpseItem extends BlockItem implements Themed {
     }
 
     @Override
+    public String key() {
+        return CorpseStyles.KEYS[corpse];
+    }
+
+    @Override
     public int index() {
         return corpse;
     }

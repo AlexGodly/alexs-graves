@@ -3,7 +3,7 @@ language names and the GraveStyles.java table. Run: python3 tools/generate.py"""
 import json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import models, styles, textures, corpses
+import models, styles, textures, corpses, coffins
 
 ROOT = models.ROOT
 RES = os.path.join(ROOT, 'common', 'assets')
@@ -77,7 +77,7 @@ def main():
                 fp = os.path.join(p, f)
                 if os.path.isdir(fp):
                     shutil.rmtree(fp)
-                elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json', 'skin_corpse.json'):
+                elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json', 'skin_corpse.json', 'random_coffin.json'):
                     os.remove(fp)
     for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table')):
         shutil.rmtree(p, ignore_errors=True)
@@ -144,6 +144,57 @@ def main():
                            head=(hx, hy, hz), label=round(max(1.0, b[4] / 16 + 0.3), 2),
                            shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
     write(os.path.join(A, 'blockstates', 'grave.json'), {'variants': grave_variants})
+    crows = []
+    for i, s in enumerate(coffins.COFFINS):
+        k = s['key']
+        assert k not in keys, k
+        keys.append(k)
+        variants = {}
+        for open_ in (False, True):
+            m = models.Model()
+            s['build'](m, open_)
+            m.finalize()
+            for el in m.elements:
+                for a in el['from'] + el['to']:
+                    assert -16 <= a <= 32, (k, a)
+                if 'rot' in el:
+                    assert el['rot'][1] in (0, 22.5, -22.5, 45, -45), (k, el['rot'])
+                for f, (t, uv) in el['faces'].items():
+                    assert os.path.exists(models.tex_file(t)), (k, t)
+            name = k + ('_open' if open_ else '')
+            write(os.path.join(A, 'models', 'block', 'coffin', name + '.json'), m.to_json())
+            for f, r in ROT.items():
+                variants['facing=%s,open=%s' % (f, 'true' if open_ else 'false')] = dict({'model': 'alexs_graves:block/coffin/' + name}, **({'y': r} if r else {}))
+            if not open_:
+                b = m.bounds()
+        write(os.path.join(A, 'blockstates', k + '.json'), {'variants': variants})
+        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/coffin/' + k, 'display': {
+            'gui': {'rotation': [30, 225, 0], 'translation': [0, -1, 0], 'scale': [0.34, 0.34, 0.34] if s['size'] != 'small' and s['size'] != 'urn' else [0.55, 0.55, 0.55]},
+            'ground': {'translation': [0, 3, 0], 'scale': [0.2, 0.2, 0.2]},
+            'fixed': {'scale': [0.4, 0.4, 0.4]},
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.25, 0.25, 0.25]},
+            'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.25, 0.25, 0.25]},
+            'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.25, 0.25, 0.25]}}})
+        lang['block.alexs_graves.' + k] = s['name']
+        pattern, ing = s['recipe']
+        canon = tuple(''.join(ing.get(c, '_') + '|' for c in row) for row in pattern)
+        mirror = tuple(''.join(ing.get(c, '_') + '|' for c in row[::-1]) for row in pattern)
+        assert canon not in seen_recipes and mirror not in seen_recipes, (k, seen_recipes.get(canon), seen_recipes.get(mirror))
+        seen_recipes[canon] = k
+        write(os.path.join(D, 'alexs_graves', 'recipe', k + '.json'), {
+            'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'alexs_graves_coffin',
+            'pattern': pattern, 'key': {c: {'item': v} for c, v in ing.items()},
+            'result': {'id': 'alexs_graves:' + k, 'count': 1}})
+        write(os.path.join(D, 'alexs_graves', 'loot_table', 'blocks', k + '.json'), {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'alexs_graves:' + k}],
+                                                  'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+        x1, z1 = max(0, b[0]), max(0, b[2])
+        x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
+        crows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'], rows=s['rows'],
+                          shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
+    lang['itemGroup.alexs_graves.coffins'] = "Alex's Graves: Coffins & Urns"
+    lang['item.alexs_graves.random_coffin'] = 'Random Coffin'
+    write(os.path.join(A, 'models', 'item', 'random_coffin.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_coffin'}})
     for i, pose in enumerate(SKIN_POSES):
         k = 'skin_corpse_' + pose
         sm = models.Model()
@@ -251,6 +302,25 @@ def main():
     with open(JAVA.replace('GraveStyles.java', 'CorpseStyles.java'), 'w') as f:
         f.write('\n'.join(c))
     print('corpses:', len(cr))
+    c = ['package com.alexgodly.graves;', '',
+         '// Generated by tools/generate.py from tools/coffins.py. Edit the coffins there, not here.', '',
+         '/** Every coffin and urn, in saved order. Models: assets/alexs_graves/models/block/coffin/<key>(_open).json */',
+         'public final class CoffinStyles {',
+         '    public static final int COUNT = %d;' % len(crows),
+         '    public static final String[] KEYS = {%s};' % ', '.join('"%s"' % r['k'] for r in crows),
+         '    public static final String[] NAMES = {%s};' % ', '.join(json.dumps(r['name']) for r in crows),
+         '    public static final int[] THEME = {%s};' % ', '.join(str(r['theme']) for r in crows),
+         '    public static final int[] LIGHT = {%s};' % ', '.join(str(r['light']) for r in crows),
+         '    public static final int[] GORE = {%s};' % ', '.join(str(r['gore']) for r in crows),
+         '    /** Storage rows of 9 slots. */',
+         '    public static final int[] ROWS = {%s};' % ', '.join(str(r['rows']) for r in crows),
+         '    public static final double[][] SHAPE = {']
+    for r in crows:
+        c.append('        {%s},' % ', '.join('%g' % v for v in r['shape']))
+    c += ['    };', '', '    private CoffinStyles() {}', '}', '']
+    with open(JAVA.replace('GraveStyles.java', 'CoffinStyles.java'), 'w') as f:
+        f.write('\n'.join(c))
+    print('coffins:', len(crows))
 
 
 if __name__ == '__main__':

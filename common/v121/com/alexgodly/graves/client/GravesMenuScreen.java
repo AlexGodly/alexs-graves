@@ -67,7 +67,7 @@ public class GravesMenuScreen extends Screen {
     private static final String[] HISTORY_FILTERS = {"All", "Claimed", "Collected", "Carried", "Expired", "Deleted", "Restored"};
     private static final String[] ALL_FILTERS = {"All", "Active", "Finished"};
     private static final String[] SORTS = {"Newest", "Oldest", "Nearest", "Most items"};
-    private static final String[] CATEGORIES = {"All", "Grave styles", "Corpses", "Tools"};
+    private static final String[] CATEGORIES = {"All", "Grave styles", "Corpses", "Coffins", "Tools"};
 
     private String text() {
         return SEARCH.getOrDefault(tab, "").toLowerCase(Locale.ROOT).trim();
@@ -99,7 +99,7 @@ public class GravesMenuScreen extends Screen {
 
     private static boolean themedMatches(int f, Themed t) {
         if (f == 0) return true;
-        String key = t.category().equals(Themed.GRAVE) ? GraveStyles.KEYS[t.index()] : com.alexgodly.graves.CorpseStyles.KEYS[t.index()];
+        String key = t.key();
         if (f == 1) return ClientPrefs.get().favourites.contains(key);
         return t.theme() == f - 2;
     }
@@ -159,7 +159,8 @@ public class GravesMenuScreen extends Screen {
                 if (cat == 1 && (t == null || !t.category().equals(Themed.GRAVE))) continue;
                 boolean skin = e.result().getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof com.alexgodly.graves.SkinCorpseBlock;
                 if (cat == 2 && !skin && (t == null || !t.category().equals(Themed.CORPSE))) continue;
-                if (cat == 3 && (t != null || skin)) continue;
+                if (cat == 3 && (t == null || !t.category().equals(Themed.COFFIN))) continue;
+                if (cat == 4 && (t != null || skin)) continue;
                 if (th > 0 && !(t != null && themedMatches(th, t))) continue;
                 if (!q.isEmpty() && !matchesRecipe(e, q)) continue;
                 if (canCraftOnly && minecraft.player != null && Crafting.canMake(e, minecraft.player.getInventory()) == 0) continue;

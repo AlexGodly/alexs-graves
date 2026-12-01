@@ -53,7 +53,7 @@ public final class Crafting {
     }
 
     private static int order(ItemStack s) {
-        if (s.getItem() instanceof Themed t) return (t.category().equals(Themed.GRAVE) ? 0 : 10000) + t.index();
+        if (s.getItem() instanceof Themed t) return (t.category().equals(Themed.GRAVE) ? 0 : t.category().equals(Themed.CORPSE) ? 10000 : 20000) + t.index();
         return 100000;
     }
 

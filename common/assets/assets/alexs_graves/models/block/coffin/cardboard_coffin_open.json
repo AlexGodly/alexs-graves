@@ -1,0 +1,233 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t0": "alexs_graves:block/cloth_brown",
+  "t1": "alexs_graves:block/cloth_yellow",
+  "particle": "alexs_graves:block/cloth_yellow"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    2
+   ],
+   "to": [
+    13,
+    7,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      9,
+      13,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "south": {
+     "uv": [
+      3,
+      9,
+      13,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      2,
+      9,
+      14,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      2,
+      9,
+      14,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "up": {
+     "uv": [
+      3,
+      2,
+      13,
+      14
+     ],
+     "texture": "#t0"
+    },
+    "down": {
+     "uv": [
+      3,
+      2,
+      13,
+      14
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    7,
+    2
+   ],
+   "to": [
+    8,
+    7.3,
+    14
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     3,
+     7,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      8,
+      8.7,
+      13,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "south": {
+     "uv": [
+      3,
+      8.7,
+      8,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "east": {
+     "uv": [
+      2,
+      8.7,
+      14,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "west": {
+     "uv": [
+      2,
+      8.7,
+      14,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "up": {
+     "uv": [
+      3,
+      2,
+      8,
+      14
+     ],
+     "texture": "#t1"
+    },
+    "down": {
+     "uv": [
+      3,
+      2,
+      8,
+      14
+     ],
+     "texture": "#t1"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    7,
+    2
+   ],
+   "to": [
+    13,
+    7.3,
+    14
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "z",
+    "origin": [
+     13,
+     7,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      8.7,
+      8,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "south": {
+     "uv": [
+      8,
+      8.7,
+      13,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "east": {
+     "uv": [
+      2,
+      8.7,
+      14,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "west": {
+     "uv": [
+      2,
+      8.7,
+      14,
+      9
+     ],
+     "texture": "#t1"
+    },
+    "up": {
+     "uv": [
+      8,
+      2,
+      13,
+      14
+     ],
+     "texture": "#t1"
+    },
+    "down": {
+     "uv": [
+      8,
+      2,
+      13,
+      14
+     ],
+     "texture": "#t1"
+    }
+   }
+  }
+ ]
+}

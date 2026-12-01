@@ -399,6 +399,26 @@ def main():
         {'H': (60, 40, 24, 255), 'S': (206, 160, 120, 255), 'E': (40, 30, 30, 255), 'C': (60, 170, 170, 255),
          'P': (60, 60, 140, 255), 'B': (70, 70, 70, 255), 'D': (88, 62, 40, 255)})
     sc.save(os.path.join(os.path.dirname(OUT), 'item', 'skin_corpse.png'))
+    rc = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    art(rc, 0, 0, [
+        '................',
+        '..........WWWW..',
+        '..........WWWW..',
+        '...PPPPPP.WW....',
+        '..PPPPPPPPWW....',
+        '.PPPPGPPPPPP....',
+        '.PPPGGGPPPPPPP..',
+        '.PPPPGPPPPPPPPP.',
+        '..PPPPPPPPPPPP..',
+        '...PPPPPPPPPP...',
+        '..DDDDDDDDDDDD..',
+        '..DDDDDDDDDDDD..',
+        '................',
+        '................',
+        '................',
+        '................'],
+        {'P': (120, 80, 48, 255), 'G': (240, 196, 60, 255), 'D': (80, 52, 30, 255), 'W': (255, 214, 60, 255)})
+    rc.save(os.path.join(os.path.dirname(OUT), 'item', 'random_coffin.png'))
     for name, im in T.items():
         im.save(os.path.join(OUT, name + '.png'))
     print('textures:', len(T))

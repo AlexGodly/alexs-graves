@@ -80,6 +80,32 @@ public class GravesFabric implements ModInitializer {
         BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity> sbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("skin_corpse"),
                 BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build(null));
         Graves.SKIN_CORPSE_BE = () -> sbe;
+        java.util.List<Block> coffinBlocks = new java.util.ArrayList<>();
+        for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
+            final int light = com.alexgodly.graves.CoffinStyles.LIGHT[i];
+            com.alexgodly.graves.CoffinBlock cb = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.CoffinStyles.KEYS[i]),
+                    new com.alexgodly.graves.CoffinBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F)
+                            .noOcclusion().sound(SoundType.WOOD).lightLevel(s -> light), i));
+            Item ci = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.CoffinStyles.KEYS[i]), new com.alexgodly.graves.CoffinItem(cb, new Item.Properties()));
+            coffinBlocks.add(cb);
+            Graves.COFFIN_BLOCKS.add(() -> cb);
+            Graves.COFFIN_ITEMS.add(() -> ci);
+        }
+        BlockEntityType<com.alexgodly.graves.CoffinBlockEntity> cbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("coffin"),
+                BlockEntityType.Builder.of(com.alexgodly.graves.CoffinBlockEntity::new, coffinBlocks.toArray(new Block[0])).build(null));
+        Graves.COFFIN_BE = () -> cbe;
+        Item rcof = Registry.register(BuiltInRegistries.ITEM, id("random_coffin"), Graves.newRandomCoffin());
+        Graves.RANDOM_COFFIN = () -> rcof;
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("coffins"), FabricItemGroup.builder()
+                .title(Component.translatable("itemGroup.alexs_graves.coffins"))
+                .icon(() -> new ItemStack(Graves.COFFIN_ITEMS.get(0).get()))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_COFFIN.get());
+                    for (var s : Graves.COFFIN_ITEMS) {
+                        if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
+                    }
+                })
+                .build());
         Item rc = Registry.register(BuiltInRegistries.ITEM, id("random_corpse"), Graves.newRandomCorpse());
         Graves.RANDOM_CORPSE = () -> rc;
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("corpses"), FabricItemGroup.builder()

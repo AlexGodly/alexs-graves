@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:redstone"
+  },
+  "R": {
+   "item": "minecraft:rotten_flesh"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "G": {
+   "item": "minecraft:leather_boots"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:legless_corpse",
+  "count": 1
+ }
+}

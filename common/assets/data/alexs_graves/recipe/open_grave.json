@@ -1,7 +1,7 @@
 {
  "type": "minecraft:crafting_shaped",
  "category": "building",
- "group": "alexs_graves_styles",
+ "group": "alexs_graves_grave",
  "pattern": [
   "S D",
   "DBD",

@@ -27,11 +27,14 @@ import org.joml.Matrix4f;
 /** Draws the owner's head on the grave and their name above it. */
 public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
     private final Map<SkullBlock.Type, SkullModelBase> models;
+    private final net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> wide, slim;
     private final Font font;
 
     public GraveRenderer(BlockEntityRendererProvider.Context ctx) {
         this.models = SkullBlockRenderer.createSkullRenderers(ctx.getModelSet());
         this.font = ctx.getFont();
+        this.wide = new net.minecraft.client.model.PlayerModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER), false);
+        this.slim = new net.minecraft.client.model.PlayerModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER_SLIM), true);
     }
 
     @Override
@@ -47,11 +50,15 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         ps.translate(0.5, 0, 0.5);
         ps.mulPose(Axis.YP.rotationDegrees(-(f.toYRot() + 180f)));
         ps.translate(-0.5, 0, -0.5);
-        ps.translate(h[0] / 16f - 0.5f * s, h[1] / 16f, h[2] / 16f - 0.5f * s);
-        ps.scale(s, s, s);
-        SkullModelBase model = models.get(SkullBlock.Types.PLAYER);
-        RenderType rt = SkullBlockRenderer.getRenderType(SkullBlock.Types.PLAYER, be.profile);
-        SkullBlockRenderer.renderSkull(null, 180f, 0f, ps, buffers, light, model, rt);
+        if (be.corpse && be.profile != null) {
+            renderBody(be, ps, buffers, light);
+        } else {
+            ps.translate(h[0] / 16f - 0.5f * s, h[1] / 16f, h[2] / 16f - 0.5f * s);
+            ps.scale(s, s, s);
+            SkullModelBase model = models.get(SkullBlock.Types.PLAYER);
+            RenderType rt = SkullBlockRenderer.getRenderType(SkullBlock.Types.PLAYER, be.profile);
+            SkullBlockRenderer.renderSkull(null, 180f, 0f, ps, buffers, light, model, rt);
+        }
         ps.popPose();
 
         Minecraft mc = Minecraft.getInstance();
@@ -62,6 +69,20 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         label(ps, buffers, light, GraveStyles.LABEL[style], prot
                 ? Component.literal("Protected").withStyle(ChatFormatting.YELLOW)
                 : Component.literal("Open to everyone").withStyle(ChatFormatting.GREEN));
+    }
+
+    /** The owner's body lying face up, head by the grave, feet pointing out the front. */
+    private void renderBody(GraveBlockEntity be, PoseStack ps, MultiBufferSource buffers, int light) {
+        net.minecraft.client.resources.PlayerSkin skin = Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile());
+        net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> model =
+                skin.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
+        ps.pushPose();
+        ps.translate(0.5, 0.25, 0.12);
+        ps.mulPose(Axis.XP.rotationDegrees(90f));
+        ps.scale(-0.95f, -0.95f, 0.95f);
+        model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1);
+        ps.popPose();
     }
 
     private void label(PoseStack ps, MultiBufferSource buffers, int light, float y, Component text) {

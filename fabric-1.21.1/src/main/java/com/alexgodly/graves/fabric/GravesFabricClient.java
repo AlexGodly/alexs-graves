@@ -19,6 +19,7 @@ public class GravesFabricClient implements ClientModInitializer {
         BlockEntityRenderers.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(Graves.GRAVE_BLOCK.get(), RenderType.cutout());
         Graves.STYLE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
+        Graves.CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Menu.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onMenu(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.View.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onView(p)));
         Payloads.toServer = ClientPlayNetworking::send;

@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:dark_oak_planks"
+  },
+  "R": {
+   "item": "minecraft:rotten_flesh"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "G": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:skeleton_in_coffin",
+  "count": 1
+ }
+}

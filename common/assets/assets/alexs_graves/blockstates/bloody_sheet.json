@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/corpse/bloody_sheet"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/corpse/bloody_sheet",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/corpse/bloody_sheet",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/corpse/bloody_sheet",
+   "y": 270
+  }
+ }
+}

@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.alexgodly.graves.GraveStyles;
 import com.alexgodly.graves.Graves;
-import com.alexgodly.graves.StyleItem;
+import com.alexgodly.graves.Themed;
+import com.alexgodly.graves.CorpseStyles;
 import com.alexgodly.graves.client.ClientPrefs;
 import com.alexgodly.graves.client.IconButton;
 
@@ -122,9 +123,10 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
         menu.items.clear();
         for (ItemStack s : selectedTab.getDisplayItems()) {
             if (ag$theme != -2) {
-                if (!(s.getItem() instanceof StyleItem si)) continue;
-                if (ag$theme == -1 && !ClientPrefs.get().favourites.contains(GraveStyles.KEYS[si.style()])) continue;
-                if (ag$theme >= 0 && GraveStyles.THEME[si.style()] != ag$theme) continue;
+                if (!(s.getItem() instanceof Themed t)) continue;
+                String key = t.category().equals(Themed.GRAVE) ? GraveStyles.KEYS[t.index()] : CorpseStyles.KEYS[t.index()];
+                if (ag$theme == -1 && !ClientPrefs.get().favourites.contains(key)) continue;
+                if (ag$theme >= 0 && t.theme() != ag$theme) continue;
             }
             if (!q.isEmpty() && !s.getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) continue;
             menu.items.add(s);

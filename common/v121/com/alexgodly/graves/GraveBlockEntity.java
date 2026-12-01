@@ -21,6 +21,8 @@ public class GraveBlockEntity extends BlockEntity {
     public ResolvableProfile profile;
     /** World game time (overworld) when protection ends. */
     public long protectedUntil;
+    /** Draw the owner's body lying in front of the grave. */
+    public boolean corpse;
 
     public GraveBlockEntity(BlockPos pos, BlockState state) {
         super(Graves.GRAVE_BE.get(), pos, state);
@@ -38,6 +40,7 @@ public class GraveBlockEntity extends BlockEntity {
         if (owner != null) tag.putUUID("owner", owner);
         tag.putString("name", ownerName);
         tag.putLong("protected", protectedUntil);
+        tag.putBoolean("corpse", corpse);
         if (profile != null) {
             ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, profile).result().ifPresent(p -> tag.put("profile", p));
         }
@@ -50,6 +53,7 @@ public class GraveBlockEntity extends BlockEntity {
         if (tag.hasUUID("owner")) owner = tag.getUUID("owner");
         ownerName = tag.getString("name");
         protectedUntil = tag.getLong("protected");
+        corpse = tag.getBoolean("corpse");
         if (tag.contains("profile")) {
             profile = ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get("profile")).result().orElse(null);
         }

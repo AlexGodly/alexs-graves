@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/corpse/hanging_skeleton"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/corpse/hanging_skeleton",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/corpse/hanging_skeleton",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/corpse/hanging_skeleton",
+   "y": 270
+  }
+ }
+}

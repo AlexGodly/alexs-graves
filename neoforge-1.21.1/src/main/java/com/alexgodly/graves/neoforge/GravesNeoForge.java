@@ -74,6 +74,28 @@ public class GravesNeoForge {
         }
         DeferredItem<Item> rg = ITEMS.register("random_grave", Graves::newRandomGrave);
         Graves.RANDOM_GRAVE = rg::get;
+        for (int i = 0; i < com.alexgodly.graves.CorpseStyles.COUNT; i++) {
+            final int corpse = i;
+            DeferredBlock<com.alexgodly.graves.CorpseBlock> cb = BLOCKS.register(com.alexgodly.graves.CorpseStyles.KEYS[i],
+                    () -> new com.alexgodly.graves.CorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                            .noOcclusion().sound(SoundType.WOOL).lightLevel(s -> com.alexgodly.graves.CorpseStyles.LIGHT[corpse]), corpse));
+            DeferredItem<Item> ci = ITEMS.register(com.alexgodly.graves.CorpseStyles.KEYS[i], () -> new com.alexgodly.graves.CorpseItem(cb.get(), new Item.Properties()));
+            Graves.CORPSE_BLOCKS.add(cb::get);
+            Graves.CORPSE_ITEMS.add(ci::get);
+        }
+        DeferredItem<Item> rc = ITEMS.register("random_corpse", Graves::newRandomCorpse);
+        Graves.RANDOM_CORPSE = rc::get;
+        TABS.register("corpses", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.alexs_graves.corpses"))
+                .icon(() -> new ItemStack(Graves.CORPSE_ITEMS.get(0).get()))
+                .withTabsBefore(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "main"))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_CORPSE.get());
+                    for (var s : Graves.CORPSE_ITEMS) {
+                        if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
+                    }
+                })
+                .build());
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.alexs_graves"))
                 .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))

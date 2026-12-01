@@ -22,6 +22,13 @@ public final class Graves {
     public static final java.util.List<Supplier<Item>> STYLE_ITEMS = new java.util.ArrayList<>();
     /** Creative tool that places a random grave style. */
     public static Supplier<Item> RANDOM_GRAVE;
+    public static final java.util.List<Supplier<Block>> CORPSE_BLOCKS = new java.util.ArrayList<>();
+    public static final java.util.List<Supplier<Item>> CORPSE_ITEMS = new java.util.ArrayList<>();
+    public static Supplier<Item> RANDOM_CORPSE;
+
+    public static Item newRandomCorpse() {
+        return new RandomPlacerItem(new Item.Properties(), "corpse", "Random Corpse", () -> CORPSE_BLOCKS, CorpseStyles.THEME, CorpseStyles.GORE);
+    }
 
     public static Item newRandomGrave() {
         return new RandomPlacerItem(new Item.Properties(), "grave", "Random Grave", () -> STYLE_BLOCKS, GraveStyles.THEME, GraveStyles.GORE);

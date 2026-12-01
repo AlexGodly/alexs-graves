@@ -197,6 +197,61 @@ def main():
                 feather.putpixel((x, y), (v, v, min(255, v + 4), 255))
     T['feather'] = feather
 
+    # ---- corpse textures
+    SKINS = {'tan': (198, 150, 112), 'pale': (226, 196, 172), 'dark': (120, 82, 58), 'rot': (118, 138, 96),
+             'burnt': (44, 36, 32), 'frozen': (176, 206, 226), 'drown': (150, 170, 176)}
+    HAIR = {'tan': (88, 58, 36), 'pale': (30, 26, 24), 'dark': (24, 20, 18), 'rot': (52, 46, 38),
+            'burnt': (20, 16, 14), 'frozen': (220, 232, 244), 'drown': (60, 70, 52), 'blonde': (214, 178, 96)}
+    for k, c in SKINS.items():
+        T['skin_' + k] = noise(c, 9, sum(map(ord, k)), (0.08, tuple(max(0, v - 25) for v in c)))
+    for name, (sk, hr) in {'tan': ('tan', 'tan'), 'pale': ('pale', 'pale'), 'dark': ('dark', 'dark'), 'blonde': ('pale', 'blonde'),
+                           'rot': ('rot', 'rot'), 'burnt': ('burnt', 'burnt'), 'frozen': ('frozen', 'frozen'), 'drown': ('drown', 'drown')}.items():
+        sc, hc = SKINS[sk], HAIR[hr]
+        im = noise(hc, 10, 300 + len(name))
+        skin = noise(sc, 8, 400 + len(name))
+        for y in range(6):
+            for x in range(6):
+                im.putpixel((x, y), skin.getpixel((x, y)))
+                im.putpixel((6 + x, 6 + y), skin.getpixel((6 + x, 6 + y)) if y > 1 else im.getpixel((6 + x, 6 + y)))
+        dark = (40, 22, 22, 255) if sk != 'burnt' else (140, 30, 20, 255)
+        eye = (230, 230, 230, 255) if sk == 'burnt' else (50, 34, 30, 255)
+        art(im, 0, 0, ['HHHHHH', 'H....H', '.EE.EE'[:0] + '.e..e.', '......', '..mm..', '......'],
+            {'H': (*hc, 255), 'e': eye, 'm': dark})
+        if sk == 'rot':
+            art(im, 0, 0, ['......', '......', '.e..e.', '...g..', '.mmmm.', '..g...'], {'e': (200, 210, 120, 255), 'm': (30, 20, 20, 255), 'g': (90, 110, 60, 255)})
+        T['face_' + name] = im
+    CLOTH = {'blue': (58, 96, 160), 'red': (150, 44, 40), 'green': (70, 110, 60), 'brown': (110, 80, 50), 'gray': (110, 110, 116),
+             'white': (230, 230, 226), 'black': (36, 36, 40), 'purple': (96, 60, 130), 'yellow': (196, 160, 60)}
+    for k, c in CLOTH.items():
+        T['cloth_' + k] = noise(c, 10, 500 + len(k), (0.1, tuple(max(0, v - 30) for v in c)))
+    T['pants_blue'] = noise((44, 56, 96), 8, 601)
+    T['pants_black'] = noise((32, 32, 36), 6, 602)
+    T['pants_brown'] = noise((86, 64, 44), 8, 603)
+    T['shoes'] = noise((52, 40, 32), 6, 604)
+    T['wither_bone'] = noise((54, 56, 58), 8, 610)
+    T['char'] = noise((30, 26, 24), 10, 605, (0.12, (110, 40, 20)))
+    band = noise((214, 200, 168), 10, 606)
+    for y in range(16):
+        if y % 3 == 0:
+            for x in range(16):
+                band.putpixel((x, y), (170, 156, 124, 255))
+    T['bandage'] = band
+    sheet = noise((236, 236, 232), 5, 607)
+    for x in range(16):
+        if x % 5 == 2:
+            for y in range(16):
+                sheet.putpixel((x, y), (214, 214, 210, 255))
+    T['sheet'] = sheet
+    bag = noise((26, 28, 30), 6, 608)
+    for x in range(16):
+        bag.putpixel((x, 7), (150, 150, 156, 255))
+    T['bodybag'] = bag
+    ribs = noise((120, 30, 30), 14, 609)
+    for y in range(0, 16, 3):
+        for x in range(1, 15):
+            ribs.putpixel((x, y), (224, 216, 192, 255))
+    T['ribs'] = ribs
+
     icon = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     art(icon, 0, 0, [
         '................',
@@ -218,6 +273,27 @@ def main():
         {'G': (70, 70, 76, 255), 'S': (150, 150, 158, 255), 'W': (255, 214, 60, 255), 'D': (88, 62, 40, 255), 'M': (120, 160, 70, 255)})
     os.makedirs(os.path.join(os.path.dirname(OUT), 'item'), exist_ok=True)
     icon.save(os.path.join(os.path.dirname(OUT), 'item', 'random_grave.png'))
+    ic = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    art(ic, 0, 0, [
+        '................',
+        '................',
+        '..........WWWW..',
+        '..........WWWW..',
+        '.....HHH..WW....',
+        '....HSSSH.WW....',
+        '....HSESH.......',
+        '....HSSSH.......',
+        '.....SSS........',
+        '...CCCCCCCCCPPP.',
+        '..SCCCCCCCCCPPPB',
+        '...CCCCCCCCCPPP.',
+        '................',
+        '..DDDDDDDDDDDDD.',
+        '................',
+        '................'],
+        {'H': (70, 46, 30, 255), 'S': (206, 160, 120, 255), 'E': (40, 30, 30, 255), 'C': (60, 96, 160, 255),
+         'P': (44, 56, 96, 255), 'B': (52, 40, 32, 255), 'D': (88, 62, 40, 255), 'W': (255, 214, 60, 255)})
+    ic.save(os.path.join(os.path.dirname(OUT), 'item', 'random_corpse.png'))
     for name, im in T.items():
         im.save(os.path.join(OUT, name + '.png'))
     print('textures:', len(T))

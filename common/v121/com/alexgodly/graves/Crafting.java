@@ -19,6 +19,12 @@ import net.minecraft.core.HolderLookup;
 /** The mod's recipes as the Recipes tab shows them, and crafting straight from the player's inventory. */
 public final class Crafting {
     public static final ResourceLocation RANDOM_GRAVE = ResourceLocation.fromNamespaceAndPath(Graves.MODID, "random_grave");
+    public static final ResourceLocation RANDOM_CORPSE = ResourceLocation.fromNamespaceAndPath(Graves.MODID, "random_corpse");
+
+    private static Entry randomCorpse() {
+        Ingredient b = Ingredient.of(Items.BONE), f = Ingredient.of(Items.ROTTEN_FLESH), e = Ingredient.of(Items.ENDER_PEARL);
+        return new Entry(RANDOM_CORPSE, List.of(b, f, b, f, e, f, b, f, b), new ItemStack(Graves.RANDOM_CORPSE.get()));
+    }
 
     /** One recipe: a 3x3 grid (empty ingredients for empty slots) and what it makes. */
     public record Entry(ResourceLocation id, List<Ingredient> grid, ItemStack result) {}
@@ -39,17 +45,21 @@ public final class Crafting {
             if (e != null && visible(e.result())) out.add(e);
         }
         out.sort((a, b) -> Integer.compare(order(a.result()), order(b.result())));
-        if (GravesConfig.get().randomPlacersInSurvival) out.add(0, randomGrave());
+        if (GravesConfig.get().randomPlacersInSurvival) {
+            out.add(0, randomCorpse());
+            out.add(0, randomGrave());
+        }
         return out;
     }
 
     private static int order(ItemStack s) {
-        return s.getItem() instanceof StyleItem si ? si.style() : 100000;
+        if (s.getItem() instanceof Themed t) return (t.category().equals(Themed.GRAVE) ? 0 : 10000) + t.index();
+        return 100000;
     }
 
     /** Hide styles that are switched off (gore level, turned-off list). */
     public static boolean visible(ItemStack s) {
-        return !(s.getItem() instanceof StyleItem si) || StylePicker.allowed(si.style());
+        return !(s.getItem() instanceof Themed t) || t.allowed();
     }
 
     private static Entry toEntry(RecipeHolder<CraftingRecipe> h, HolderLookup.Provider reg) {
@@ -67,6 +77,7 @@ public final class Crafting {
 
     public static Entry find(RecipeManager rm, HolderLookup.Provider reg, ResourceLocation id) {
         if (id.equals(RANDOM_GRAVE)) return GravesConfig.get().randomPlacersInSurvival ? randomGrave() : null;
+        if (id.equals(RANDOM_CORPSE)) return GravesConfig.get().randomPlacersInSurvival ? randomCorpse() : null;
         for (Entry e : all(rm, reg)) if (e.id().equals(id)) return e;
         return null;
     }

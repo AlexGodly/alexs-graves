@@ -40,6 +40,8 @@ public final class GravesConfig {
     public boolean dimensionStyles = false;
     /** Style used when randomStyle is off and the player picked none (a style key, for example "headstone"). */
     public String defaultStyle = "headstone";
+    /** Your body (with your skin) lies in front of your grave. */
+    public boolean corpseAtGrave = true;
     /** Random placer items (like Random Grave) work in survival. Off: creative only. */
     public boolean randomPlacersInSurvival = false;
     /** Random placers go through every model before repeating one. */

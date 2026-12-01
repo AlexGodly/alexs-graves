@@ -13,6 +13,7 @@ import com.alexgodly.graves.Crafting;
 import com.alexgodly.graves.GraveStyles;
 import com.alexgodly.graves.Graves;
 import com.alexgodly.graves.StyleItem;
+import com.alexgodly.graves.Themed;
 import com.alexgodly.graves.net.Payloads;
 
 import net.minecraft.ChatFormatting;
@@ -66,7 +67,7 @@ public class GravesMenuScreen extends Screen {
     private static final String[] HISTORY_FILTERS = {"All", "Claimed", "Collected", "Carried", "Expired", "Deleted", "Restored"};
     private static final String[] ALL_FILTERS = {"All", "Active", "Finished"};
     private static final String[] SORTS = {"Newest", "Oldest", "Nearest", "Most items"};
-    private static final String[] CATEGORIES = {"All", "Grave styles", "Tools"};
+    private static final String[] CATEGORIES = {"All", "Grave styles", "Corpses", "Tools"};
 
     private String text() {
         return SEARCH.getOrDefault(tab, "").toLowerCase(Locale.ROOT).trim();
@@ -94,6 +95,13 @@ public class GravesMenuScreen extends Screen {
         if (f == 0) return true;
         if (f == 1) return ClientPrefs.get().favourites.contains(GraveStyles.KEYS[style]);
         return GraveStyles.THEME[style] == f - 2;
+    }
+
+    private static boolean themedMatches(int f, Themed t) {
+        if (f == 0) return true;
+        String key = t.category().equals(Themed.GRAVE) ? GraveStyles.KEYS[t.index()] : com.alexgodly.graves.CorpseStyles.KEYS[t.index()];
+        if (f == 1) return ClientPrefs.get().favourites.contains(key);
+        return t.theme() == f - 2;
     }
 
     private double distance(Payloads.Row r) {
@@ -147,10 +155,11 @@ public class GravesMenuScreen extends Screen {
             int cat = filter();
             int th = SORT.getOrDefault(RECIPES, 0);
             for (Crafting.Entry e : recipes) {
-                boolean style = e.result().getItem() instanceof StyleItem;
-                if (cat == 1 && !style) continue;
-                if (cat == 2 && style) continue;
-                if (th > 0 && !(style && themeMatches(th, ((StyleItem) e.result().getItem()).style()))) continue;
+                Themed t = e.result().getItem() instanceof Themed tt ? tt : null;
+                if (cat == 1 && (t == null || !t.category().equals(Themed.GRAVE))) continue;
+                if (cat == 2 && (t == null || !t.category().equals(Themed.CORPSE))) continue;
+                if (cat == 3 && t != null) continue;
+                if (th > 0 && !(t != null && themedMatches(th, t))) continue;
                 if (!q.isEmpty() && !matchesRecipe(e, q)) continue;
                 if (canCraftOnly && minecraft.player != null && Crafting.canMake(e, minecraft.player.getInventory()) == 0) continue;
                 out.add(e);
@@ -443,8 +452,8 @@ public class GravesMenuScreen extends Screen {
         ItemStack hoverIng = ItemStack.EMPTY;
         if (selected != null) {
             g.drawString(font, selected.result().getHoverName().copy().withStyle(ChatFormatting.GOLD), px + 6, listTop + 6, 0xFFFFFF);
-            if (selected.result().getItem() instanceof StyleItem si) {
-                g.drawString(font, Component.literal(themeName(GraveStyles.THEME[si.style()])).withStyle(ChatFormatting.DARK_PURPLE),
+            if (selected.result().getItem() instanceof Themed ti) {
+                g.drawString(font, Component.literal(themeName(ti.theme())).withStyle(ChatFormatting.DARK_PURPLE),
                         px + 6, listTop + 16, 0xFFFFFF);
             }
             int gx = px + 8, gy = listTop + 30;

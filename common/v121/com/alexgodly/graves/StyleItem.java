@@ -16,11 +16,31 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /** Place it as decoration, or right-click in the air to make it your grave style. */
-public class StyleItem extends BlockItem {
+public class StyleItem extends BlockItem implements Themed {
     private final int style;
 
     public int style() {
         return style;
+    }
+
+    @Override
+    public String category() {
+        return GRAVE;
+    }
+
+    @Override
+    public int index() {
+        return style;
+    }
+
+    @Override
+    public int theme() {
+        return GraveStyles.THEME[style];
+    }
+
+    @Override
+    public int gore() {
+        return GraveStyles.GORE[style];
     }
 
     public StyleItem(StyleBlock block, Properties props) {

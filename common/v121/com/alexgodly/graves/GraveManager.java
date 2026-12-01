@@ -107,6 +107,7 @@ public final class GraveManager {
             be.owner = g.owner;
             be.ownerName = g.ownerName;
             be.profile = new ResolvableProfile(p.getGameProfile());
+            be.corpse = GravesConfig.get().corpseAtGrave;
             be.protectedUntil = g.protectedUntil;
             be.sync();
         }

@@ -57,6 +57,27 @@ public class GravesFabric implements ModInitializer {
         }
         Item rg = Registry.register(BuiltInRegistries.ITEM, id("random_grave"), Graves.newRandomGrave());
         Graves.RANDOM_GRAVE = () -> rg;
+        for (int i = 0; i < com.alexgodly.graves.CorpseStyles.COUNT; i++) {
+            final int light = com.alexgodly.graves.CorpseStyles.LIGHT[i];
+            com.alexgodly.graves.CorpseBlock cb = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.CorpseStyles.KEYS[i]),
+                    new com.alexgodly.graves.CorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                            .noOcclusion().sound(SoundType.WOOL).lightLevel(s -> light), i));
+            Item ci = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.CorpseStyles.KEYS[i]), new com.alexgodly.graves.CorpseItem(cb, new Item.Properties()));
+            Graves.CORPSE_BLOCKS.add(() -> cb);
+            Graves.CORPSE_ITEMS.add(() -> ci);
+        }
+        Item rc = Registry.register(BuiltInRegistries.ITEM, id("random_corpse"), Graves.newRandomCorpse());
+        Graves.RANDOM_CORPSE = () -> rc;
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("corpses"), FabricItemGroup.builder()
+                .title(Component.translatable("itemGroup.alexs_graves.corpses"))
+                .icon(() -> new ItemStack(Graves.CORPSE_ITEMS.get(0).get()))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_CORPSE.get());
+                    for (var s : Graves.CORPSE_ITEMS) {
+                        if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
+                    }
+                })
+                .build());
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.alexs_graves"))
                 .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))

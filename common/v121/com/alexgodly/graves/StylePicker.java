@@ -24,7 +24,7 @@ public final class StylePicker {
 
     private StylePicker() {}
 
-    private static VoxelShape rotated(double[] s, Direction d) {
+    public static VoxelShape rotated(double[] s, Direction d) {
         double x1 = s[0], z1 = s[2], x2 = s[3], z2 = s[5];
         double[] b = switch (d) {
             case SOUTH -> new double[] {16 - x2, 16 - z2, 16 - x1, 16 - z1};

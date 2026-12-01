@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:charcoal"
+  },
+  "R": {
+   "item": "minecraft:rotten_flesh"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "G": {
+   "item": "minecraft:blaze_powder"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:burnt_player_corpse",
+  "count": 1
+ }
+}

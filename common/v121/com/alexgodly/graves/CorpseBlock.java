@@ -42,6 +42,13 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
+    public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource r) {
+        if (!CorpseStyles.FLIES[corpse] || r.nextInt(3) != 0) return;
+        double x = pos.getX() + 0.2 + r.nextDouble() * 0.6, y = pos.getY() + 0.3 + r.nextDouble() * 0.6, z = pos.getZ() + 0.2 + r.nextDouble() * 0.6;
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.MYCELIUM, x, y, z, (r.nextDouble() - 0.5) * 0.04, 0.01, (r.nextDouble() - 0.5) * 0.04);
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return shapes[state.getValue(FACING).get2DDataValue()];
     }

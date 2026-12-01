@@ -121,7 +121,7 @@ def main():
           x1, y1, z1 = max(0, b[0]), max(0, b[1]), max(0, b[2])
           x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
           hx, hy, hz = s['head'] if isinstance(s['head'], tuple) else (head_spot(m) if cat == 'grave' else (8, 0, 8))
-          rows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'],
+          rows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'], flies=s.get('flies', False),
                            head=(hx, hy, hz), label=round(max(1.0, b[4] / 16 + 0.3), 2),
                            shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
     write(os.path.join(A, 'blockstates', 'grave.json'), {'variants': grave_variants})
@@ -193,6 +193,8 @@ def main():
          '    public static final int[] THEME = {%s};' % ', '.join(str(r['theme']) for r in cr),
          '    public static final int[] LIGHT = {%s};' % ', '.join(str(r['light']) for r in cr),
          '    public static final int[] GORE = {%s};' % ', '.join(str(r['gore']) for r in cr),
+         '    /** Rotting corpses give off flies. */',
+         '    public static final boolean[] FLIES = {%s};' % ', '.join('true' if r['flies'] else 'false' for r in cr),
          '    public static final double[][] SHAPE = {']
     for r in cr:
         c.append('        {%s},' % ', '.join('%g' % v for v in r['shape']))

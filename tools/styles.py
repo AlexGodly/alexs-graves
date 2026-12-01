@@ -43,12 +43,25 @@ def headstone(m, tex, x1=3, x2=13, y=1, h=11, z1=10, z2=12, steps=2, rot=None):
 
 
 def skull(m, x, y, z, small=False, tex='ag:skull', rot=None):
-    if small:
-        m.box(x, y, z, x + 4, y + 4, z + 4, tex, rot=rot,
-              uv={'n': [12, 0, 16, 4], 'side': [12, 4, 16, 8], 'u': [12, 4, 16, 8], 'd': [12, 4, 16, 8]})
-    else:
-        m.box(x, y, z, x + 6, y + 6, z + 6, tex, rot=rot,
-              uv={'n': [0, 0, 6, 6], 'side': [6, 0, 12, 6], 'u': [0, 6, 6, 12], 'd': [6, 6, 12, 12]})
+    """A real skull shape facing north: rounded cranium, two deep eye sockets, a nose hole and a jaw with teeth.
+    Takes a 6x6x6 space (4x4x4 when small) starting at x, y, z."""
+    wither = 'wither' in tex
+    bone = 'ag:wither_bone' if wither else 'ag:bone'
+    teeth = 'ag:wither_teeth' if wither else 'ag:teeth'
+    dark = 'black_concrete' if wither else 'ag:skull_dark'
+    k = 4 / 6 if small else 1.0
+
+    def b(x1, y1, z1, x2, y2, z2, t, faces='nsewud'):
+        m.box(x + x1 * k, y + y1 * k, z + z1 * k, x + x2 * k, y + y2 * k, z + z2 * k, t, faces=faces, rot=rot)
+
+    b(0, 1.6, 1, 6, 6, 6, {'n': dark, 'side': bone, 'top': bone, 'bottom': bone})   # cranium, dark behind the sockets
+    b(0.5, 6, 1.5, 5.5, 6.6, 5.5, bone)                                            # rounded crown
+    b(0.5, 1, 3, 5.5, 1.6, 6, bone)                                                # base of the skull
+    for (x1, y1, x2, y2) in ((0, 4.2, 6, 6), (0, 1.6, 0.75, 4.2), (5.25, 1.6, 6, 4.2), (2.6, 2.6, 3.4, 4.2),
+                             (0.75, 1.6, 2.6, 2.6), (3.4, 1.6, 5.25, 2.6)):
+        b(x1, y1, 0, x2, y2, 1, bone)                                              # face around the holes
+    b(1.2, 0.8, 0, 4.8, 1.6, 2, {'n': teeth, 'side': bone, 'top': bone, 'bottom': bone})   # upper teeth
+    b(1.4, 0, 0.3, 4.6, 0.7, 2.6, {'n': teeth, 'side': bone, 'top': bone, 'bottom': bone}) # jaw
 
 
 def candle(m, x, z, y=0, h=4, color='', lit=True):

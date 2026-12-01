@@ -252,6 +252,90 @@ def main():
             ribs.putpixel((x, y), (224, 216, 192, 255))
     T['ribs'] = ribs
 
+    # ---- player-size heads (8x8 regions: face, back, top, side)
+    def face8(skin, hair, rows, seed, extra=None):
+        im = noise(hair, 9, seed)
+        sk = noise(skin, 7, seed + 1)
+        sh = tuple(max(0, v - 30) for v in skin)
+        pal = {'H': None, 'S': None, 'K': (36, 24, 22, 255), 'N': (*sh, 255), 'M': (90, 30, 30, 255),
+               'W': (226, 226, 210, 255), 'P': (30, 30, 40, 255), 'Y': (210, 200, 90, 255), 'R': (130, 20, 20, 255)}
+        if extra:
+            pal.update(extra)
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch == 'S':
+                    im.putpixel((i, j), sk.getpixel((i, j)))
+                elif pal.get(ch):
+                    im.putpixel((i, j), pal[ch])
+        side = ['HHHHHHHH', 'HHHHHHHH', 'HSSSSSSH', 'SSSSSSSH', 'SSSSSSSH', 'SSSSSSSS', 'SSSSSSSS', 'SSSSSSSS']
+        for j, row in enumerate(side):
+            for i, ch in enumerate(row):
+                if ch == 'S':
+                    im.putpixel((8 + i, 8 + j), sk.getpixel((8 + i, 8 + j)))
+        for i in range(8):
+            im.putpixel((8 + i, 7), sk.getpixel((8 + i, 7)))
+        return im
+    DEAD = ['HHHHHHHH', 'HHHHHHHH', 'HSSSSSSH', 'SSSSSSSS', 'SKKSSKKS', 'SSSNNSSS', 'SSMMMMSS', 'SSSSSSSS']
+    STARE = ['HHHHHHHH', 'HHHHHHHH', 'HSSSSSSH', 'SSSSSSSS', 'SWPSSPWS', 'SSSNNSSS', 'SSSMMSSS', 'SSSMMSSS']
+    ROT = ['HHHHHHHH', 'HHHSHHHH', 'HSSSSSRH', 'SSSSSSSS', 'SYPSSPYS', 'SSSNKSSS', 'SKMMMMKS', 'SSRSSSSS']
+    for name, skin, hair, rows in (('tan', (198, 150, 112), (88, 58, 36), DEAD), ('pale', (226, 196, 172), (40, 30, 26), STARE),
+                                   ('dark', (120, 82, 58), (24, 20, 18), DEAD), ('blonde', (222, 186, 150), (214, 178, 96), STARE),
+                                   ('rot', (118, 138, 96), (52, 46, 38), ROT), ('burnt', (44, 36, 32), (20, 16, 14), STARE),
+                                   ('frozen', (176, 206, 226), (220, 232, 244), DEAD)):
+        T['face8_' + name] = face8(skin, hair, rows, 700 + len(name) * 7)
+    sk8 = noise((226, 220, 196), 8, 720)
+    art(sk8, 0, 0, ['WWWWWWWW', 'WWWWWWWW', 'WWWWWWWW', 'W..WW..W', 'W..WW..W', 'WWW..WWW', 'WSkSkSkW', '.WWWWWW.'],
+        {'W': (232, 227, 204, 255), 'S': (196, 190, 164, 255), '.': (28, 22, 22, 255), 'k': (82, 70, 62, 255)})
+    T['skull8'] = sk8
+    # ---- prisoners (gaunt, ragged)
+    T['pr_skin'] = noise((172, 170, 166), 10, 730, (0.12, (140, 138, 136)))
+    tor = noise((168, 166, 160), 9, 731)
+    for y in range(2, 14, 2):
+        for x in range(16):
+            if x not in (7, 8):
+                tor.putpixel((x, y), (128, 124, 120, 255))
+    T['pr_torso'] = tor
+    T['loincloth'] = noise((92, 74, 52), 12, 732, (0.18, (60, 46, 32)))
+    T['pr_rot_skin'] = noise((112, 124, 96), 12, 733, (0.18, (70, 60, 50)))
+    rt = noise((110, 120, 92), 10, 734)
+    for y in range(2, 14, 2):
+        for x in range(3, 13):
+            if x not in (7, 8):
+                rt.putpixel((x, y), (214, 206, 180, 255))
+            if y % 4 == 0 and x in (5, 10):
+                rt.putpixel((x, y + 1), (120, 20, 20, 255))
+    T['pr_rot_torso'] = rt
+    for name, skin, hair, rows in (
+            ('pr', (172, 170, 166), (44, 40, 36), ['HHSHHS', 'SNSSNS', 'KKSSKK', 'SSNSSS', 'SSMMSS', 'SSSSSS']),
+            ('pr_rot', (112, 124, 96), (40, 36, 30), ['HSSHSR', 'SKSSKS', 'YKSSKY', 'SSKSSS', 'SKMMKS', 'SSSSRS'])):
+        im = noise(hair, 8, 740 + len(name))
+        sk = noise(skin, 8, 750 + len(name))
+        pal = {'K': (24, 20, 20, 255), 'N': tuple(max(0, v - 30) for v in skin) + (255,), 'M': (50, 20, 20, 255),
+               'Y': (200, 190, 80, 255), 'R': (130, 20, 20, 255)}
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch == 'S':
+                    im.putpixel((i, j), sk.getpixel((i, j)))
+                elif ch in pal:
+                    im.putpixel((i, j), pal[ch])
+        for y in range(6):
+            for x in range(6):
+                if y > 1:
+                    im.putpixel((6 + x, 6 + y), sk.getpixel((6 + x, 6 + y)))
+        T['face_' + name] = im
+    teeth = noise((228, 222, 196), 6, 770)
+    for x in range(0, 16, 2):
+        for y in range(16):
+            teeth.putpixel((x, y), (120, 106, 90, 255))
+    T['teeth'] = teeth
+    wt = noise((70, 72, 74), 6, 771)
+    for x in range(0, 16, 2):
+        for y in range(16):
+            wt.putpixel((x, y), (20, 20, 22, 255))
+    T['wither_teeth'] = wt
+    T['skull_dark'] = noise((26, 20, 18), 4, 772)
+    T['shackle'] = noise((70, 70, 74), 8, 760)
+
     icon = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     art(icon, 0, 0, [
         '................',

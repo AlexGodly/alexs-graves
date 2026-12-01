@@ -4,63 +4,54 @@ package com.alexgodly.graves;
 
 /** Every decorative corpse, in saved order. Models: assets/alexs_graves/models/block/corpse/<key>.json */
 public final class CorpseStyles {
-    public static final int COUNT = 49;
-    public static final String[] KEYS = {"lying_corpse", "bloody_corpse", "rotting_corpse", "burnt_corpse", "armless_corpse", "legless_corpse", "cut_in_half", "peaceful_corpse", "face_down_corpse", "crawling_corpse", "rotting_face_down", "drowned_corpse", "frozen_corpse", "mummy", "sitting_corpse", "bloody_sitting", "rotting_sitting", "burnt_sitting", "dead_miner", "dead_knight", "kneeling_corpse", "executed", "hanged_corpse", "rotting_hanged", "impaled_corpse", "draped_corpse", "half_buried", "rotting_half_buried", "corpse_in_coffin", "covered_body", "bloody_sheet", "body_bag", "lying_skeleton", "sitting_skeleton", "hanging_skeleton", "wither_skeleton_remains", "wither_sitting", "chained_skeleton", "skeleton_in_coffin", "void_touched", "fallen_angel", "witch_corpse", "pile_of_bodies", "fallen_adventurer", "dead_farmer", "lost_explorer", "slain_noble", "bedroll_corpse", "grave_digger"};
-    public static final String[] NAMES = {"Lying Corpse", "Bloody Corpse", "Rotting Corpse", "Burnt Corpse", "Armless Corpse", "Legless Corpse", "Cut in Half", "Peaceful Corpse", "Face-Down Corpse", "Crawling Corpse", "Rotting Face-Down Corpse", "Drowned Corpse", "Frozen Corpse", "Mummy", "Sitting Corpse", "Bloody Sitting Corpse", "Rotting Sitting Corpse", "Burnt Sitting Corpse", "Dead Miner", "Dead Knight", "Kneeling Corpse", "Executed", "Hanged Corpse", "Rotting Hanged Corpse", "Impaled Corpse", "Draped over a Fence", "Half-Buried Corpse", "Rotting Half-Buried Corpse", "Corpse in a Coffin", "Covered Body", "Bloody Sheet", "Body Bag", "Lying Skeleton", "Sitting Skeleton", "Hanging Skeleton", "Wither Skeleton Remains", "Sitting Wither Skeleton", "Chained Skeleton", "Skeleton in a Coffin", "Void-Touched Corpse", "Fallen Angel", "Dead Witch", "Pile of Bodies", "Fallen Adventurer", "Dead Farmer", "Lost Explorer", "Slain Noble", "Died in Their Sleep", "Grave Digger"};
+    public static final int COUNT = 38;
+    public static final String[] KEYS = {"player_corpse", "player_corpse_face_down", "sitting_player_corpse", "peaceful_player_corpse", "bloody_player_corpse", "headless_player_corpse", "rotting_player_corpse", "burnt_player_corpse", "frozen_player_corpse", "fallen_knight", "player_skeleton", "sitting_player_skeleton", "prisoner_corpse", "hanging_prisoner", "rotting_prisoner", "rotting_hanging_prisoner", "prisoner_skeleton", "hanging_prisoner_skeleton", "chained_prisoner", "rotting_chained_prisoner", "slumped_prisoner", "rotting_slumped_prisoner", "hanged_prisoner", "rotting_hanged_prisoner", "lying_prisoner", "rotting_lying_prisoner", "lying_prisoner_skeleton", "caged_prisoner", "wither_prisoner_skeleton", "pile_of_prisoners", "bloody_sitting_player", "rotting_sitting_player", "burnt_sitting_player", "armless_player_corpse", "legless_player_corpse", "drowned_player_corpse", "player_in_coffin", "covered_player"};
+    public static final String[] NAMES = {"Player Corpse", "Player Corpse (Face Down)", "Sitting Player Corpse", "Peaceful Player Corpse", "Bloody Player Corpse", "Headless Player Corpse", "Rotting Player Corpse", "Burnt Player Corpse", "Frozen Player Corpse", "Fallen Knight", "Player Skeleton", "Sitting Player Skeleton", "Prisoner Corpse", "Hanging Prisoner", "Rotting Prisoner", "Rotting Hanging Prisoner", "Prisoner Skeleton", "Hanging Prisoner Skeleton", "Chained Prisoner", "Rotting Chained Prisoner", "Slumped Prisoner", "Rotting Slumped Prisoner", "Hanged Prisoner", "Rotting Hanged Prisoner", "Lying Prisoner", "Rotting Lying Prisoner", "Lying Prisoner Skeleton", "Caged Prisoner", "Wither Prisoner Skeleton", "Pile of Prisoners", "Bloody Sitting Player Corpse", "Rotting Sitting Player Corpse", "Burnt Sitting Player Corpse", "Armless Player Corpse", "Legless Player Corpse", "Drowned Player Corpse", "Player in a Coffin", "Covered Player Body"};
     /** Theme index into GraveStyles.THEMES. */
-    public static final int[] THEME = {0, 4, 5, 1, 4, 4, 4, 0, 0, 4, 5, 0, 0, 6, 0, 4, 5, 1, 0, 0, 0, 4, 5, 5, 4, 0, 5, 5, 0, 7, 4, 7, 6, 6, 6, 1, 1, 6, 6, 2, 3, 6, 5, 0, 0, 0, 4, 7, 5};
-    public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 6, 0, 0, 0, 0, 12, 0, 6, 0};
-    public static final int[] GORE = {0, 2, 1, 0, 2, 2, 2, 0, 0, 2, 1, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 2, 0, 1, 2, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0};
+    public static final int[] THEME = {0, 0, 0, 0, 4, 4, 5, 1, 0, 0, 6, 6, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 1, 5, 4, 5, 1, 4, 4, 0, 0, 7};
+    public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    public static final int[] GORE = {0, 0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 2, 1, 0, 2, 2, 0, 0, 0};
+    /** Rotting corpses give off flies. */
+    public static final boolean[] FLIES = {false, false, false, false, false, false, true, false, false, false, false, false, false, false, true, true, false, false, false, true, false, true, false, true, false, true, false, false, false, true, false, true, false, false, false, false, false, false};
     public static final double[][] SHAPE = {
-        {2, 0, 0, 14, 6, 16},
-        {1, 0, 0, 15, 6, 16},
-        {1.23, 0, 0, 14, 6, 16},
-        {1, 0, 0, 15, 7, 16},
-        {0, 0, 0, 14, 6, 16},
-        {2, 0, 0, 14, 6, 16},
-        {2, 0, 0, 14, 6, 16},
-        {1.23, 0, 0, 12.5, 7, 16},
-        {2, 0, 0, 14, 6, 16},
-        {2, 0, 0, 14, 6, 16},
-        {2, 0, 0, 14, 6, 16},
-        {0.59, 0, 0, 14.41, 7, 16},
-        {0, 0, 0, 16, 7.85, 16},
-        {2, 0, 0, 14, 8.05, 16},
-        {2, 0, 2, 14, 15.19, 16},
-        {2, 0, 2, 14, 15.19, 16},
-        {2, 0, 2, 14.77, 15.19, 16},
-        {0, 0, 0, 16, 15.19, 16},
-        {2, 0, 0.23, 15.99, 15.84, 16},
-        {0, 0, 0, 14, 15.84, 16},
-        {2, 0, 0, 14, 7, 16},
-        {0, 0, 0, 14, 7, 16},
-        {2, 0, 4, 16, 16, 12},
-        {2, 0, 2.23, 16, 16, 12},
-        {1, 0, 0, 15, 16, 15},
-        {0, 0, 0, 16, 14, 12},
-        {0, 0, 0, 16, 14.69, 16},
-        {0, 0, 0, 16, 14.19, 16},
-        {1, 0, 0, 15, 10.5, 16},
-        {2, 0, 0, 14, 12, 16},
-        {0, 0, 0, 16, 5.5, 16},
-        {4, 0, 0, 12, 5, 16},
-        {2.5, 0, 0, 13.5, 6, 16},
-        {2.93, 0, 2, 13, 13.19, 16},
-        {2.93, 0, 4, 16, 16, 12},
-        {2.5, 0, 0, 16, 6, 16},
-        {2.93, 0, 2, 13, 13.19, 16},
-        {0, 0, 2, 16, 16, 16},
-        {1, 0, 0, 15, 7, 16},
-        {0.5, 0, 0, 15.5, 12.5, 16},
-        {0, 0, 0, 16, 6.8, 16},
-        {2, 0, 0, 16, 6, 16},
+        {0, 0, 0, 16, 8, 16},
+        {0, 0, 0, 16, 8, 16},
+        {0, 0, 0, 16, 16, 16},
+        {0, 0, 0, 14.4, 8, 16},
+        {0, 0, 0, 16, 8, 16},
+        {0, 0, 0, 16, 4, 16},
+        {0, 0, 0, 16, 8, 16},
+        {0, 0, 0, 16, 8, 16},
         {0, 0, 0, 16, 9, 16},
-        {0, 0, 0, 16, 6, 16},
-        {0, 0, 0, 16, 6, 16},
+        {0, 0, 0, 16, 9.05, 16},
+        {1, 0, 0, 15, 8, 16},
+        {0, 0, 1.83, 16, 16, 16},
+        {0, 0, 6.61, 16, 16, 16},
+        {0, 0, 2.93, 16, 16, 10.77},
+        {0, 0, 6.61, 16, 16, 16},
+        {0, 0, 2.93, 16, 16, 10.77},
+        {0, 0, 6.11, 16, 16, 16},
+        {0, 0, 2.93, 16, 16, 10.77},
+        {0, 0, 8.39, 16, 16, 16},
+        {0, 0, 8.39, 16, 16, 16},
+        {0, 0, 0.67, 16, 16, 16},
+        {0, 0, 0.67, 16, 16, 16},
+        {0, 0, 5, 16, 16, 11},
+        {0, 0, 5, 16, 16, 11},
+        {0, 0, 0, 16, 6.5, 16},
+        {0, 0, 0, 16, 6.5, 16},
+        {0, 0, 0, 16, 6.5, 16},
+        {1, 0, 1, 15, 16, 15},
+        {0, 0, 2.93, 16, 16, 10.77},
+        {0.44, 0, 0, 15.56, 9, 16},
+        {0, 0, 0, 16, 16, 16},
+        {0, 0, 0, 16, 16, 16},
+        {0, 0, 0, 16, 16, 16},
+        {0, 0, 0, 16, 8, 16},
+        {0, 0, 0, 16, 8, 16},
+        {0, 0, 0, 16, 8, 16},
         {0, 0, 0, 16, 9, 16},
-        {1, 0, 0, 16, 6, 16},
-        {2, 0, 0, 16, 6.5, 16},
-        {0, 0, 2, 15.46, 15.19, 16},
+        {3, 0, 0, 13, 9, 16},
     };
 
     private CorpseStyles() {}

@@ -1,628 +1,563 @@
-"""Decorative corpses: many poses and conditions. Order matters (saved in worlds): only add at the end.
-
-Bodies are about 3/4 of a player: head 6, torso 6x8x3, arms and legs 3x8x3. A lying body runs
-from the feet at the front (low z) to the head at the back (high z) and reaches a little past the block.
+"""Decorative corpses, in two families:
+  - Player corpses: the exact Minecraft player body (head 8, body 8x12x4, arms and legs 4x12x4), full size.
+  - Prisoners: gaunt bodies in rags (inspired by the corpse, rotting corpse and skeleton decorations of
+    dungeon mods like Mine Cells), each as a fresh corpse, a rotting corpse and a skeleton.
+Order matters (saved in worlds): only add at the end.
 """
 from models import Model
-from styles import R, skull, candle, chain, plant, blood_pool, mound, rubble, wings, halo
+from styles import R, chain, plant, blood_pool, rubble
 
 CORPSES = []
 
 
-def corpse(key, name, theme, recipe, gore=0, light=0):
+def corpse(key, name, theme, recipe, gore=0, light=0, flies=False):
     def wrap(fn):
-        CORPSES.append(dict(key=key, name=name, theme=theme, recipe=recipe, gore=gore, light=light, head=False, build=fn))
+        CORPSES.append(dict(key=key, name=name, theme=theme, recipe=recipe, gore=gore, light=light, head=False,
+                            flies=flies, build=fn))
         return fn
     return wrap
 
 
-def C(flavor1, flavor2, flesh='rotten_flesh'):
-    """Corpse recipe: two flavour items, rotten flesh and a bone."""
-    return R(' F |RBR| G ', {'F': flavor1, 'R': flesh, 'B': 'bone', 'G': flavor2})
+def C(f1, f2, flesh='rotten_flesh'):
+    return R(' F |RBR| G ', {'F': f1, 'R': flesh, 'B': 'bone', 'G': f2})
 
 
-# ---------------------------------------------------------------- looks
+# ---------------------------------------------------------------- bodies
+class Body:
+    """Proportions in pixels. h head, tw/th/td torso width/height/depth, aw arm width, al arm length, lw leg width, ll leg length."""
+    def __init__(self, h, tw, th, td, aw, al, lw, ll):
+        self.h, self.tw, self.th, self.td, self.aw, self.al, self.lw, self.ll = h, tw, th, td, aw, al, lw, ll
+
+
+PLAYER = Body(8, 8, 12, 4, 4, 12, 4, 12)
+GAUNT = Body(6, 6, 9, 3, 2, 10, 2, 10)
+
+
 class Look:
-    def __init__(self, face='tan', shirt='blue', pants='pants_blue', shoes='shoes', skin=None, sleeves=None):
-        self.face = 'ag:face_' + face
-        self.skin = 'ag:skin_' + (skin or {'blonde': 'pale'}.get(face, face))
-        self.shirt = shirt if ':' in shirt else 'ag:cloth_' + shirt
-        self.sleeve = sleeves or self.shirt
-        self.pants = pants if ':' in pants else 'ag:' + pants
-        self.shoes = shoes if ':' in shoes else 'ag:' + shoes
+    def __init__(self, face, size, skin, torso, sleeve=None, sleeve_frac=0.35, pants=None, pants_frac=0.75, shoes=None):
+        t = lambda x: x if (x is None or ':' in x) else 'ag:' + x
+        self.face, self.n = t(face), size
+        self.skin, self.torso = t(skin), t(torso)
+        self.sleeve = t(sleeve) or self.skin
+        self.sleeve_frac = sleeve_frac
+        self.pants = t(pants) or self.skin
+        self.pants_frac = pants_frac
+        self.shoes = t(shoes) or self.skin
 
 
-HEAD_UP = {'u': [0, 6, 6, 0], 'n': [6, 6, 12, 12], 's': [0, 6, 6, 12], 'e': [6, 6, 12, 12], 'w': [6, 6, 12, 12], 'd': [6, 0, 12, 6]}
-HEAD_DOWN = {'u': [6, 0, 12, 6], 'n': [6, 6, 12, 12], 's': [0, 6, 6, 12], 'e': [6, 6, 12, 12], 'w': [6, 6, 12, 12], 'd': [0, 0, 6, 6]}
-HEAD_UPRIGHT = {'n': [0, 0, 6, 6], 'u': [0, 6, 6, 12], 's': [6, 0, 12, 6], 'e': [6, 6, 12, 12], 'w': [6, 6, 12, 12], 'd': [6, 6, 12, 12]}
+def head_uv(n, how):
+    face, back, top, side = [0, 0, n, n], [n, 0, 2 * n, n], [0, n, n, 2 * n], [n, n, 2 * n, 2 * n]
+    if how == 'up':      # lying on its back, top of the head toward +z
+        return {'u': [0, n, n, 0], 's': top, 'd': back, 'n': side, 'e': side, 'w': side}
+    if how == 'down':    # lying face down
+        return {'u': [n, n, 2 * n, 0], 's': top, 'd': face, 'n': side, 'e': side, 'w': side}
+    return {'n': face, 's': back, 'u': top, 'd': side, 'e': side, 'w': side}
 
 
-def head(m, x, y, z, look, uv=HEAD_UPRIGHT, rot=None, tex=None):
-    m.box(x, y, z, x + 6, y + 6, z + 6, tex or look.face, uv=uv, rot=rot)
+def head(m, x, y, z, L, how='upright', rot=None, tex=None):
+    n = L.n
+    m.box(x, y, z, x + n, y + n, z + n, tex or L.face, uv=head_uv(n, how), rot=rot)
 
 
-def limb(m, a, b, near, far, axis, far_low, rot=None, split=0.5):
-    """A box split in two along axis: 'near' (sleeve, trouser) and 'far' (hand, shoe). far_low: far part at the low end."""
+def limb(m, a, b, near, far, axis, far_low, near_frac, rot=None):
     i = 'xyz'.index(axis)
-    L = b[i] - a[i]
-    cut = a[i] + L * split if far_low else b[i] - L * split
+    Ln = b[i] - a[i]
+    cut = b[i] - Ln * near_frac if far_low else a[i] + Ln * near_frac
     a1, b1, a2, b2 = list(a), list(b), list(a), list(b)
     if far_low:
-        b2[i] = cut
-        a1[i] = cut
+        a1[i], b2[i] = cut, cut
     else:
-        a2[i] = cut
-        b1[i] = cut
-    m.box(*a1, *b1, near, rot=rot)
-    m.box(*a2, *b2, far, rot=rot)
+        b1[i], a2[i] = cut, cut
+    if near_frac > 0:
+        m.box(*a1, *b1, near, rot=rot)
+    if near_frac < 1:
+        m.box(*a2, *b2, far, rot=rot)
+
+
+def arm(m, a, b, L, axis, hand_low, rot=None):
+    limb(m, a, b, L.sleeve, L.skin, axis, hand_low, L.sleeve_frac, rot)
+
+
+def leg(m, a, b, L, axis, foot_low, rot=None):
+    limb(m, a, b, L.pants, L.shoes, axis, foot_low, L.pants_frac, rot)
 
 
 # ---------------------------------------------------------------- poses
-def lying(m, look, face_up=True, arms='side', missing=(), cut=False, y=0):
-    """Lying flat, feet at the front, head at the back."""
-    lz = -3 if cut else 0  # lower half slides forward when cut in half
-    head(m, 5, y, 14, look, HEAD_UP if face_up else HEAD_DOWN)
-    if cut:
-        m.box(5, y, 10, 11, y + 3, 14, look.shirt)
-        m.box(5, y, 6 + lz, 11, y + 3, 9.5 + lz, look.shirt)
-        m.box(5.2, y, 9.95, 10.8, y + 2.8, 9.95, 'ag:gore', faces='n', uv=[0, 0, 5.6, 2.8])
-        m.box(5.2, y, 9.55 + lz, 10.8, y + 2.8, 9.55 + lz, 'ag:gore', faces='s', uv=[0, 0, 5.6, 2.8])
-        blood_pool(m, 3, 4 + lz, 13, 13, y + 0.02)
-    else:
-        m.box(5, y, 6, 11, y + 3, 14, look.shirt)
+def lying(m, B, L, face_up=True, y=0, missing=(), arms='side'):
+    total = B.ll + B.th + B.h
+    z0 = 8 - total / 2
+    zt = z0 + B.ll
+    zh = zt + B.th
+    x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
+    if 'head' not in missing:
+        head(m, 8 - B.h / 2, y, zh, L, 'up' if face_up else 'down')
+    m.box(x1, y, zt, x2, y + B.td, zh, L.torso)
     if arms == 'side':
-        if 'right' not in missing:
-            limb(m, (2, y, 6), (5, y + 3, 14), look.sleeve, look.skin, 'z', True)
-        if 'left' not in missing:
-            limb(m, (11, y, 6), (14, y + 3, 14), look.sleeve, look.skin, 'z', True)
+        if 'right_arm' not in missing:
+            arm(m, (x1 - B.aw, y, zh - B.al), (x1, y + B.aw, zh), L, 'z', True)
+        if 'left_arm' not in missing:
+            arm(m, (x2, y, zh - B.al), (x2 + B.aw, y + B.aw, zh), L, 'z', True)
     elif arms == 'crossed':
-        m.box(3.5, y, 10, 5, y + 3, 14, look.sleeve)
-        m.box(11, y, 10, 12.5, y + 3, 14, look.sleeve)
-        m.box(4.5, y + 3, 9, 11.5, y + 4.5, 10.5, look.sleeve)
-        m.box(5.5, y + 3.2, 10.5, 10.5, y + 4.6, 12, look.skin)
-    elif arms == 'reach':
-        limb(m, (2, y, 14), (5, y + 3, 22), look.sleeve, look.skin, 'z', False)
-        limb(m, (11, y, 6), (14, y + 3, 14), look.sleeve, look.skin, 'z', True)
-    for (x1, x2, side) in ((5, 8, 'right'), (8, 11, 'left')):
-        if side + '_leg' in missing:
-            continue
-        limb(m, (x1, y, -2 + lz), (x2, y + 3, 6 + lz), look.pants, look.shoes, 'z', True, split=0.25)
-    for part in missing:
-        if part == 'right':
-            m.box(2.5, y, 12, 5, y + 2.5, 14, 'ag:gore')
-        if part == 'left':
-            m.box(11, y, 12, 13.5, y + 2.5, 14, 'ag:gore')
-        if part == 'right_leg':
-            m.box(5, y, 4.5 + lz, 8, y + 2.5, 6 + lz, 'ag:gore')
-        if part == 'left_leg':
-            m.box(8, y, 4.5 + lz, 11, y + 2.5, 6 + lz, 'ag:gore')
+        arm(m, (x1 - B.aw * 0.6, y, zh - B.al * 0.5), (x1, y + B.aw, zh), L, 'z', True)
+        arm(m, (x2, y, zh - B.al * 0.5), (x2 + B.aw * 0.6, y + B.aw, zh), L, 'z', True)
+        m.box(x1, y + B.td, zh - B.al * 0.55, x2, y + B.td + B.aw * 0.6, zh - B.al * 0.3, L.sleeve)
+        m.box(x1 + 1, y + B.td + 0.2, zh - B.al * 0.3, x2 - 1, y + B.td + B.aw * 0.65, zh - B.al * 0.1, L.skin)
+    if 'right_leg' not in missing:
+        leg(m, (8 - B.lw, y, z0), (8, y + B.lw, zt), L, 'z', True)
+    if 'left_leg' not in missing:
+        leg(m, (8, y, z0), (8 + B.lw, y + B.lw, zt), L, 'z', True)
+    return dict(z0=z0, zt=zt, zh=zh, x1=x1, x2=x2)
 
 
-def sitting(m, look, slump=22.5):
-    """Sitting with the back against something behind, legs out to the front."""
-    m.box(5, 0, 12, 11, 8, 15, look.shirt, rot=('x', -22.5, (8, 0, 15)))
-    head(m, 5, 8.5, 10.5, look, rot=('z', slump, (8, 8.5, 13.5)))
-    limb(m, (5, 0, 2), (8, 3, 12), look.pants, look.shoes, 'z', True, split=0.25)
-    limb(m, (8, 0, 3), (11, 3, 12), look.pants, look.shoes, 'z', True, split=0.25)
-    limb(m, (2, 0, 11.5), (5, 8, 14.5), look.sleeve, look.skin, 'y', True)
-    limb(m, (11, 0, 11.5), (14, 8, 14.5), look.sleeve, look.skin, 'y', True)
+def sitting(m, B, L, knees_up=False, slump=-22.5, wall=15.5):
+    """Back against a wall at z=wall, facing the front."""
+    zb = wall - B.td
+    yb = B.lw if not knees_up else 0.5
+    lean = None
+    x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
+    m.box(x1, yb, zb, x2, yb + B.th, wall, L.torso, rot=lean)
+    top = yb + B.th
+    hy = top - 0.5
+    hz = zb - (B.h - B.td) / 2 - 0.5
+    head(m, 8 - B.h / 2, hy, hz, L, rot=('x', slump, (8, hy, hz + B.h / 2)))
+    arm(m, (x1 - B.aw, top - B.al, zb), (x1, top, zb + B.aw), L, 'y', True, rot=lean)
+    arm(m, (x2, top - B.al, zb), (x2 + B.aw, top, zb + B.aw), L, 'y', True, rot=lean)
+    if not knees_up:
+        leg(m, (8 - B.lw, 0, zb - B.ll), (8, B.lw, zb), L, 'z', True)
+        leg(m, (8, 0, zb - B.ll + 1), (8 + B.lw, B.lw, zb), L, 'z', True)
+    else:
+        th = B.ll * 0.55
+        for lx in (8 - B.lw - 0.5, 8 + 0.5):
+            hip = (lx + B.lw / 2, 0.5, zb)
+            m.box(lx, 0.5, zb - th, lx + B.lw, 0.5 + B.lw, zb, L.pants if L.pants_frac >= 0.6 else L.skin, rot=('x', 45, hip))
+            kz, ky = zb - th * 0.707, 0.5 + th * 0.707
+            leg(m, (lx, 0, kz - B.lw), (lx + B.lw, ky + B.lw * 0.7, kz), L, 'y', True)
 
 
-def upright(m, look, y=2, z=6.5, tilt=22.5, arms_down=True):
-    """Standing straight up (used for hanging bodies), facing the front."""
-    limb(m, (5, y, z), (8, y + 8, z + 3), look.pants, look.shoes, 'y', True, split=0.25)
-    limb(m, (8, y, z), (11, y + 8, z + 3), look.pants, look.shoes, 'y', True, split=0.25)
-    m.box(5, y + 8, z, 11, y + 16, z + 3, look.shirt)
-    if arms_down:
-        limb(m, (2, y + 8, z), (5, y + 16, z + 3), look.sleeve, look.skin, 'y', True)
-        limb(m, (11, y + 8, z), (14, y + 16, z + 3), look.sleeve, look.skin, 'y', True)
-    head(m, 5, y + 16, z - 1.5, look, rot=('z', tilt, (8, y + 16, z + 1.5)))
+def hanging_wrists(m, B, L, feet=2, beam=True):
+    """Hanging by the wrists from chains, arms straight up, head bowed."""
+    x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
+    z1 = 8 - B.td / 2
+    leg(m, (8 - B.lw, feet, z1), (8, feet + B.ll, z1 + B.lw), L, 'y', True)
+    leg(m, (8, feet, z1), (8 + B.lw, feet + B.ll, z1 + B.lw), L, 'y', True)
+    yt = feet + B.ll
+    m.box(x1, yt, z1, x2, yt + B.th, z1 + B.td, L.torso)
+    top = yt + B.th
+    head(m, 8 - B.h / 2, top, z1 - (B.h - B.td) / 2, L, rot=('x', -22.5, (8, top, 8)))
+    ys = top - B.aw
+    arm(m, (x1 - B.aw, ys, z1), (x1, ys + B.al, z1 + B.aw), L, 'y', False)
+    arm(m, (x2, ys, z1), (x2 + B.aw, ys + B.al, z1 + B.aw), L, 'y', False)
+    hy = ys + B.al
+    for x in (x1 - B.aw / 2, x2 + B.aw / 2):
+        m.box(x - B.aw / 2 - 0.3, hy - 1.5, z1 - 0.3, x + B.aw / 2 + 0.3, hy - 0.5, z1 + B.aw + 0.3, 'ag:shackle')
+        if beam:
+            chain(m, x, z1 + B.aw / 2, hy, 30)
+    if beam:
+        m.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
 
 
-def kneeling(m, look):
-    """Kneeling, bent forward with the head on the ground."""
-    limb(m, (5, 0, 9), (8, 3, 17), look.pants, look.shoes, 'z', False, split=0.25)
-    limb(m, (8, 0, 9), (11, 3, 17), look.pants, look.shoes, 'z', False, split=0.25)
-    m.box(5, 0, 8, 11, 7, 11, look.pants, rot=('x', -22.5, (8, 0, 11)))
-    m.box(5, 4, 2, 11, 7, 10, look.shirt, rot=('x', -22.5, (8, 7, 10)))
-    head(m, 5, 0, -2, look, HEAD_DOWN)
-    limb(m, (2, 0, 1), (5, 3, 9), look.sleeve, look.skin, 'z', True)
-    limb(m, (11, 0, 1), (14, 3, 9), look.sleeve, look.skin, 'z', True)
+def hanging_neck(m, B, L, feet=1):
+    x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
+    z1 = 8 - B.td / 2
+    leg(m, (8 - B.lw, feet, z1), (8, feet + B.ll, z1 + B.lw), L, 'y', True)
+    leg(m, (8, feet + 1, z1), (8 + B.lw, feet + 1 + B.ll, z1 + B.lw), L, 'y', True)
+    yt = feet + B.ll
+    m.box(x1, yt, z1, x2, yt + B.th, z1 + B.td, L.torso)
+    top = yt + B.th
+    head(m, 8 - B.h / 2, top, z1 - (B.h - B.td) / 2, L, rot=('z', 22.5, (8, top, 8)))
+    arm(m, (x1 - B.aw, top - B.al, z1), (x1, top, z1 + B.aw), L, 'y', True)
+    arm(m, (x2, top - B.al, z1), (x2 + B.aw, top, z1 + B.aw), L, 'y', True)
+    m.box(7.5, top + B.h - 1, 7.5, 8.5, 30, 8.5, 'ag:rope')
+    m.box(0, 30, 7, 16, 32, 9, 'dark_oak_log')
 
 
-def draped(m, look, y=12):
-    """Hanging over something at height y: head and arms down at the front, legs down at the back."""
-    m.box(5, y, 4, 11, y + 3, 12, look.shirt)
-    head(m, 5, y - 6, 0, look, HEAD_UPRIGHT, rot=('x', 22.5, (8, y, 3)))
-    limb(m, (2, y - 8, 4), (5, y, 7), look.sleeve, look.skin, 'y', True)
-    limb(m, (11, y - 8, 4), (14, y, 7), look.sleeve, look.skin, 'y', True)
-    limb(m, (5, y - 8, 9), (8, y, 12), look.pants, look.shoes, 'y', True, split=0.25)
-    limb(m, (8, y - 8, 9), (11, y, 12), look.pants, look.shoes, 'y', True, split=0.25)
+def chained_wall(m, B, L, wall=15.5):
+    """Standing against a wall, arms chained up and out, head hanging."""
+    zb = wall - B.td
+    x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
+    feet = 0.5
+    leg(m, (8 - B.lw - 0.5, feet, zb), (8 - 0.5, feet + B.ll, zb + B.lw), L, 'y', True)
+    leg(m, (8 + 0.5, feet, zb), (8 + B.lw + 0.5, feet + B.ll, zb + B.lw), L, 'y', True)
+    yt = feet + B.ll
+    m.box(x1, yt, zb, x2, yt + B.th, wall, L.torso)
+    top = yt + B.th
+    head(m, 8 - B.h / 2, top - 1, zb - (B.h - B.td) / 2 - 1, L, rot=('x', -22.5, (8, top, wall - B.td / 2)))
+    ys = top - B.aw
+    for (xa, xb, a, sx) in ((x1 - B.aw, x1, 45, x1), (x2, x2 + B.aw, -45, x2)):
+        o = (sx, ys + B.aw / 2, zb)
+        arm(m, (xa, ys, zb), (xb, ys + B.al, zb + B.aw), L, 'y', False, rot=('z', a, o))
+    reach = B.al * 0.707
+    for (sx, d) in ((x1, -1), (x2, 1)):
+        hx, hy = sx + d * (reach + B.aw / 2 * 0.3), ys + B.aw / 2 + reach
+        m.box(hx - 1.5, hy - 1.5, wall - 1, hx + 1.5, hy + 1.5, wall, 'ag:shackle')
+    m.box(0, 0, wall, 16, 32, 16, 'stone_bricks')
 
 
-def skeleton(m, tex='ag:bone', skull_tex='ag:skull', pose='lying'):
+def slumped(m, B, L, wall=15.5):
+    """Sitting with knees up, folded forward over them, head down."""
+    zb = wall - B.td
+    x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
+    fold = ('x', -45, (8, 0.5, zb + B.td / 2))
+    m.box(x1, 0.5, zb, x2, 0.5 + B.th, wall - 0.5, L.torso, rot=fold)
+    th = B.ll * 0.55
+    for lx in (8 - B.lw - 0.5, 8 + 0.5):
+        hip = (lx + B.lw / 2, 0.5, zb)
+        m.box(lx, 0.5, zb - th, lx + B.lw, 0.5 + B.lw, zb, L.pants if L.pants_frac >= 0.6 else L.skin, rot=('x', 45, hip))
+        kz, ky = zb - th * 0.707, 0.5 + th * 0.707
+        leg(m, (lx, 0, kz - B.lw), (lx + B.lw, ky + B.lw * 0.7, kz), L, 'y', True)
+    hz = zb - B.th * 0.707 + B.td * 0.3
+    hy = 0.5 + B.th * 0.707 - B.h * 0.6
+    head(m, 8 - B.h / 2, hy, hz - B.h / 2, L, rot=('x', -45, (8, hy, hz)))
+    for (xa, xb) in ((x1 - B.aw, x1), (x2, x2 + B.aw)):
+        arm(m, (xa, 0, zb - B.al * 0.8), (xb, B.aw, zb), L, 'z', True)
+
+
+# ---------------------------------------------------------------- skeletons with the same proportions
+def bones(m, B, pose, tex='ag:bone', skull=None, wall=15.5):
+    player = B is PLAYER
+    bw = 2 if player else 1
+    sk = skull or ('ag:skull8' if player else 'ag:skull')
+    n = B.h
+    if player:
+        suv = {'n': [0, 0, 8, 8], 'side': [8, 8, 16, 16], 'u': [8, 8, 16, 16], 'd': [8, 8, 16, 16]}
+        up = {'u': [0, 8, 8, 0], 'side': [8, 8, 16, 16], 'd': [8, 8, 16, 16]}
+    else:
+        suv = {'n': [0, 0, 6, 6], 'side': [6, 0, 12, 6], 'u': [0, 6, 6, 12], 'd': [6, 6, 12, 12]}
+        up = {'u': [0, 6, 6, 0], 'side': [6, 0, 12, 6], 'd': [6, 6, 12, 12]}
     if pose == 'lying':
-        m.box(5, 0, 14, 11, 6, 20, skull_tex, uv={'u': [0, 6, 6, 0], 'n': [6, 0, 12, 6], 's': [6, 6, 12, 12], 'e': [6, 0, 12, 6], 'w': [6, 0, 12, 6], 'd': [6, 6, 12, 12]})
-        m.box(7.5, 0, 5, 8.5, 1, 14, tex)
-        for z in (8, 9.5, 11, 12.5):
-            m.box(5, 0, z, 11, 2, z + 0.8, tex)
-        m.box(5.5, 0, 4.5, 10.5, 1.5, 6, tex)
-        for x in (3, 12):
-            m.box(x, 0, 6, x + 1, 1, 14, tex)
-            m.box(x - 0.5, 0, 5, x + 1.5, 1, 6, tex)
-        for x in (6, 9):
-            m.box(x, 0, -2, x + 1, 1, 4.5, tex)
-            m.box(x - 0.5, 0, -2.5, x + 1.5, 1, -1, tex)
-    elif pose == 'sitting':
-        m.box(5, 6.5, 10, 11, 12.5, 16, skull_tex, rot=('z', 22.5, (8, 6.5, 13)),
-              uv={'n': [0, 0, 6, 6], 'side': [6, 0, 12, 6], 'u': [0, 6, 6, 12], 'd': [6, 6, 12, 12]})
-        m.box(7.5, 0, 13, 8.5, 7, 14, tex)
-        for yy in (2.5, 4, 5.5):
-            m.box(5, yy, 12, 11, yy + 0.8, 15, tex)
-        m.box(5.5, 0, 12, 10.5, 1.5, 15, tex)
-        for x in (3, 12):
-            m.box(x, 0, 12.5, x + 1, 7, 13.5, tex)
-        for x in (6, 9):
-            m.box(x, 0, 3, x + 1, 1, 13, tex)
-            m.box(x - 0.5, 0, 2, x + 1.5, 1.5, 3, tex)
-    elif pose == 'hanging':
-        m.box(5, 18, 5, 11, 24, 11, skull_tex, rot=('z', 22.5, (8, 18, 8)),
-              uv={'n': [0, 0, 6, 6], 'side': [6, 0, 12, 6], 'u': [0, 6, 6, 12], 'd': [6, 6, 12, 12]})
-        m.box(7.5, 8, 7.5, 8.5, 18, 8.5, tex)
-        for yy in (12, 13.5, 15, 16.5):
-            m.box(5, yy, 6.5, 11, yy + 0.8, 9.5, tex)
-        m.box(5.5, 8, 6.5, 10.5, 9.5, 9.5, tex)
-        for x in (3, 12):
-            m.box(x, 9, 7.5, x + 1, 17, 8.5, tex)
-        for x in (6, 9):
-            m.box(x, 0.5, 7.5, x + 1, 8, 8.5, tex)
-
-
-def gallows_frame(m, rope_x=8, top=30):
-    m.box(13, 0, 7, 15, top, 9, 'dark_oak_log')
-    m.box(4, top - 2, 7, 15, top, 9, 'dark_oak_log')
-    m.box(11, top - 6, 7.2, 13, top - 2, 8.8, 'dark_oak_log', rot=('z', -45, (13, top - 4, 8)))
-    m.box(12, 0, 4, 16, 1, 12, 'dark_oak_planks')
-
-
-def bloody(m, x1=5, z1=6, x2=11, z2=14, y=3):
-    m.box(x1 + 0.2, y, z1 + 0.2, x2 - 0.2, y, z2 - 0.2, 'ag:blood', faces='u', uv=[0, 0, 16, 16])
-    blood_pool(m, 1, 1, 15, 15)
-
-
-LOOKS = {
-    'farmer': Look('tan', 'brown', 'pants_blue'),
-    'villager': Look('pale', 'green', 'pants_brown'),
-    'traveler': Look('dark', 'red', 'pants_black'),
-    'noble': Look('blonde', 'purple', 'pants_black'),
-    'worker': Look('tan', 'gray', 'pants_blue'),
-    'rotten': Look('rot', 'ag:rags', 'ag:rags'),
-    'burnt': Look('burnt', 'ag:char', 'ag:char', 'ag:char'),
-    'frozen': Look('frozen', 'white', 'pants_blue'),
-    'drowned': Look('drown', 'green', 'pants_brown'),
-    'mummy': Look('pale', 'ag:bandage', 'ag:bandage', 'ag:bandage', skin='pale'),
-}
-LOOKS['mummy'].face = 'ag:bandage'
-LOOKS['mummy'].skin = 'ag:bandage'
-
-
-# ================================================================ lying
-@corpse('lying_corpse', 'Lying Corpse', 'overworld', C('leather', 'stick'))
-def _(m):
-    lying(m, LOOKS['farmer'])
-
-
-@corpse('bloody_corpse', 'Bloody Corpse', 'bloody', C('redstone', 'stick'), gore=2)
-def _(m):
-    lying(m, LOOKS['traveler'])
-    bloody(m)
-
-
-@corpse('rotting_corpse', 'Rotting Corpse', 'horror', C('rotten_flesh', 'spider_eye'), gore=1)
-def _(m):
-    lying(m, LOOKS['rotten'])
-    m.box(6, 3, 8, 10, 3, 12.5, 'ag:ribs', faces='u', uv=[0, 0, 4, 4.5])
-    plant(m, 3, 3, 'brown_mushroom', 5, 5)
-
-
-@corpse('burnt_corpse', 'Burnt Corpse', 'nether', C('charcoal', 'blaze_powder'))
-def _(m):
-    lying(m, LOOKS['burnt'])
-    m.cross(9, 3, 9, 3, 4, 'fire_0', uv=[6.5, 9, 9.5, 13])
-    m.flat(1, 0, 15, 16, 0.03, 'ag:crack', uv=[0, 0, 16, 16])
-
-
-@corpse('armless_corpse', 'Armless Corpse', 'bloody', C('redstone', 'bone_meal'), gore=2)
-def _(m):
-    lying(m, LOOKS['worker'], missing=('right',))
-    blood_pool(m, 0, 8, 7, 16)
-    limb(m, (0.5, 0, 1), (3.5, 3, 9), LOOKS['worker'].sleeve, LOOKS['worker'].skin, 'z', True, rot=('y', 22.5, (2, 0, 5)))
-
-
-@corpse('legless_corpse', 'Legless Corpse', 'bloody', C('redstone', 'leather_boots'), gore=2)
-def _(m):
-    lying(m, LOOKS['villager'], missing=('right_leg', 'left_leg'))
-    blood_pool(m, 3, 0, 13, 8)
-
-
-@corpse('cut_in_half', 'Cut in Half', 'bloody', C('iron_sword', 'redstone'), gore=2)
-def _(m):
-    lying(m, LOOKS['noble'], cut=True)
-
-
-@corpse('peaceful_corpse', 'Peaceful Corpse', 'overworld', C('poppy', 'white_wool'))
-def _(m):
-    lying(m, LOOKS['noble'], arms='crossed')
-    plant(m, 8, 1, 'poppy', 5, 7, 0)
-    plant(m, 3, 15, 'lily_of_the_valley', 5, 7, 0)
-
-
-@corpse('face_down_corpse', 'Face-Down Corpse', 'overworld', C('leather', 'string'))
-def _(m):
-    lying(m, LOOKS['traveler'], face_up=False)
-
-
-@corpse('crawling_corpse', 'Crawling Corpse', 'bloody', C('redstone', 'string'), gore=2)
-def _(m):
-    lying(m, LOOKS['farmer'], face_up=False, arms='reach')
-    m.flat(5, -4, 11, 6, 0.03, 'ag:blood_drip', uv=[0, 0, 16, 16])
-    m.flat(3, 1, 13, 15, 0.03, 'ag:blood', uv=[0, 0, 16, 16])
-
-
-@corpse('rotting_face_down', 'Rotting Face-Down Corpse', 'horror', C('rotten_flesh', 'string'), gore=1)
-def _(m):
-    lying(m, LOOKS['rotten'], face_up=False)
-
-
-@corpse('drowned_corpse', 'Drowned Corpse', 'overworld', C('kelp', 'leather'))
-def _(m):
-    lying(m, LOOKS['drowned'])
-    for (x, z) in ((2, 3), (13, 10), (4, 16)):
-        m.cross(x, 0, z, 4, 7, 'kelp_plant', uv=[6, 9, 10, 16])
-    m.box(5, 3, 7, 11, 3, 13, 'kelp_plant', faces='u', uv=[5, 5, 11, 11])
-
-
-@corpse('frozen_corpse', 'Frozen Corpse', 'overworld', C('ice', 'snowball'))
-def _(m):
-    lying(m, LOOKS['frozen'])
-    m.box(1, 0, -3, 15, 1, 19, 'snow')
-    for (x, z, h, r) in ((2, 2, 6, ('z', 22.5)), (12.5, 9, 7, ('z', -22.5)), (3, 15, 5, ('x', 22.5)), (11, -1, 5, ('x', -22.5))):
-        m.box(x, 1, z, x + 2, 1 + h, z + 2, 'blue_ice', rot=(r[0], r[1], (x + 1, 1, z + 1)))
-    m.box(4, 3, 6, 12, 4, 11, 'packed_ice')
-
-
-@corpse('mummy', 'Mummy', 'spooky', C('paper', 'string'))
-def _(m):
-    m.box(2, 0, -4, 14, 2, 20, 'sandstone_top')
-    lying(m, LOOKS['mummy'], arms='crossed', y=2)
-    m.box(6, 8, 15.5, 7.5, 8.05, 16.5, 'black_concrete', faces='u')
-    m.box(8.5, 8, 15.5, 10, 8.05, 16.5, 'black_concrete', faces='u')
-
-
-# ================================================================ sitting
-@corpse('sitting_corpse', 'Sitting Corpse', 'overworld', C('oak_planks', 'leather'))
-def _(m):
-    sitting(m, LOOKS['farmer'])
-
-
-@corpse('bloody_sitting', 'Bloody Sitting Corpse', 'bloody', C('oak_planks', 'redstone'), gore=2)
-def _(m):
-    sitting(m, LOOKS['worker'])
-    m.box(5.2, 1, 11.9, 10.8, 7.5, 11.9, 'ag:blood_drip', faces='n', uv=[0, 0, 16, 16], rot=('x', -22.5, (8, 0, 15)))
-    blood_pool(m, 2, 4, 14, 16)
-
-
-@corpse('rotting_sitting', 'Rotting Sitting Corpse', 'horror', C('oak_planks', 'rotten_flesh'), gore=1)
-def _(m):
-    sitting(m, LOOKS['rotten'], slump=-22.5)
-    m.cross(13, 0, 4, 5, 5, 'cobweb', uv=[5, 5, 11, 11])
-
-
-@corpse('burnt_sitting', 'Burnt Sitting Corpse', 'nether', C('oak_planks', 'charcoal'))
-def _(m):
-    sitting(m, LOOKS['burnt'])
-    m.flat(0, 0, 16, 16, 0.03, 'ag:crack', uv=[0, 0, 16, 16])
-
-
-@corpse('dead_miner', 'Dead Miner', 'overworld', C('iron_pickaxe', 'torch'), light=10)
-def _(m):
-    sitting(m, Look('tan', 'gray', 'pants_blue'), slump=-22.5)
-    r = ('z', -22.5, (8, 8.5, 13.5))
-    m.box(4.5, 13.5, 10, 11.5, 15, 17, 'ag:cloth_yellow', rot=r)
-    m.box(7, 12, 9.6, 9, 14, 10, 'glowstone', rot=r)
-    rr = ('y', 22.5, (14, 0, 6))
-    m.box(13.5, 0, 2, 14.5, 1, 10, 'stripped_oak_log', rot=rr)
-    m.box(11, 0, 1, 17, 1.5, 3, 'iron_block', rot=rr)
-
-
-@corpse('dead_knight', 'Dead Knight', 'overworld', C('iron_chestplate', 'iron_sword'))
-def _(m):
-    knight = Look('pale', 'minecraft:block/iron_block', 'minecraft:block/iron_block', 'minecraft:block/anvil', sleeves='minecraft:block/iron_block')
-    sitting(m, knight)
-    r = ('z', 22.5, (8, 8.5, 13.5))
-    m.box(4.5, 8, 10, 11.5, 15, 17, 'iron_block', rot=r)
-    m.box(5, 11, 9.8, 11, 12, 10, 'black_concrete', rot=r)
-    m.box(2, 0, -1, 4, 1, 9, 'iron_block', rot=('y', -22.5, (3, 0, 4)))
-    m.box(0.5, 0, 8, 5.5, 1, 9.5, 'gold_block', rot=('y', -22.5, (3, 0, 4)))
-
-
-# ================================================================ other poses
-@corpse('kneeling_corpse', 'Kneeling Corpse', 'overworld', C('leather', 'cobblestone'))
-def _(m):
-    kneeling(m, LOOKS['villager'])
-
-
-@corpse('executed', 'Executed', 'bloody', C('iron_axe', 'redstone'), gore=2)
-def _(m):
-    kneeling(m, LOOKS['traveler'])
-    blood_pool(m, 0, -4, 14, 8)
-
-
-@corpse('hanged_corpse', 'Hanged Corpse', 'horror', C('lead', 'dark_oak_log'))
-def _(m):
-    gallows_frame(m)
-    m.box(7.5, 24, 7.5, 8.5, 28, 8.5, 'ag:rope')
-    upright(m, LOOKS['farmer'], y=2, z=6.5)
-
-
-@corpse('rotting_hanged', 'Rotting Hanged Corpse', 'horror', C('lead', 'rotten_flesh'), gore=1)
-def _(m):
-    gallows_frame(m)
-    m.box(7.5, 24, 7.5, 8.5, 28, 8.5, 'ag:rope')
-    upright(m, LOOKS['rotten'], y=2, z=6.5, tilt=-22.5)
-    m.cross(4, 0, 4, 5, 5, 'cobweb', uv=[5, 5, 11, 11])
-
-
-@corpse('impaled_corpse', 'Impaled Corpse', 'bloody', C('pointed_dripstone', 'redstone'), gore=2)
-def _(m):
-    m.box(1, 0, 1, 15, 0.5, 15, 'coarse_dirt')
-    m.box(7, 0.5, 7, 9, 17, 9, 'stripped_dark_oak_log')
-    m.box(7.5, 17, 7.5, 8.5, 19, 8.5, 'stripped_dark_oak_log')
-    draped(m, LOOKS['traveler'], y=12)
-    m.box(6.98, 6, 6.98, 9.02, 17, 9.02, 'ag:blood_drip', faces='nsew', uv=[4, 0, 6, 11])
-    blood_pool(m, 2, 2, 14, 14, 0.55)
-
-
-@corpse('draped_corpse', 'Draped over a Fence', 'overworld', C('oak_fence', 'leather'))
-def _(m):
-    for x in (1, 14):
-        m.box(x, 0, 7, x + 2, 12, 9, 'oak_planks')
-    m.box(0, 9, 7.5, 16, 11, 8.5, 'oak_planks')
-    m.box(0, 5, 7.5, 16, 7, 8.5, 'oak_planks')
-    draped(m, LOOKS['worker'], y=11)
-
-
-@corpse('half_buried', 'Half-Buried Corpse', 'horror', C('dirt', 'leather'), gore=1)
-def _(m):
-    mound(m, 'coarse_dirt', 0, 0, 16, 16, 2.5, top='rooted_dirt')
-    look = LOOKS['villager']
-    m.box(5, 1, 8, 11, 8, 11, look.shirt, rot=('x', -22.5, (8, 1, 11)))
-    head(m, 5, 8, 6.5, look, rot=('z', 22.5, (8, 8, 9.5)))
-    limb(m, (11, 4, 8), (14, 13, 11), look.sleeve, look.skin, 'y', False, rot=('z', -22.5, (12.5, 4, 9.5)))
-    limb(m, (1.5, 2, 1), (4.5, 4.5, 9), look.sleeve, look.skin, 'z', True)
-
-
-@corpse('rotting_half_buried', 'Rotting Half-Buried Corpse', 'horror', C('dirt', 'rotten_flesh'), gore=1)
-def _(m):
-    mound(m, 'coarse_dirt', 0, 0, 16, 16, 2.5, top='rooted_dirt')
-    look = LOOKS['rotten']
-    m.box(5, 1, 8, 11, 8, 11, look.shirt, rot=('x', 22.5, (8, 1, 11)))
-    head(m, 5, 7.5, 9, look, rot=('x', 22.5, (8, 7.5, 12)))
-    limb(m, (1, 1, 2), (4, 4, 10), look.sleeve, look.skin, 'z', True)
-    limb(m, (12, 1, 2), (15, 4, 10), look.sleeve, look.skin, 'z', True)
-
-
-@corpse('corpse_in_coffin', 'Corpse in a Coffin', 'overworld', C('dark_oak_planks', 'poppy'))
-def _(m):
-    m.box(2, 0, -4, 14, 1, 21, 'dark_oak_planks')
-    for (x1, x2) in ((1, 2), (14, 15)):
-        m.box(x1, 0, -4, x2, 5, 21, 'dark_oak_planks')
-    m.box(2, 0, -5, 14, 5, -4, 'dark_oak_planks')
-    m.box(2, 0, 21, 14, 5, 22, 'dark_oak_planks')
-    m.box(2, 1, -4, 14, 1.05, 21, 'red_wool', faces='u')
-    lying(m, LOOKS['noble'], arms='crossed', y=1)
-    plant(m, 8, 13, 'poppy', 4, 6, 4.5)
-
-
-@corpse('covered_body', 'Covered Body', 'simple', C('white_wool', 'iron_ingot'))
-def _(m):
-    for x in (3, 12):
-        for z in (-2, 16):
-            m.box(x, 0, z, x + 1, 6, z + 1, 'iron_block')
-    m.box(2, 6, -3, 14, 7, 19, 'smooth_stone')
-    sheet = Look('pale', 'ag:sheet', 'ag:sheet', 'ag:shoes')
-    sheet.face = 'ag:sheet'
-    sheet.skin = 'ag:sheet'
-    m.box(4.5, 7, -1, 11.5, 10, 18.5, 'ag:sheet')
-    m.box(5, 10, 13, 11, 12, 18, 'ag:sheet')
-    m.box(5.5, 7.5, -3, 7.5, 10, -1, 'ag:shoes')
-    m.box(8.5, 7.5, -3, 10.5, 10, -1, 'ag:shoes')
-
-
-@corpse('bloody_sheet', 'Bloody Sheet', 'bloody', C('white_wool', 'redstone'), gore=1)
-def _(m):
-    m.box(1, 0, -3, 15, 0.5, 19, 'stone')
-    m.box(3.5, 0.5, -1, 12.5, 3.5, 18.5, 'ag:sheet')
-    m.box(5, 3.5, 13, 11, 5.5, 18, 'ag:sheet')
-    m.box(4, 3.5, 3, 12, 3.5, 13, 'ag:blood', faces='u', uv=[0, 0, 16, 16])
-    m.box(5.5, 0.5, -3, 7.5, 3, -1, 'ag:skin_pale')
-    blood_pool(m, 0, 2, 16, 14, 0.55)
-
-
-@corpse('body_bag', 'Body Bag', 'simple', C('black_wool', 'string'))
-def _(m):
-    m.box(4, 0, -2, 12, 3, 18, 'ag:bodybag')
-    m.box(5, 3, 12.5, 11, 5, 17.5, 'ag:bodybag')
-    m.box(4.5, 3, 3, 11.5, 4, 11, 'ag:bodybag')
-    m.box(5, 3, -1.5, 7.5, 4.5, 0.5, 'ag:bodybag')
-    m.box(8.5, 3, -1.5, 11, 4.5, 0.5, 'ag:bodybag')
-
-
-# ================================================================ skeletons (inspired by graveyard mods' skeleton decorations)
-@corpse('lying_skeleton', 'Lying Skeleton', 'spooky', C('bone', 'skeleton_skull'))
-def _(m):
-    skeleton(m)
-
-
-@corpse('sitting_skeleton', 'Sitting Skeleton', 'spooky', C('bone', 'oak_planks'))
-def _(m):
-    skeleton(m, pose='sitting')
-
-
-@corpse('hanging_skeleton', 'Hanging Skeleton', 'spooky', C('bone', 'chain'))
-def _(m):
-    gallows_frame(m)
-    chain(m, 8, 8, 24, 28)
-    skeleton(m, pose='hanging')
-
-
-@corpse('wither_skeleton_remains', 'Wither Skeleton Remains', 'nether', C('wither_skeleton_skull', 'coal'))
-def _(m):
-    skeleton(m, tex='ag:wither_bone', skull_tex='ag:wither_skull')
-    m.box(12, 0, 0, 13.5, 1, 12, 'stone', rot=('y', 22.5, (12.75, 0, 6)))
-    m.box(10, 0, 9.5, 16, 1.5, 11, 'polished_blackstone', rot=('y', 22.5, (12.75, 0, 6)))
-
-
-@corpse('wither_sitting', 'Sitting Wither Skeleton', 'nether', C('wither_skeleton_skull', 'blackstone'))
-def _(m):
-    skeleton(m, tex='ag:wither_bone', skull_tex='ag:wither_skull', pose='sitting')
-
-
-@corpse('chained_skeleton', 'Chained Skeleton', 'spooky', C('bone', 'iron_bars'))
-def _(m):
-    m.box(0, 0, 15, 16, 16, 16, 'stone_bricks')
-    skeleton(m, pose='sitting')
-    for x in (3, 13):
-        chain(m, x, 14.5, 6, 14)
-
-
-@corpse('skeleton_in_coffin', 'Skeleton in a Coffin', 'spooky', C('dark_oak_planks', 'bone'))
-def _(m):
-    m.box(2, 0, -4, 14, 1, 21, 'spruce_planks')
-    for (x1, x2) in ((1, 2), (14, 15)):
-        m.box(x1, 0, -4, x2, 5, 21, 'spruce_planks')
-    m.box(2, 0, -5, 14, 5, -4, 'spruce_planks')
-    m.box(2, 0, 21, 14, 5, 22, 'spruce_planks')
-    for el in []:
-        pass
-    sk = Model()
-    skeleton(sk)
-    for el in sk.elements:
-        a, b = el['from'], el['to']
-        el['from'] = (a[0], a[1] + 1, a[2])
-        el['to'] = (b[0], b[1] + 1, b[2])
+        total = B.ll + B.th + B.h
+        z0 = 8 - total / 2
+        zt, zh = z0 + B.ll, z0 + B.ll + B.th
+        m.box(8 - n / 2, 0, zh, 8 + n / 2, n, zh + n, sk, uv=up)
+        m.box(8 - bw / 2, 0, zt, 8 + bw / 2, bw, zh, tex)
+        for k in range(4):
+            z = zh - 1.5 - k * (B.th * 0.18)
+            m.box(8 - B.tw / 2, 0, z - bw * 0.5, 8 + B.tw / 2, bw * 1.2, z, tex)
+        m.box(8 - B.tw / 2 + 0.5, 0, zt, 8 + B.tw / 2 - 0.5, bw * 1.2, zt + bw, tex)
+        for x in (8 - B.tw / 2 - B.aw / 2, 8 + B.tw / 2 + B.aw / 2):
+            m.box(x - bw / 2, 0, zh - B.al, x + bw / 2, bw, zh, tex)
+        for x in (8 - B.lw / 2, 8 + B.lw / 2):
+            m.box(x - bw / 2, 0, z0, x + bw / 2, bw, zt, tex)
+            m.box(x - bw, 0, z0, x + bw, bw, z0 + bw * 1.5, tex)
+    else:
+        if pose == 'sitting':
+            zb = wall - B.td
+            base, top = 0.5, 0.5 + B.th
+            zc = zb + B.td / 2
+        else:
+            zb = 8 - B.td / 2
+            base = 2 + B.ll
+            top = base + B.th
+            zc = 8
+        m.box(8 - n / 2, top, zc - n / 2, 8 + n / 2, top + n, zc + n / 2, sk, uv=suv, rot=('x', -22.5, (8, top, zc)))
+        m.box(8 - bw / 2, base, zc - bw / 2, 8 + bw / 2, top, zc + bw / 2, tex)
+        for k in range(4):
+            y = top - 1.5 - k * (B.th * 0.17)
+            m.box(8 - B.tw / 2, y - bw * 0.5, zc - B.td / 2, 8 + B.tw / 2, y, zc + B.td / 2, tex)
+        m.box(8 - B.tw / 2 + 0.5, base, zc - B.td / 2, 8 + B.tw / 2 - 0.5, base + bw, zc + B.td / 2, tex)
+        if pose == 'sitting':
+            for x in (8 - B.tw / 2 - B.aw / 2, 8 + B.tw / 2 + B.aw / 2):
+                m.box(x - bw / 2, top - B.al, zc - bw / 2, x + bw / 2, top, zc + bw / 2, tex)
+            th = B.ll * 0.55
+            for x in (8 - B.lw / 2 - 0.5, 8 + B.lw / 2 + 0.5):
+                m.box(x - bw / 2, base, zb - th, x + bw / 2, base + bw, zb, tex, rot=('x', 45, (x, base, zb)))
+                kz, ky = zb - th * 0.707, base + th * 0.707
+                m.box(x - bw / 2, 0, kz - bw, x + bw / 2, ky + bw, kz, tex)
+                m.box(x - bw, 0, kz - bw * 2.5, x + bw, bw, kz, tex)
+        else:
+            ys = top - B.aw
+            for x in (8 - B.tw / 2 - B.aw / 2, 8 + B.tw / 2 + B.aw / 2):
+                m.box(x - bw / 2, ys, zc - bw / 2, x + bw / 2, ys + B.al, zc + bw / 2, tex)
+                m.box(x - B.aw / 2 - 0.3, ys + B.al - 1.5, zc - B.aw / 2 - 0.3, x + B.aw / 2 + 0.3, ys + B.al - 0.5, zc + B.aw / 2 + 0.3, 'ag:shackle')
+                chain(m, x, zc, ys + B.al, 30)
+            for x in (8 - B.lw / 2, 8 + B.lw / 2):
+                m.box(x - bw / 2, 2, zc - bw / 2, x + bw / 2, base, zc + bw / 2, tex)
+            m.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
+
+
+# ---------------------------------------------------------------- looks
+def P_look(face, shirt, pants='pants_blue', shoes='shoes', skin=None, sleeve_frac=0.35, pants_frac=0.75):
+    sk = skin or {'blonde': 'pale'}.get(face, face)
+    return Look('face8_' + face, 8, 'skin_' + sk, shirt, sleeve=shirt, sleeve_frac=sleeve_frac, pants=pants, pants_frac=pants_frac, shoes=shoes)
+
+
+TRAVELER = P_look('tan', 'cloth_red', 'pants_black')
+FARMER = P_look('blonde', 'cloth_yellow', 'pants_blue')
+SCHOLAR = P_look('pale', 'cloth_purple', 'pants_black', sleeve_frac=0.85)
+HUNTER = P_look('dark', 'cloth_green', 'pants_brown')
+ROTTEN = P_look('rot', 'rags', 'rags')
+BURNT = P_look('burnt', 'char', 'char', 'char')
+FROZEN = P_look('frozen', 'cloth_white', 'pants_blue')
+KNIGHT = Look('face8_pale', 8, 'skin_pale', 'minecraft:block/iron_block', sleeve='minecraft:block/iron_block', sleeve_frac=1,
+              pants='minecraft:block/iron_block', pants_frac=0.75, shoes='minecraft:block/anvil')
+
+PRISONER = Look('face_pr', 6, 'pr_skin', 'pr_torso', sleeve_frac=0, pants='loincloth', pants_frac=0.3)
+PR_ROT = Look('face_pr_rot', 6, 'pr_rot_skin', 'pr_rot_torso', sleeve_frac=0, pants='rags', pants_frac=0.3)
+
+
+def shifted(src, dy):
+    for el in src.elements:
+        el['from'] = (el['from'][0], el['from'][1] + dy, el['from'][2])
+        el['to'] = (el['to'][0], el['to'][1] + dy, el['to'][2])
         if 'rot' in el:
             ax, ang, o = el['rot']
-            el['rot'] = (ax, ang, (o[0], o[1] + 1, o[2]))
-        m.elements.append(el)
-    m.cross(3, 1, 2, 4, 4, 'cobweb', uv=[6, 6, 10, 10])
+            el['rot'] = (ax, ang, (o[0], o[1] + dy, o[2]))
+    return src.elements
 
 
-# ================================================================ themed
-@corpse('void_touched', 'Void-Touched Corpse', 'end', C('ender_pearl', 'chorus_fruit'), light=5)
+# ================================================================ PLAYER-SHAPED CORPSES (exact player body)
+@corpse('player_corpse', 'Player Corpse', 'overworld', C('leather', 'stick'))
 def _(m):
-    look = Look('pale', 'purple', 'pants_black', skin='frozen')
-    lying(m, look)
-    m.box(4, 0, -3, 12, 0.5, 19, 'end_stone')
-    for (x, z, h) in ((2, 2, 7), (13, 12, 9)):
-        m.box(x - 1, 0.5, z - 1, x + 2, 0.5 + h, z + 2, 'chorus_plant')
-        m.box(x - 1.5, 0.5 + h, z - 1.5, x + 2.5, 3.5 + h, z + 2.5, 'chorus_flower')
+    lying(m, PLAYER, TRAVELER)
 
 
-@corpse('fallen_angel', 'Fallen Angel', 'aether', C('feather', 'gold_ingot'), light=6)
+@corpse('player_corpse_face_down', 'Player Corpse (Face Down)', 'overworld', C('leather', 'string'))
 def _(m):
-    look = Look('pale', 'white', 'ag:cloth_white', 'ag:cloth_white')
-    for (x1, x2, a) in ((-5, 5, 22.5), (11, 21, -22.5)):
-        m.box(x1, 0, 8, x2, 1, 18, 'ag:feather', rot=('y', a, ((x1 + x2) / 2, 0, 13)))
-    lying(m, look, arms='crossed')
-    m.box(4, 6.2, 15, 12, 6.8, 16, 'gold_block')
-    m.box(4, 6.2, 19, 12, 6.8, 20, 'gold_block')
-    m.box(4, 6.2, 16, 5, 6.8, 19, 'gold_block')
-    m.box(11, 6.2, 16, 12, 6.8, 19, 'gold_block')
+    lying(m, PLAYER, HUNTER, face_up=False)
 
 
-@corpse('witch_corpse', 'Dead Witch', 'spooky', C('glass_bottle', 'purple_wool'))
+@corpse('sitting_player_corpse', 'Sitting Player Corpse', 'overworld', C('oak_planks', 'leather'))
 def _(m):
-    look = Look('rot', 'purple', 'pants_black', skin='drown')
-    lying(m, look)
-    m.box(4, 0, 19, 12, 1, 25, 'black_wool')
-    m.box(5.5, 1, 20, 10.5, 4, 24, 'black_wool', rot=('x', 22.5, (8, 1, 22)))
-    m.box(2, 0, 0, 4, 3, 2, 'purple_stained_glass')
-    m.box(2.5, 3, 0.5, 3.5, 4, 1.5, 'glass')
-    m.flat(12, 0, 16, 5, 0.03, 'ag:ectoplasm', uv=[0, 0, 4, 5])
+    sitting(m, PLAYER, FARMER)
 
 
-@corpse('pile_of_bodies', 'Pile of Bodies', 'horror', C('rotten_flesh', 'rotten_flesh', flesh='bone_block'), gore=2)
+@corpse('peaceful_player_corpse', 'Peaceful Player Corpse', 'overworld', C('poppy', 'white_wool'))
 def _(m):
-    a = Model()
-    lying(a, LOOKS['farmer'])
-    b = Model()
-    lying(b, LOOKS['rotten'], face_up=False)
+    lying(m, PLAYER, SCHOLAR, arms='crossed')
+    plant(m, 1.5, 2, 'poppy', 5, 7)
+
+
+@corpse('bloody_player_corpse', 'Bloody Player Corpse', 'bloody', C('redstone', 'stick'), gore=2)
+def _(m):
+    p = lying(m, PLAYER, TRAVELER)
+    m.box(p['x1'] + 0.3, 4, p['zt'] + 0.3, p['x2'] - 0.3, 4, p['zh'] - 0.3, 'ag:blood', faces='u', uv=[0, 0, 16, 16])
+    blood_pool(m, -2, 0, 18, 18)
+
+
+@corpse('headless_player_corpse', 'Headless Player Corpse', 'bloody', C('redstone', 'iron_axe'), gore=2)
+def _(m):
+    p = lying(m, PLAYER, HUNTER, missing=('head',))
+    m.box(5, 0, p['zh'], 11, 3, p['zh'] + 1, 'ag:gore')
+    blood_pool(m, 0, 8, 16, 24)
+
+
+@corpse('rotting_player_corpse', 'Rotting Player Corpse', 'horror', C('rotten_flesh', 'spider_eye'), gore=1, flies=True)
+def _(m):
+    p = lying(m, PLAYER, ROTTEN)
+    m.box(p['x1'] + 1.5, 4, p['zt'] + 4, p['x2'] - 1.5, 4, p['zh'] - 1, 'ag:ribs', faces='u', uv=[0, 0, 5, 7])
+
+
+@corpse('burnt_player_corpse', 'Burnt Player Corpse', 'nether', C('charcoal', 'blaze_powder'))
+def _(m):
+    lying(m, PLAYER, BURNT)
+    m.flat(-2, -4, 18, 20, 0.03, 'ag:crack', uv=[0, 0, 16, 16])
+
+
+@corpse('frozen_player_corpse', 'Frozen Player Corpse', 'overworld', C('ice', 'snowball'))
+def _(m):
+    lying(m, PLAYER, FROZEN, y=1)
+    m.box(0, 0, -8, 16, 1, 24, 'snow')
+    for (x, z, h, r) in ((0, 0, 7, 22.5), (13.5, 14, 8, -22.5), (1, 20, 5, 22.5)):
+        m.box(x, 1, z, x + 2.5, 1 + h, z + 2.5, 'blue_ice', rot=('z', r, (x + 1.25, 1, z + 1.25)))
+
+
+@corpse('fallen_knight', 'Fallen Knight', 'overworld', C('iron_chestplate', 'iron_sword'))
+def _(m):
+    p = lying(m, PLAYER, KNIGHT)
+    m.box(3.5, 0, p['zh'] - 0.5, 12.5, 9, p['zh'] + 8.5, 'iron_block')
+    m.box(4, 9, p['zh'] + 1, 12, 9.05, p['zh'] + 2, 'black_concrete', faces='u')
+    m.box(13.5, 0, -6, 15.5, 1, 10, 'iron_block')
+    m.box(12, 0, 9, 17, 1.5, 10.5, 'gold_block')
+    m.box(14, 0, 10.5, 15, 1, 13.5, 'dark_oak_log')
+
+
+@corpse('player_skeleton', 'Player Skeleton', 'spooky', C('bone', 'skeleton_skull'))
+def _(m):
+    bones(m, PLAYER, 'lying')
+
+
+@corpse('sitting_player_skeleton', 'Sitting Player Skeleton', 'spooky', C('bone', 'oak_planks'))
+def _(m):
+    bones(m, PLAYER, 'sitting')
+    m.box(0, 0, 15.5, 16, 24, 16, 'stone_bricks')
+
+
+# ================================================================ PRISONERS (fresh, rotting and skeleton; sitting and hanging)
+@corpse('prisoner_corpse', 'Prisoner Corpse', 'horror', C('iron_bars', 'leather'))
+def _(m):
+    sitting(m, GAUNT, PRISONER, knees_up=True)
+    m.box(0, 0, 15.5, 16, 20, 16, 'stone_bricks')
+
+
+@corpse('hanging_prisoner', 'Hanging Prisoner', 'horror', C('chain', 'leather'))
+def _(m):
+    hanging_wrists(m, GAUNT, PRISONER)
+
+
+@corpse('rotting_prisoner', 'Rotting Prisoner', 'horror', C('iron_bars', 'rotten_flesh'), gore=1, flies=True)
+def _(m):
+    sitting(m, GAUNT, PR_ROT, knees_up=True, slump=-22.5)
+    m.box(0, 0, 15.5, 16, 20, 16, 'mossy_stone_bricks')
+
+
+@corpse('rotting_hanging_prisoner', 'Rotting Hanging Prisoner', 'horror', C('chain', 'rotten_flesh'), gore=1, flies=True)
+def _(m):
+    hanging_wrists(m, GAUNT, PR_ROT)
+
+
+@corpse('prisoner_skeleton', 'Prisoner Skeleton', 'spooky', C('iron_bars', 'bone'))
+def _(m):
+    bones(m, GAUNT, 'sitting')
+    m.box(0, 0, 15.5, 16, 20, 16, 'stone_bricks')
+
+
+@corpse('hanging_prisoner_skeleton', 'Hanging Prisoner Skeleton', 'spooky', C('chain', 'bone'))
+def _(m):
+    bones(m, GAUNT, 'hanging')
+
+
+@corpse('chained_prisoner', 'Chained Prisoner', 'horror', C('chain', 'iron_ingot'))
+def _(m):
+    chained_wall(m, GAUNT, PRISONER)
+
+
+@corpse('rotting_chained_prisoner', 'Rotting Chained Prisoner', 'horror', C('chain', 'spider_eye'), gore=1, flies=True)
+def _(m):
+    chained_wall(m, GAUNT, PR_ROT)
+
+
+@corpse('slumped_prisoner', 'Slumped Prisoner', 'horror', C('cobblestone', 'leather'))
+def _(m):
+    slumped(m, GAUNT, PRISONER)
+    m.box(0, 0, 15.5, 16, 20, 16, 'cobblestone')
+
+
+@corpse('rotting_slumped_prisoner', 'Rotting Slumped Prisoner', 'horror', C('cobblestone', 'rotten_flesh'), gore=1, flies=True)
+def _(m):
+    slumped(m, GAUNT, PR_ROT)
+    m.box(0, 0, 15.5, 16, 20, 16, 'mossy_cobblestone')
+
+
+@corpse('hanged_prisoner', 'Hanged Prisoner', 'horror', C('lead', 'leather'))
+def _(m):
+    hanging_neck(m, GAUNT, PRISONER)
+
+
+@corpse('rotting_hanged_prisoner', 'Rotting Hanged Prisoner', 'horror', C('lead', 'rotten_flesh'), gore=1, flies=True)
+def _(m):
+    hanging_neck(m, GAUNT, PR_ROT)
+
+
+@corpse('lying_prisoner', 'Lying Prisoner', 'horror', C('hay_block', 'leather'))
+def _(m):
+    m.box(0, 0, -6, 16, 0.5, 22, 'hay_block_top')
+    lying(m, GAUNT, PRISONER, y=0.5)
+
+
+@corpse('rotting_lying_prisoner', 'Rotting Lying Prisoner', 'horror', C('hay_block', 'rotten_flesh'), gore=1, flies=True)
+def _(m):
+    m.box(0, 0, -6, 16, 0.5, 22, 'hay_block_top')
+    lying(m, GAUNT, PR_ROT, y=0.5, face_up=False)
+
+
+@corpse('lying_prisoner_skeleton', 'Lying Prisoner Skeleton', 'spooky', C('hay_block', 'bone'))
+def _(m):
+    m.box(0, 0, -6, 16, 0.5, 22, 'hay_block_top')
+    sk = Model()
+    bones(sk, GAUNT, 'lying')
+    m.elements += shifted(sk, 0.5)
+
+
+@corpse('caged_prisoner', 'Caged Prisoner', 'horror', C('iron_bars', 'chain'))
+def _(m):
+    m.box(1, 3, 1, 15, 3.5, 15, 'anvil', faces='ud')
+    m.box(1, 3.5, 1, 15, 26, 15, 'iron_bars', faces='nsew', uv=[1, 0, 15, 16])
+    m.box(1, 25.5, 1, 15, 26, 15, 'anvil', faces='ud')
+    chain(m, 8, 8, 26, 32)
+    sub = Model()
+    sitting(sub, GAUNT, PRISONER, knees_up=True, wall=13)
+    m.elements += shifted(sub, 3.5)
+
+
+@corpse('wither_prisoner_skeleton', 'Wither Prisoner Skeleton', 'nether', C('chain', 'wither_skeleton_skull'))
+def _(m):
+    bones(m, GAUNT, 'hanging', tex='ag:wither_bone', skull='ag:wither_skull')
+
+
+@corpse('pile_of_prisoners', 'Pile of Prisoners', 'horror', C('rotten_flesh', 'rotten_flesh', flesh='bone_block'), gore=1, flies=True)
+def _(m):
+    a, b = Model(), Model()
+    lying(a, GAUNT, PRISONER)
+    lying(b, GAUNT, PR_ROT, face_up=False)
     for el in a.elements:
         el['rot'] = el.get('rot') or ('y', 22.5, (8, 0, 8))
         m.elements.append(el)
-    for el in b.elements:
-        el['from'] = (el['from'][0], el['from'][1] + 3, el['from'][2])
-        el['to'] = (el['to'][0], el['to'][1] + 3, el['to'][2])
-        if 'rot' in el:
-            ax, ang, o = el['rot']
-            el['rot'] = (ax, ang, (o[0], o[1] + 3, o[2]))
-        else:
-            el['rot'] = ('y', -22.5, (8, 3, 8))
+    for el in shifted(b, 3):
+        el['rot'] = el.get('rot') or ('y', -22.5, (8, 3, 8))
         m.elements.append(el)
-    blood_pool(m, 0, 0, 16, 16)
+    rubble(m, [(1, 1, 2), (13, 12, 2)], 'ag:bone')
 
 
-# ================================================================ characters
-@corpse('fallen_adventurer', 'Fallen Adventurer', 'overworld', C('iron_sword', 'leather'))
+# ================================================================ more player-shaped corpses
+DROWNED = P_look('frozen', 'cloth_green', 'pants_brown', skin='drown')
+
+
+@corpse('bloody_sitting_player', 'Bloody Sitting Player Corpse', 'bloody', C('oak_planks', 'redstone'), gore=2)
 def _(m):
-    lying(m, Look('tan', 'green', 'pants_brown'))
-    m.box(12.5, 0, 15, 17, 5, 20, 'ag:cloth_brown')
-    m.box(13, 5, 15.5, 16.5, 6, 19.5, 'ag:cloth_brown')
-    m.box(0, 0, 0, 1.5, 1, 9, 'iron_block', rot=('y', 22.5, (1, 0, 5)))
-    m.box(-1.5, 0, 8.5, 3, 1.5, 10, 'gold_block', rot=('y', 22.5, (1, 0, 5)))
+    sitting(m, PLAYER, TRAVELER)
+    m.box(4.3, 4.5, 11.45, 11.7, 15.5, 11.45, 'ag:blood_drip', faces='n', uv=[0, 0, 16, 16])
+    blood_pool(m, -1, -2, 17, 16)
 
 
-@corpse('dead_farmer', 'Dead Farmer', 'overworld', C('wheat', 'iron_hoe'))
+@corpse('rotting_sitting_player', 'Rotting Sitting Player Corpse', 'horror', C('oak_planks', 'rotten_flesh'), gore=1, flies=True)
 def _(m):
-    lying(m, Look('tan', 'yellow', 'pants_blue'))
-    m.box(13, 0, 14, 19, 5, 21, {'side': 'hay_block_side', 'top': 'hay_block_top'}, uv={'side': [0, 0, 6, 5], 'u': [0, 0, 6, 7]})
-    m.box(0.5, 0, 0, 1.5, 1, 12, 'stripped_oak_log', rot=('y', -22.5, (1, 0, 6)))
-    m.box(-0.5, 0, 11, 3, 1, 12.5, 'iron_block', rot=('y', -22.5, (1, 0, 6)))
+    sitting(m, PLAYER, ROTTEN, slump=22.5)
+    m.box(0, 0, 15.5, 16, 24, 16, 'mossy_cobblestone')
 
 
-@corpse('lost_explorer', 'Lost Explorer', 'overworld', C('map', 'lantern'), light=12)
+@corpse('burnt_sitting_player', 'Burnt Sitting Player Corpse', 'nether', C('oak_planks', 'charcoal'))
 def _(m):
-    lying(m, Look('blonde', 'brown', 'pants_black'), face_up=False)
-    from styles import lantern
-    lantern(m, 14, -4, 0)
-    m.flat(0, 1, 6, 6, 0.05, 'ag:sheet', uv=[0, 0, 6, 5])
+    sitting(m, PLAYER, BURNT)
+    m.flat(-2, -4, 18, 18, 0.03, 'ag:crack', uv=[0, 0, 16, 16])
 
 
-@corpse('slain_noble', 'Slain Noble', 'bloody', C('gold_ingot', 'redstone'), gore=2)
+@corpse('armless_player_corpse', 'Armless Player Corpse', 'bloody', C('redstone', 'bone_meal'), gore=2)
 def _(m):
-    lying(m, LOOKS['noble'])
-    bloody(m)
-    for (x, z) in ((13, 18), (14.5, 18), (16, 18), (13, 19.5), (16, 19.5)):
-        m.box(x, 0, z, x + 1, 2, z + 1, 'gold_block')
-    m.box(13, 0, 18, 17, 1, 21, 'gold_block')
+    p = lying(m, PLAYER, FARMER, missing=('right_arm',))
+    m.box(0.5, 0, p['zh'] - 3, 4, 3, p['zh'], 'ag:gore')
+    blood_pool(m, -6, 4, 6, 22)
+    arm(m, (-6, 0, -6), (-2, 4, 6), FARMER, 'z', True, rot=('y', 22.5, (-4, 0, 0)))
 
 
-@corpse('bedroll_corpse', 'Died in Their Sleep', 'simple', C('red_wool', 'candle'), light=6)
+@corpse('legless_player_corpse', 'Legless Player Corpse', 'bloody', C('redstone', 'leather_boots'), gore=2)
 def _(m):
-    m.box(2, 0, -3, 14, 0.5, 21, 'red_wool')
-    m.box(4, 0.5, 15, 12, 2, 20, 'white_wool')
-    lying(m, Look('pale', 'white', 'pants_blue'), y=0.5)
-    m.box(3.5, 3.5, 0, 12.5, 4, 11, 'red_wool')
-    candle(m, 14.5, 17, 0, 3)
+    p = lying(m, PLAYER, SCHOLAR, missing=('right_leg', 'left_leg'))
+    m.box(4, 0, p['zt'] - 1, 12, 3.5, p['zt'], 'ag:gore')
+    blood_pool(m, 0, -8, 16, 6)
 
 
-@corpse('grave_digger', 'Grave Digger', 'horror', C('iron_shovel', 'cobblestone'))
+@corpse('drowned_player_corpse', 'Drowned Player Corpse', 'overworld', C('kelp', 'leather'))
 def _(m):
-    m.box(2, 0, 15, 14, 12, 17, 'cobblestone')
-    m.box(3, 12, 15, 13, 13, 17, 'cobblestone')
-    sitting(m, Look('dark', 'black', 'pants_black'), slump=-22.5)
-    r = ('z', 22.5, (15, 0, 6))
-    m.box(14.5, 0, 5.5, 15.5, 12, 6.5, 'stripped_spruce_log', rot=r)
-    m.box(13.5, 11, 5, 16.5, 14, 7, 'iron_block', rot=r)
-    m.box(0, 0, 4, 5, 2, 10, 'coarse_dirt')
+    lying(m, PLAYER, DROWNED)
+    for (x, z) in ((-1, 0), (16, 12), (1, 22)):
+        m.cross(x, 0, z, 4, 8, 'kelp_plant', uv=[6, 8, 10, 16])
+
+
+@corpse('player_in_coffin', 'Player in a Coffin', 'overworld', C('dark_oak_planks', 'poppy'))
+def _(m):
+    m.box(1, 0, -9, 15, 1, 25, 'dark_oak_planks')
+    for (x1, x2) in ((0, 1), (15, 16)):
+        m.box(x1, 0, -9, x2, 6, 25, 'dark_oak_planks')
+    m.box(1, 0, -10, 15, 6, -9, 'dark_oak_planks')
+    m.box(1, 0, 25, 15, 6, 26, 'dark_oak_planks')
+    m.box(1, 1, -9, 15, 1.05, 25, 'red_wool', faces='u')
+    lying(m, PLAYER, SCHOLAR, arms='crossed', y=1)
+
+
+@corpse('covered_player', 'Covered Player Body', 'simple', C('white_wool', 'iron_ingot'))
+def _(m):
+    m.box(3, 0, -8, 13, 5, 24, 'ag:sheet')
+    m.box(4, 5, 16, 12, 9, 24, 'ag:sheet')
+    m.box(4, 5, 4, 12, 6, 16, 'ag:sheet')
+    m.box(4, 0, -10, 7.8, 4, -8, 'ag:shoes')
+    m.box(8.2, 0, -10, 12, 4, -8, 'ag:shoes')

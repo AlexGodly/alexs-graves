@@ -66,7 +66,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
             new ItemStack(Items.FEATHER), new ItemStack(Items.REDSTONE), new ItemStack(Items.SKELETON_SKULL),
             new ItemStack(Items.JACK_O_LANTERN), new ItemStack(Items.STONE)};
 
-    @Inject(method = "init", at = @At("TAIL"))
+    @Inject(method = "init", at = @At("TAIL"), require = 0)
     private void ag$init(CallbackInfo ci) {
         ag$search = new EditBox(font, leftPos + 82, topPos + 5, 86, 11, Component.literal("Search"));
         ag$search.setHint(Component.literal("Search…").withStyle(ChatFormatting.DARK_GRAY));
@@ -133,12 +133,12 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
         menu.scrollTo(0);
     }
 
-    @Inject(method = "selectTab", at = @At("TAIL"))
+    @Inject(method = "selectTab", at = @At("TAIL"), require = 0)
     private void ag$selectTab(CreativeModeTab tab, CallbackInfo ci) {
         if (ag$search != null) ag$apply();
     }
 
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, require = 0)
     private void ag$key(int key, int scan, int mods, CallbackInfoReturnable<Boolean> cir) {
         if (ag$search != null && ag$search.visible && ag$search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
             ag$search.keyPressed(key, scan, mods);
@@ -146,7 +146,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
         }
     }
 
-    @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true, require = 0)
     private void ag$char(char c, int mods, CallbackInfoReturnable<Boolean> cir) {
         if (ag$search != null && ag$search.visible && ag$search.isFocused()) {
             ag$search.charTyped(c, mods);

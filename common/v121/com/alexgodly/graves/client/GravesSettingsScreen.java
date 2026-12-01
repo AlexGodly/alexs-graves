@@ -27,7 +27,7 @@ public class GravesSettingsScreen extends Screen {
     private final GravesConfig c;
     private final List<Runnable> apply = new ArrayList<>();
     private int left, top;
-    private static final int W = 330, H = 284;
+    private static final int W = 330, H = 308;
 
     public GravesSettingsScreen(Screen parent, String json, boolean remote) {
         super(Component.literal("Graves settings"));
@@ -76,6 +76,8 @@ public class GravesSettingsScreen extends Screen {
                 .create(left + 8, top + 26 + 8 * 24, 154, 20, Component.literal("Blood & gore"), (btn, v) -> c.goreLevel = v);
         gore.setTooltip(Tooltip.create(Component.literal("Full: every grave style. Mild: no gory styles. Off: no blood at all.")));
         addRenderableWidget(gore);
+        toggle(1, 8, "Random placers: survival", "Random Grave and the other random placers also work in survival. Off: creative only.", c.randomPlacersInSurvival, v -> c.randomPlacersInSurvival = v);
+        toggle(0, 9, "Random: no repeats", "Random placers go through every model once before repeating one.", c.randomPlacersNoRepeat, v -> c.randomPlacersNoRepeat = v);
         toggle(1, 3, "Death message", "Tell players where their grave is when they die.", c.deathMessage, v -> c.deathMessage = v);
         number(0, 5, "Protection (min)", "Minutes only the owner can open a grave. 0 = anyone right away.", c.protectionMinutes, v -> c.protectionMinutes = v);
         number(1, 5, "Expires (min)", "Minutes before a grave expires. 0 = never.", c.expireMinutes, v -> c.expireMinutes = v);

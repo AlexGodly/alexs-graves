@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " L ",
+  "LBL",
+  "FL "
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:dark_oak_log"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "F": {
+   "item": "minecraft:poppy"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:lonely_cross",
+  "count": 1
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " P ",
+  " P ",
+  " B "
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:oak_planks"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:plank_marker",
+  "count": 1
+ }
+}

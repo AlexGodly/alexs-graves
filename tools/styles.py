@@ -393,16 +393,27 @@ def _(m):
 @style('jungle_idol', 'Jungle Idol', 'overworld', R('LML|EBE|MMM', {'L': 'glow_lichen', 'M': 'mossy_cobblestone', 'E': 'emerald', 'B': 'bone'}), light=4)
 def _(m):
     mound(m, 'moss_block', 1, 1, 15, 15, 1.2, side='rooted_dirt')
-    m.box(3, 1, 7, 13, 15, 13, 'mossy_cobblestone')
-    m.box(2, 13, 6.5, 14, 16, 13.5, 'mossy_stone_bricks')
-    m.box(4, 9, 6.99, 10, 11, 6.99, 'ag:eyes', faces='n', uv=[8, 0, 14, 2])
-    m.box(6, 9, 6.98, 12, 11, 6.98, 'ag:eyes', faces='n', uv=[8, 2, 14, 4])
-    m.box(5, 4, 6.5, 11, 6, 7, 'black_concrete')
-    for x in (5.5, 7.5, 9.5):
-        m.box(x, 5, 6.4, x + 1, 6, 6.5, 'bone_block_side', faces='n')
-    m.box(2.99, 1, 7, 2.99, 15, 13, 'glow_lichen', faces='w', uv=[0, 2, 6, 16])
-    m.box(13.01, 4, 7, 13.01, 13, 13, 'glow_lichen', faces='e', uv=[4, 3, 10, 12])
-    m.box(6, 16, 9, 10, 18, 11, 'emerald_block')
+    # the idol's body; its dark front shows through the carved holes
+    m.box(3, 1, 8, 13, 13, 14, {'side': 'mossy_cobblestone', 'n': 'blackstone', 'top': 'mossy_cobblestone'})
+    face = 'mossy_cobblestone'
+    for (x1, y1, x2, y2) in ((3, 1, 13, 3), (3, 3, 5, 5), (11, 3, 13, 5), (3, 5, 13, 8), (3, 8, 4.5, 9.5),
+                             (6.5, 8, 9.5, 9.5), (11.5, 8, 13, 9.5), (3, 9.5, 13, 13)):
+        m.box(x1, y1, 7, x2, y2, 8, face)
+    m.box(3, 10, 6, 13, 11.5, 7, 'mossy_stone_bricks')          # heavy brow
+    m.box(7, 5.5, 6, 9, 9, 7, 'mossy_stone_bricks')              # nose
+    for x in (5.25, 10.25):                                      # glowing eyes deep in the sockets
+        m.box(x, 8.4, 7.9, x + 0.75, 9.1, 7.9, 'ag:eyes', faces='n', uv=[9, 1, 10, 2], shade=False)
+    for x in (5.3, 7.3, 9.3):                                    # jagged teeth
+        m.box(x, 4, 7.2, x + 1.2, 5, 7.8, 'bone_block_side')
+    for x in (6.2, 8.4):
+        m.box(x, 3, 7.2, x + 1.2, 3.8, 7.8, 'bone_block_side')
+    m.box(2.5, 13, 7.5, 13.5, 14, 14.5, 'gold_block')            # headband
+    m.box(7, 13.2, 7.2, 9, 14.3, 7.5, 'emerald_block')
+    for (a, x) in ((0, 6.5), (22.5, 4.5), (-22.5, 8.5), (45, 3), (-45, 10)):
+        m.box(x, 14, 11, x + 3, 21, 12, 'flowering_azalea_leaves' if a == 0 else 'azalea_leaves',
+              rot=('z', a, (x + 1.5, 14, 11.5)) if a else None)
+    m.box(2.99, 1, 8, 2.99, 13, 14, 'glow_lichen', faces='w', uv=[0, 2, 6, 14])
+    m.box(13.01, 4, 8, 13.01, 13, 14, 'glow_lichen', faces='e', uv=[4, 3, 10, 12])
 
 
 @style('torii_shrine', 'Torii Shrine', 'overworld', R('DDD|RBR|CPC', {'D': 'dark_oak_planks', 'R': 'red_terracotta', 'B': 'bone', 'C': 'cherry_planks', 'P': 'pink_petals'}))
@@ -1185,3 +1196,292 @@ def _(m):
     m.box(11, 0.5, 4.5, 13, 5.5, 6.5, 'cracked_stone_bricks', rot=('z', 45, (12, 0.5, 5.5)))
     m.box(5, 3, 7.99, 11, 9, 7.99, 'ag:crack', faces='n', uv=[3, 3, 9, 9])
     m.box(4.5, 9.5, 8, 11.5, 10.5, 12.5, 'moss_block')
+
+
+# ================================================================ SIMPLE
+@style('plain_slab', 'Plain Slab', 'simple', R('   | B |SSS', {'B': 'bone', 'S': 'smooth_stone'}))
+def _(m):
+    m.box(3, 0, 2, 13, 1.5, 14, 'smooth_stone')
+
+
+@style('small_headstone', 'Small Headstone', 'simple', R('   | S | B ', {'S': 'stone', 'B': 'bone'}))
+def _(m):
+    headstone(m, 'stone', 5, 11, 0, 6, 10, 12, 1)
+
+
+@style('square_headstone', 'Square Headstone', 'simple', R(' A | A | B ', {'A': 'polished_andesite', 'B': 'bone'}))
+def _(m):
+    m.box(3, 0, 9, 13, 1, 13, 'stone_bricks')
+    m.box(4, 1, 10, 12, 10, 12, 'polished_andesite')
+
+
+@style('stick_cross', 'Stick Cross', 'simple', R(' S |SBS| S ', {'S': 'stick', 'B': 'bone'}))
+def _(m):
+    m.box(7.5, 0, 10, 8.5, 10, 11, 'stripped_oak_log')
+    m.box(5, 7, 10, 11, 8, 11, 'stripped_oak_log')
+    m.box(7.3, 6.8, 9.8, 8.7, 8.2, 11.2, 'brown_wool')
+
+
+@style('plank_marker', 'Plank Marker', 'simple', R(' P | P | B ', {'P': 'oak_planks', 'B': 'bone'}))
+def _(m):
+    m.box(5.5, 0, 10, 10.5, 8, 11, 'oak_planks')
+    m.box(6.5, 8, 10, 9.5, 9, 11, 'oak_planks')
+
+
+@style('dirt_mound', 'Dirt Mound', 'simple', R('   | B |DDD', {'B': 'bone', 'D': 'dirt'}))
+def _(m):
+    mound(m, 'dirt', 3, 2, 13, 14, 2.5, top='rooted_dirt')
+    plant(m, 10.5, 5, 'poppy', 6, 8, 2.5)
+
+
+@style('stone_pile', 'Stone Pile', 'simple', R('   |CBC|CCC', {'C': 'cobblestone', 'B': 'bone'}))
+def _(m):
+    rubble(m, [(3, 6, 4), (8, 8, 4), (5, 10, 3.5), (6.5, 6.5, 3)], 'cobblestone')
+    m.box(6, 2.5, 7.5, 9, 5, 10.5, 'cobblestone', rot=('y', 22.5, (7.5, 2.5, 9)))
+
+
+@style('simple_cross', 'Simple Cross', 'simple', R(' S |SBS| S ', {'S': 'stone', 'B': 'bone'}))
+def _(m):
+    m.box(7, 0, 10, 9, 13, 12, 'stone')
+    m.box(4, 8, 10, 12, 10, 12, 'stone')
+
+
+@style('flat_plaque', 'Flat Plaque', 'simple', R('   | B |DDD', {'B': 'bone', 'D': 'polished_deepslate'}))
+def _(m):
+    m.box(4, 0, 4, 12, 0.75, 11, 'polished_deepslate')
+    m.flat(5.5, 5.5, 10.5, 9.5, 0.8, 'ag:engrave_light', uv=[0, 12, 5, 16])
+
+
+@style('brick_marker', 'Brick Marker', 'simple', R(' S | K | B ', {'S': 'smooth_stone', 'K': 'bricks', 'B': 'bone'}))
+def _(m):
+    m.box(6, 0, 9, 10, 10, 13, 'bricks')
+    m.box(5.5, 10, 8.5, 10.5, 11, 13.5, 'smooth_stone')
+
+
+@style('marker_post', 'Marker Post', 'simple', R('PPP| F | B ', {'P': 'oak_planks', 'F': 'oak_fence', 'B': 'bone'}))
+def _(m):
+    m.box(7, 0, 10, 9, 12, 12, 'oak_planks')
+    m.box(3, 7, 9, 13, 11, 10, 'oak_planks')
+    m.box(4, 7.5, 8.95, 13, 10.5, 8.95, 'ag:engrave', faces='n', uv=[0, 12, 9, 15])
+
+
+@style('wooden_box', 'Wooden Box', 'simple', R('PPP|PBP|   ', {'P': 'spruce_planks', 'B': 'bone'}))
+def _(m):
+    m.box(4, 0, 4, 12, 6, 12, 'spruce_planks')
+    for y in (0.5, 5):
+        m.box(3.8, y, 3.8, 12.2, y + 0.5, 12.2, 'stripped_dark_oak_log')
+
+
+@style('iron_plate', 'Iron Plate', 'simple', R('III| I | B ', {'I': 'iron_ingot', 'B': 'bone'}))
+def _(m):
+    m.box(7.5, 0, 10.5, 8.5, 7, 11.5, 'anvil')
+    m.box(4, 6, 10, 12, 11, 11, 'iron_block')
+    engrave(m, 'lines', 8, 6.5, 9.99)
+
+
+@style('flower_pot_grave', 'Flower Pot Grave', 'simple', R(' F | P |SBS', {'F': 'poppy', 'P': 'flower_pot', 'S': 'smooth_stone', 'B': 'bone'}))
+def _(m):
+    m.box(4, 0, 5, 12, 1, 12, 'smooth_stone')
+    m.box(6, 1, 6.5, 10, 5, 10.5, 'flower_pot', uv=[5, 10, 9, 14])
+    m.box(6.5, 4.5, 7, 9.5, 4.6, 10, 'dirt', faces='u')
+    plant(m, 8, 8.5, 'poppy', 6, 8, 4.6)
+
+
+@style('candle_stone', 'Candle Stone', 'simple', R(' C | S | B ', {'C': 'candle', 'S': 'stone', 'B': 'bone'}), light=6)
+def _(m):
+    headstone(m, 'stone', 5, 11, 0, 5, 9, 12, 1)
+    candle(m, 7, 10, 6, 3)
+
+
+@style('concrete_block', 'Concrete Block', 'simple', R(' C | C |GBG', {'C': 'light_gray_concrete', 'G': 'gray_concrete', 'B': 'bone'}))
+def _(m):
+    m.box(3, 0, 9, 13, 1, 13, 'gray_concrete')
+    m.box(4, 1, 10, 12, 10, 12, 'light_gray_concrete')
+    engrave(m, 'rip', 8, 5, 9.99)
+
+
+@style('bone_marker', 'Bone Marker', 'simple', R(' B | B |DDD', {'B': 'bone', 'D': 'coarse_dirt'}))
+def _(m):
+    mound(m, 'coarse_dirt', 4, 4, 12, 13, 1.2)
+    r = ('z', 22.5, (8, 1, 8.5))
+    m.box(7.5, 0, 8, 8.5, 9, 9, 'ag:bone', rot=r)
+    m.box(6.5, 9, 7.5, 8, 10.5, 9.5, 'ag:bone', rot=r)
+    m.box(8, 9, 7.5, 9.5, 10.5, 9.5, 'ag:bone', rot=r)
+
+
+@style('sign_grave', 'Sign Grave', 'simple', R('PPP|PPP|DBD', {'P': 'oak_planks', 'D': 'dirt', 'B': 'bone'}))
+def _(m):
+    mound(m, 'dirt', 3, 1, 13, 14, 1.2, top='rooted_dirt')
+    m.box(7.5, 0, 10, 8.5, 7, 11, 'stripped_oak_log')
+    m.box(3, 6, 10, 13, 12, 11, 'oak_planks')
+    m.box(3.5, 7, 9.95, 12.5, 11, 9.95, 'ag:engrave', faces='n', uv=[0, 12, 9, 16])
+
+
+@style('mini_cairn', 'Mini Cairn', 'simple', R(' S | A |BTB', {'S': 'stone', 'A': 'andesite', 'T': 'tuff', 'B': 'bone'}))
+def _(m):
+    m.box(5, 0, 8, 11, 2.5, 13, 'tuff', rot=('y', 22.5, (8, 0, 10.5)))
+    m.box(6, 2.5, 8.5, 10, 4.5, 12, 'andesite', rot=('y', -22.5, (8, 2.5, 10.25)))
+    m.box(7, 4.5, 9.5, 9, 6, 11, 'stone')
+
+
+@style('banner_pole', 'Banner Pole', 'simple', R(' WW| SW| B ', {'W': 'red_wool', 'S': 'stick', 'B': 'bone'}))
+def _(m):
+    mound(m, 'dirt', 5, 6, 11, 14, 1, top='rooted_dirt')
+    m.box(7.5, 0, 10, 8.5, 18, 11, 'stripped_spruce_log')
+    m.box(8.5, 11, 10.25, 14, 17, 10.75, 'red_wool')
+    m.box(8.5, 17, 10, 14.5, 17.5, 11, 'stripped_spruce_log')
+
+
+@style('lonely_cross', 'Lonely Cross', 'simple', R(' L |LBL|FL ', {'L': 'dark_oak_log', 'B': 'bone', 'F': 'poppy'}))
+def _(m):
+    t = {'side': 'dark_oak_log', 'top': 'dark_oak_log_top', 'bottom': 'dark_oak_log_top'}
+    m.box(6.5, 0, 9.5, 9.5, 14, 12.5, t)
+    m.box(1.5, 8.5, 9.75, 14.5, 11, 12.25, t)
+    m.box(6, 13, 9, 10, 17, 13, 'dark_oak_log', rot=('z', 22.5, (8, 15, 11)))
+    m.box(6.5, 16.5, 9.5, 9.5, 18, 12.5, 'dark_oak_log', rot=('z', 45, (8, 17, 11)))
+    # a real 3D poppy
+    g = 'green_concrete'
+    m.box(3.5, 0, 4, 4.5, 7, 5, g, rot=('z', -22.5, (4, 0, 4.5)))
+    m.box(1.5, 2, 3.5, 3.5, 2.8, 5.5, g, rot=('z', 22.5, (3.5, 2.4, 4.5)))
+    m.box(4.5, 3, 3.5, 6.5, 3.8, 5.5, g, rot=('z', -22.5, (4.5, 3.4, 4.5)))
+    cx, cy, cz = 5.2, 6.5, 4.5
+    m.box(cx - 2, cy, cz - 2, cx + 2, cy + 3, cz + 2, 'red_concrete')
+    m.box(cx - 3, cy + 0.5, cz - 1, cx + 3, cy + 2.5, cz + 1, 'red_concrete')
+    m.box(cx - 1, cy + 0.5, cz - 3, cx + 1, cy + 2.5, cz + 3, 'red_concrete')
+    m.box(cx - 0.75, cy + 3, cz - 0.75, cx + 0.75, cy + 3.2, cz + 0.75, 'black_concrete')
+    for (x, z, tx) in ((11.5, 5, 'wheat_stage7'), (3, 11, 'wheat_stage6')):
+        m.cross(x, 0, z, 4, 6, tx, uv=[6, 10, 10, 16])
+
+
+# ================================================================ INSPIRED BY CLASSIC GRAVEYARD MODS (own designs)
+@style('stone_sarcophagus', 'Stone Sarcophagus', 'overworld', R('SSS|SBS|CCC', {'S': 'smooth_stone', 'B': 'bone', 'C': 'chiseled_stone_bricks'}))
+def _(m):
+    m.box(2, 0, 1, 14, 1, 15, 'chiseled_stone_bricks')
+    m.box(3, 1, 2, 13, 6, 14, 'stone_bricks')
+    m.box(2.5, 6, 1.5, 13.5, 7.5, 14.5, 'smooth_stone')
+    m.box(4, 7.5, 3, 12, 8.5, 13, 'smooth_stone')
+    m.box(6, 8.5, 10, 10, 10, 13, 'smooth_stone')
+    engrave(m, 'cross', 8, 0.5, 1.95, 'ag:engrave')
+
+
+@style('ossuary_wall', 'Ossuary Wall', 'horror', R('SKS|KBK|KKK', {'S': 'skeleton_skull', 'K': 'bone_block'}))
+def _(m):
+    m.box(0, 0, 10, 16, 16, 15, {'side': 'bone_block_side', 'top': 'bone_block_top'})
+    for (x, y) in ((1, 1.5), (6, 1.5), (11, 1.5), (3.5, 6.5), (8.5, 6.5), (1, 11.5), (6, 11.5), (11, 11.5)):
+        m.box(x - 0.5, y - 0.5, 9.95, x + 4.5, y + 4.5, 9.95, 'black_concrete', faces='n')
+        skull(m, x, y, 7.5, small=True)
+    m.box(0, 0, 0, 16, 0.5, 10, 'gravel')
+
+
+@style('brazier_grave', 'Brazier Grave', 'spooky', R('F F|IBI|SSS', {'F': 'soul_campfire', 'I': 'iron_bars', 'B': 'bone', 'S': 'stone_bricks'}), light=13)
+def _(m):
+    mound(m, 'coarse_dirt', 2, 1, 14, 14, 1.2)
+    headstone(m, 'stone_bricks', 4, 12, 1, 10, 10, 12, 2)
+    engrave(m, 'skull', 8, 6, 9.99)
+    for x in (0.5, 12.5):
+        m.box(x + 1, 0, 2.5, x + 2, 6, 3.5, 'anvil')
+        m.box(x, 6, 1, x + 3, 7, 5, 'anvil')
+        m.box(x - 0.5, 7, 0.5, x + 3.5, 8.5, 5.5, 'anvil')
+        m.cross(x + 1.5, 8.5, 3, 3, 4, 'soul_fire_0', uv=[6.5, 9, 9.5, 13])
+
+
+@style('urn_shrine', 'Urn Shrine', 'overworld', R(' U |TBT|SSS', {'U': 'decorated_pot', 'T': 'terracotta', 'B': 'bone', 'S': 'smooth_stone'}))
+def _(m):
+    m.box(3, 0, 5, 13, 5, 13, 'smooth_stone')
+    m.box(2.5, 5, 4.5, 13.5, 6, 13.5, 'polished_andesite')
+    m.box(5.5, 6, 6.5, 10.5, 12, 11.5, 'terracotta')
+    m.box(5, 7.5, 6, 11, 10, 12, 'orange_glazed_terracotta', uv=[0, 0, 6, 2.5])
+    m.box(6.5, 12, 7.5, 9.5, 13, 10.5, 'terracotta')
+    m.box(6, 13, 7, 10, 14, 11, 'terracotta')
+    for (x, z) in ((1, 1), (12, 1.5)):
+        m.box(x, 0, z, x + 3, 3.5, z + 3, 'terracotta')
+        m.box(x + 0.5, 3.5, z + 0.5, x + 2.5, 4.5, z + 2.5, 'terracotta')
+    engrave(m, 'lines', 8, 0.8, 4.95)
+
+
+@style('raven_perch', 'Raven Perch', 'spooky', R(' F |SBS| S ', {'F': 'feather', 'S': 'stone', 'B': 'bone'}))
+def _(m):
+    mound(m, 'podzol_top', 2, 1, 14, 14, 1.2, side='rooted_dirt')
+    headstone(m, 'cobblestone', 3, 13, 1, 10, 10, 12, 1)
+    engrave(m, 'rip', 8, 5, 9.99)
+    # a black bird sitting on top
+    b = 'black_wool'
+    m.box(5.5, 12, 9.5, 9.5, 15, 12.5, b)
+    m.box(4.5, 14, 10, 6.5, 16.5, 12, b)
+    m.box(3.5, 15, 10.5, 4.5, 15.8, 11.5, 'yellow_terracotta')
+    m.box(4.6, 15.3, 9.95, 5.4, 16, 9.95, 'ag:eyes', faces='n', uv=[1, 1, 2, 2], shade=False)
+    m.box(9.5, 12.5, 10, 12.5, 13.5, 12, b, rot=('z', -22.5, (9.5, 13, 11)))
+    m.box(6, 12.2, 9.3, 9, 14.5, 9.5, 'gray_wool')
+    m.box(6, 12.2, 12.5, 9, 14.5, 12.7, 'gray_wool')
+
+
+@style('gallows', 'Gallows', 'horror', R('LLL|LR | LB', {'L': 'dark_oak_log', 'R': 'lead', 'B': 'bone'}))
+def _(m):
+    m.box(0, 0, 2, 16, 2, 14, 'dark_oak_planks')
+    m.box(12, 2, 7, 14, 26, 9, 'dark_oak_log')
+    m.box(3, 24, 7, 14, 26, 9, 'dark_oak_log')
+    m.box(10, 20, 7.2, 12, 24, 8.8, 'dark_oak_log', rot=('z', -45, (12, 22, 8)))
+    m.box(5.5, 14, 7.5, 6.5, 24, 8.5, 'ag:rope')
+    for (x1, y1, x2, y2) in ((4, 10, 8, 11), (4, 13, 8, 14), (4, 11, 5, 13), (7, 11, 8, 13)):
+        m.box(x1, y1, 7.5, x2, y2, 8.5, 'ag:rope')
+    m.box(3, 2, 6, 9, 4, 10, 'oak_planks')
+
+
+@style('mushroom_grave', 'Mushroom Grave', 'overworld', R('RBR| D |DDD', {'R': 'red_mushroom', 'B': 'bone', 'D': 'mycelium'}))
+def _(m):
+    m.box(1, 0, 1, 15, 1.5, 15, {'top': 'mycelium_top', 'side': 'mycelium_side', 'bottom': 'dirt'})
+    headstone(m, 'mossy_cobblestone', 4, 12, 1.5, 8, 11, 13, 1)
+    m.box(2, 1.5, 4, 4, 9, 6, 'mushroom_stem')
+    m.box(-1, 9, 1, 7, 12, 9, 'red_mushroom_block')
+    m.box(0, 12, 2, 6, 13, 8, 'red_mushroom_block')
+    m.box(12, 1.5, 5, 13.5, 6, 6.5, 'mushroom_stem')
+    m.box(10, 6, 3, 15.5, 7.5, 8.5, 'brown_mushroom_block')
+    plant(m, 8, 3.5, 'red_mushroom', 6, 6, 1.5)
+    plant(m, 13.5, 12, 'brown_mushroom', 6, 6, 1.5)
+
+
+@style('pedestal_grave', 'Pedestal Grave', 'overworld', R(' G | Q |BSB', {'G': 'glass', 'Q': 'quartz_pillar', 'B': 'bone', 'S': 'stone_bricks'}))
+def _(m):
+    m.box(3, 0, 3, 13, 2, 13, 'stone_bricks')
+    m.box(4, 2, 4, 12, 3, 12, 'polished_andesite')
+    m.box(5.5, 3, 5.5, 10.5, 12, 10.5, {'side': 'quartz_pillar', 'top': 'quartz_pillar_top'})
+    m.box(4.5, 12, 4.5, 11.5, 13, 11.5, 'polished_andesite')
+    m.box(6, 13, 6, 10, 17, 10, 'light_blue_stained_glass', rot=('y', 45, (8, 15, 8)))
+    engrave(m, 'rip', 8, 5.5, 5.45)
+
+
+@style('bone_staff', 'Bone Staff', 'horror', R(' S | B | B ', {'S': 'wither_skeleton_skull', 'B': 'bone'}), light=4)
+def _(m):
+    mound(m, 'soul_soil', 3, 3, 13, 14, 1.2)
+    r = ('x', -22.5, (8, 0, 9))
+    m.box(7.5, 0, 8.5, 8.5, 16, 9.5, 'ag:bone', rot=r)
+    for y in (4, 8, 12):
+        m.box(7, y, 8, 9, y + 1, 10, 'ag:bone', rot=r)
+    m.box(5, 16, 6, 11, 22, 12, 'ag:wither_skull', rot=r,
+          uv={'n': [0, 0, 6, 6], 'side': [6, 0, 12, 6], 'u': [0, 6, 6, 12], 'd': [6, 6, 12, 12]})
+    m.box(6.3, 18.5, 5.9, 7.3, 19.5, 5.9, 'ag:eyes', faces='n', uv=[7, 6, 8, 7], shade=False, rot=r)
+    m.box(8.7, 18.5, 5.9, 9.7, 19.5, 5.9, 'ag:eyes', faces='n', uv=[7, 6, 8, 7], shade=False, rot=r)
+    rubble(m, [(3, 3, 2), (11, 4, 2)], 'ag:bone')
+
+
+@style('crypt_stairs', 'Crypt Stairs', 'horror', R('SSS|S S|SBS', {'S': 'stone_bricks', 'B': 'bone'}), light=9)
+def _(m):
+    m.box(0, 0, 0, 16, 1, 16, 'stone_bricks')
+    m.box(1, 1, 9, 15, 13, 16, 'mossy_stone_bricks')
+    m.box(0, 13, 8.5, 16, 15, 16, 'stone_bricks')
+    m.box(4, 1, 8.9, 12, 10, 9, 'black_concrete', faces='n')
+    m.box(3, 10, 8, 13, 11, 9, 'chiseled_stone_bricks')
+    for i, z in enumerate((5, 6.5, 8)):
+        m.box(4, 0.99 - i * 0.33, z - 1.5, 12, 1.01 - i * 0.33, z, 'stone_bricks', faces='u')
+    torch(m, 1.5, 6, 1, 'soul_torch')
+    torch(m, 12.5, 6, 1, 'soul_torch')
+    engrave(m, 'skull', 8, 13.5, 8.45)
+
+
+@style('wither_bones', 'Wither Bone Pile', 'nether', R('W W|BBB|SSS', {'W': 'wither_skeleton_skull', 'B': 'bone', 'S': 'soul_soil'}))
+def _(m):
+    m.box(1, 0, 1, 15, 1, 15, 'soul_soil')
+    for i, (x, z, a) in enumerate(((2, 4, 22.5), (6, 7, -22.5), (3, 10, 45), (9, 3, 0), (8, 11, 22.5), (11, 6, -45))):
+        m.box(x, 1 + (i % 2), z, x + 6, 2 + (i % 2), z + 1, 'ag:wither_skull', uv=[6, 6, 12, 7], rot=('y', a, (x + 3, 1, z)) if a else None)
+    skull(m, 5, 1, 4, tex='ag:wither_skull')
+    skull(m, 9.5, 2, 9, small=True, tex='ag:wither_skull', rot=('y', -22.5, (11.5, 2, 11)))

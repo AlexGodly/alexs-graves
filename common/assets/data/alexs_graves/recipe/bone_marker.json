@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " B ",
+  " B ",
+  "DDD"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "D": {
+   "item": "minecraft:coarse_dirt"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:bone_marker",
+  "count": 1
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/candle_stone"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/candle_stone",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/candle_stone",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/candle_stone",
+   "y": 270
+  }
+ }
+}

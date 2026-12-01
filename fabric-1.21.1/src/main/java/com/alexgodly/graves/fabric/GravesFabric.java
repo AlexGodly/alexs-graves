@@ -55,10 +55,15 @@ public class GravesFabric implements ModInitializer {
             Graves.STYLE_BLOCKS.add(() -> sb);
             Graves.STYLE_ITEMS.add(() -> si);
         }
+        Item rg = Registry.register(BuiltInRegistries.ITEM, id("random_grave"), Graves.newRandomGrave());
+        Graves.RANDOM_GRAVE = () -> rg;
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.alexs_graves"))
                 .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))
-                .displayItems((params, out) -> Graves.STYLE_ITEMS.forEach(s -> out.accept(s.get())))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_GRAVE.get());
+                    Graves.STYLE_ITEMS.forEach(s -> out.accept(s.get()));
+                })
                 .build());
         CommandRegistrationCallback.EVENT.register((d, ctx, env) -> GravesCommands.register(d));
         ServerTickEvents.END_SERVER_TICK.register(GraveManager::tick);

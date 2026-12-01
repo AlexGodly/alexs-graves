@@ -145,6 +145,12 @@ def main():
     # Skin for hands and bodies coming out of the ground.
     T['zombie_skin'] = noise((84, 128, 64), 16, 31, (0.15, (58, 90, 44)))
     T['pale_skin'] = noise((196, 186, 170), 12, 32, (0.1, (170, 156, 140)))
+    rope = noise((150, 118, 74), 10, 34)
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 3 == 0:
+                rope.putpixel((x, y), (110, 84, 50, 255))
+    T['rope'] = rope
     T['rags'] = noise((92, 74, 56), 14, 33, (0.2, (64, 50, 38)))
 
     # Ghost and spooky bits.
@@ -191,6 +197,27 @@ def main():
                 feather.putpixel((x, y), (v, v, min(255, v + 4), 255))
     T['feather'] = feather
 
+    icon = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    art(icon, 0, 0, [
+        '................',
+        '.....GGGGGG.....',
+        '....GSSSSSSG....',
+        '...GSSWWWWSSG...',
+        '...GSWSSSSWSG...',
+        '...GSSSSSWSSG...',
+        '...GSSSSWSSSG...',
+        '...GSSSWSSSSG...',
+        '...GSSSWSSSSG...',
+        '...GSSSSSSSSG...',
+        '...GSSSWSSSSG...',
+        '...GSSSSSSSSG...',
+        '..DDDDDDDDDDDD..',
+        '.DMMDMMMDMMDMMD.',
+        '..DDDDDDDDDDDD..',
+        '................'],
+        {'G': (70, 70, 76, 255), 'S': (150, 150, 158, 255), 'W': (255, 214, 60, 255), 'D': (88, 62, 40, 255), 'M': (120, 160, 70, 255)})
+    os.makedirs(os.path.join(os.path.dirname(OUT), 'item'), exist_ok=True)
+    icon.save(os.path.join(os.path.dirname(OUT), 'item', 'random_grave.png'))
     for name, im in T.items():
         im.save(os.path.join(OUT, name + '.png'))
     print('textures:', len(T))

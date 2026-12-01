@@ -20,6 +20,12 @@ public final class Graves {
     /** One decoration block and item per grave style, in style order. */
     public static final java.util.List<Supplier<Block>> STYLE_BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> STYLE_ITEMS = new java.util.ArrayList<>();
+    /** Creative tool that places a random grave style. */
+    public static Supplier<Item> RANDOM_GRAVE;
+
+    public static Item newRandomGrave() {
+        return new RandomPlacerItem(new Item.Properties(), "grave", "Random Grave", () -> STYLE_BLOCKS, GraveStyles.THEME, GraveStyles.GORE);
+    }
 
     public static Path configDir;
 

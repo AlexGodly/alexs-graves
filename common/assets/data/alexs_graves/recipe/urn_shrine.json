@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " U ",
+  "TBT",
+  "SSS"
+ ],
+ "key": {
+  "U": {
+   "item": "minecraft:decorated_pot"
+  },
+  "T": {
+   "item": "minecraft:terracotta"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:smooth_stone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:urn_shrine",
+  "count": 1
+ }
+}

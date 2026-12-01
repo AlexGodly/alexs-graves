@@ -11,7 +11,7 @@ A = os.path.join(RES, 'assets', 'alexs_graves')
 D = os.path.join(RES, 'data')
 JAVA = os.path.join(ROOT, 'common', 'v121', 'com', 'alexgodly', 'graves', 'GraveStyles.java')
 ROT = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-THEMES = ['overworld', 'nether', 'end', 'aether', 'bloody', 'horror', 'spooky']
+THEMES = ['overworld', 'nether', 'end', 'aether', 'bloody', 'horror', 'spooky', 'simple']
 
 
 def write(path, obj):
@@ -58,7 +58,7 @@ def main():
                 fp = os.path.join(p, f)
                 if os.path.isdir(fp):
                     shutil.rmtree(fp)
-                elif f not in ('sealed_grave.json',):
+                elif f not in ('sealed_grave.json', 'random_grave.json'):
                     os.remove(fp)
     for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table')):
         shutil.rmtree(p, ignore_errors=True)
@@ -124,6 +124,8 @@ def main():
     write(os.path.join(A, 'blockstates', 'grave.json'), {'variants': grave_variants})
     write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))
           if os.path.exists(os.path.join(A, 'models', 'item', 'sealed_grave.json')) else {'parent': 'minecraft:item/generated'})
+    write(os.path.join(A, 'models', 'item', 'random_grave.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_grave'}})
+    lang['item.alexs_graves.random_grave'] = 'Random Grave'
     lang['itemGroup.alexs_graves'] = "Alex's Graves"
     lang['tooltip.alexs_graves.style'] = 'Right-click in the air to make this your grave style'
     lang['tooltip.alexs_graves.theme'] = 'Theme: %s'
@@ -142,7 +144,7 @@ def main():
     j.append('public final class GraveStyles {')
     j.append('    public static final int COUNT = %d;' % len(rows))
     j.append('    public static final String[] THEMES = {%s};' % ', '.join('"%s"' % t for t in THEMES))
-    j.append('    public static final int OVERWORLD = 0, NETHER = 1, END = 2, AETHER = 3, BLOODY = 4, HORROR = 5, SPOOKY = 6;')
+    j.append('    public static final int OVERWORLD = 0, NETHER = 1, END = 2, AETHER = 3, BLOODY = 4, HORROR = 5, SPOOKY = 6, SIMPLE = 7;')
     j.append('    public static final String[] KEYS = {%s};' % ', '.join('"%s"' % r['k'] for r in rows))
     j.append('    public static final String[] NAMES = {%s};' % ', '.join(json.dumps(r['name']) for r in rows))
     j.append('    public static final int[] THEME = {%s};' % ', '.join(str(r['theme']) for r in rows))

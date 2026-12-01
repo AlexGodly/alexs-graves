@@ -40,6 +40,10 @@ public final class GravesConfig {
     public boolean dimensionStyles = false;
     /** Style used when randomStyle is off and the player picked none (a style key, for example "headstone"). */
     public String defaultStyle = "headstone";
+    /** Random placer items (like Random Grave) work in survival. Off: creative only. */
+    public boolean randomPlacersInSurvival = false;
+    /** Random placers go through every model before repeating one. */
+    public boolean randomPlacersNoRepeat = true;
     /** Blood and gore: 2 = everything, 1 = mild (no gory styles), 0 = off (no blood at all). */
     public int goreLevel = 2;
     /** Grave styles nobody can get, by key, for example "guillotine". See /graves style for the keys. */

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/brick_marker"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/brick_marker",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/brick_marker",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/brick_marker",
+   "y": 270
+  }
+ }
+}

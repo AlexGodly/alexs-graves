@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  " G ",
+  " Q ",
+  "BSB"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "Q": {
+   "item": "minecraft:quartz_pillar"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:stone_bricks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:pedestal_grave",
+  "count": 1
+ }
+}

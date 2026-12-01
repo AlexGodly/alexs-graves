@@ -72,10 +72,15 @@ public class GravesNeoForge {
             Graves.STYLE_BLOCKS.add(b::get);
             Graves.STYLE_ITEMS.add(it::get);
         }
+        DeferredItem<Item> rg = ITEMS.register("random_grave", Graves::newRandomGrave);
+        Graves.RANDOM_GRAVE = rg::get;
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.alexs_graves"))
                 .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))
-                .displayItems((params, out) -> Graves.STYLE_ITEMS.forEach(s -> out.accept(s.get())))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_GRAVE.get());
+                    Graves.STYLE_ITEMS.forEach(s -> out.accept(s.get()));
+                })
                 .build());
     }
 

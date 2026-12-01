@@ -24,6 +24,8 @@ public final class GraveData extends SavedData {
     public final Map<UUID, Integer> owedXp = new LinkedHashMap<>();
     /** Grave style each player picked (0 = random). */
     public final Map<UUID, Integer> styles = new LinkedHashMap<>();
+    /** Random placer rounds: "uuid|category|theme" -> models not placed yet this round. */
+    public final Map<String, List<Integer>> bags = new LinkedHashMap<>();
 
     public static GraveData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, Graves.MODID);
@@ -70,6 +72,9 @@ public final class GraveData extends SavedData {
         CompoundTag st = new CompoundTag();
         styles.forEach((k, v) -> st.putInt(k.toString(), v));
         tag.put("styles", st);
+        CompoundTag bg = new CompoundTag();
+        bags.forEach((k, v) -> bg.putIntArray(k, v.stream().mapToInt(Integer::intValue).toArray()));
+        tag.put("bags", bg);
         return tag;
     }
 
@@ -85,6 +90,12 @@ public final class GraveData extends SavedData {
         for (String k : owed.getAllKeys()) d.owedXp.put(UUID.fromString(k), owed.getInt(k));
         CompoundTag st = tag.getCompound("styles");
         for (String k : st.getAllKeys()) d.styles.put(UUID.fromString(k), st.getInt(k));
+        CompoundTag bg = tag.getCompound("bags");
+        for (String k : bg.getAllKeys()) {
+            List<Integer> l = new ArrayList<>();
+            for (int v : bg.getIntArray(k)) l.add(v);
+            d.bags.put(k, l);
+        }
         return d;
     }
 }

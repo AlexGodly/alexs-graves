@@ -1169,6 +1169,486 @@
   "facing=west,style=77": {
    "model": "alexs_graves:block/grave/broken_statue",
    "y": 270
+  },
+  "facing=north,style=78": {
+   "model": "alexs_graves:block/grave/plain_slab"
+  },
+  "facing=east,style=78": {
+   "model": "alexs_graves:block/grave/plain_slab",
+   "y": 90
+  },
+  "facing=south,style=78": {
+   "model": "alexs_graves:block/grave/plain_slab",
+   "y": 180
+  },
+  "facing=west,style=78": {
+   "model": "alexs_graves:block/grave/plain_slab",
+   "y": 270
+  },
+  "facing=north,style=79": {
+   "model": "alexs_graves:block/grave/small_headstone"
+  },
+  "facing=east,style=79": {
+   "model": "alexs_graves:block/grave/small_headstone",
+   "y": 90
+  },
+  "facing=south,style=79": {
+   "model": "alexs_graves:block/grave/small_headstone",
+   "y": 180
+  },
+  "facing=west,style=79": {
+   "model": "alexs_graves:block/grave/small_headstone",
+   "y": 270
+  },
+  "facing=north,style=80": {
+   "model": "alexs_graves:block/grave/square_headstone"
+  },
+  "facing=east,style=80": {
+   "model": "alexs_graves:block/grave/square_headstone",
+   "y": 90
+  },
+  "facing=south,style=80": {
+   "model": "alexs_graves:block/grave/square_headstone",
+   "y": 180
+  },
+  "facing=west,style=80": {
+   "model": "alexs_graves:block/grave/square_headstone",
+   "y": 270
+  },
+  "facing=north,style=81": {
+   "model": "alexs_graves:block/grave/stick_cross"
+  },
+  "facing=east,style=81": {
+   "model": "alexs_graves:block/grave/stick_cross",
+   "y": 90
+  },
+  "facing=south,style=81": {
+   "model": "alexs_graves:block/grave/stick_cross",
+   "y": 180
+  },
+  "facing=west,style=81": {
+   "model": "alexs_graves:block/grave/stick_cross",
+   "y": 270
+  },
+  "facing=north,style=82": {
+   "model": "alexs_graves:block/grave/plank_marker"
+  },
+  "facing=east,style=82": {
+   "model": "alexs_graves:block/grave/plank_marker",
+   "y": 90
+  },
+  "facing=south,style=82": {
+   "model": "alexs_graves:block/grave/plank_marker",
+   "y": 180
+  },
+  "facing=west,style=82": {
+   "model": "alexs_graves:block/grave/plank_marker",
+   "y": 270
+  },
+  "facing=north,style=83": {
+   "model": "alexs_graves:block/grave/dirt_mound"
+  },
+  "facing=east,style=83": {
+   "model": "alexs_graves:block/grave/dirt_mound",
+   "y": 90
+  },
+  "facing=south,style=83": {
+   "model": "alexs_graves:block/grave/dirt_mound",
+   "y": 180
+  },
+  "facing=west,style=83": {
+   "model": "alexs_graves:block/grave/dirt_mound",
+   "y": 270
+  },
+  "facing=north,style=84": {
+   "model": "alexs_graves:block/grave/stone_pile"
+  },
+  "facing=east,style=84": {
+   "model": "alexs_graves:block/grave/stone_pile",
+   "y": 90
+  },
+  "facing=south,style=84": {
+   "model": "alexs_graves:block/grave/stone_pile",
+   "y": 180
+  },
+  "facing=west,style=84": {
+   "model": "alexs_graves:block/grave/stone_pile",
+   "y": 270
+  },
+  "facing=north,style=85": {
+   "model": "alexs_graves:block/grave/simple_cross"
+  },
+  "facing=east,style=85": {
+   "model": "alexs_graves:block/grave/simple_cross",
+   "y": 90
+  },
+  "facing=south,style=85": {
+   "model": "alexs_graves:block/grave/simple_cross",
+   "y": 180
+  },
+  "facing=west,style=85": {
+   "model": "alexs_graves:block/grave/simple_cross",
+   "y": 270
+  },
+  "facing=north,style=86": {
+   "model": "alexs_graves:block/grave/flat_plaque"
+  },
+  "facing=east,style=86": {
+   "model": "alexs_graves:block/grave/flat_plaque",
+   "y": 90
+  },
+  "facing=south,style=86": {
+   "model": "alexs_graves:block/grave/flat_plaque",
+   "y": 180
+  },
+  "facing=west,style=86": {
+   "model": "alexs_graves:block/grave/flat_plaque",
+   "y": 270
+  },
+  "facing=north,style=87": {
+   "model": "alexs_graves:block/grave/brick_marker"
+  },
+  "facing=east,style=87": {
+   "model": "alexs_graves:block/grave/brick_marker",
+   "y": 90
+  },
+  "facing=south,style=87": {
+   "model": "alexs_graves:block/grave/brick_marker",
+   "y": 180
+  },
+  "facing=west,style=87": {
+   "model": "alexs_graves:block/grave/brick_marker",
+   "y": 270
+  },
+  "facing=north,style=88": {
+   "model": "alexs_graves:block/grave/marker_post"
+  },
+  "facing=east,style=88": {
+   "model": "alexs_graves:block/grave/marker_post",
+   "y": 90
+  },
+  "facing=south,style=88": {
+   "model": "alexs_graves:block/grave/marker_post",
+   "y": 180
+  },
+  "facing=west,style=88": {
+   "model": "alexs_graves:block/grave/marker_post",
+   "y": 270
+  },
+  "facing=north,style=89": {
+   "model": "alexs_graves:block/grave/wooden_box"
+  },
+  "facing=east,style=89": {
+   "model": "alexs_graves:block/grave/wooden_box",
+   "y": 90
+  },
+  "facing=south,style=89": {
+   "model": "alexs_graves:block/grave/wooden_box",
+   "y": 180
+  },
+  "facing=west,style=89": {
+   "model": "alexs_graves:block/grave/wooden_box",
+   "y": 270
+  },
+  "facing=north,style=90": {
+   "model": "alexs_graves:block/grave/iron_plate"
+  },
+  "facing=east,style=90": {
+   "model": "alexs_graves:block/grave/iron_plate",
+   "y": 90
+  },
+  "facing=south,style=90": {
+   "model": "alexs_graves:block/grave/iron_plate",
+   "y": 180
+  },
+  "facing=west,style=90": {
+   "model": "alexs_graves:block/grave/iron_plate",
+   "y": 270
+  },
+  "facing=north,style=91": {
+   "model": "alexs_graves:block/grave/flower_pot_grave"
+  },
+  "facing=east,style=91": {
+   "model": "alexs_graves:block/grave/flower_pot_grave",
+   "y": 90
+  },
+  "facing=south,style=91": {
+   "model": "alexs_graves:block/grave/flower_pot_grave",
+   "y": 180
+  },
+  "facing=west,style=91": {
+   "model": "alexs_graves:block/grave/flower_pot_grave",
+   "y": 270
+  },
+  "facing=north,style=92": {
+   "model": "alexs_graves:block/grave/candle_stone"
+  },
+  "facing=east,style=92": {
+   "model": "alexs_graves:block/grave/candle_stone",
+   "y": 90
+  },
+  "facing=south,style=92": {
+   "model": "alexs_graves:block/grave/candle_stone",
+   "y": 180
+  },
+  "facing=west,style=92": {
+   "model": "alexs_graves:block/grave/candle_stone",
+   "y": 270
+  },
+  "facing=north,style=93": {
+   "model": "alexs_graves:block/grave/concrete_block"
+  },
+  "facing=east,style=93": {
+   "model": "alexs_graves:block/grave/concrete_block",
+   "y": 90
+  },
+  "facing=south,style=93": {
+   "model": "alexs_graves:block/grave/concrete_block",
+   "y": 180
+  },
+  "facing=west,style=93": {
+   "model": "alexs_graves:block/grave/concrete_block",
+   "y": 270
+  },
+  "facing=north,style=94": {
+   "model": "alexs_graves:block/grave/bone_marker"
+  },
+  "facing=east,style=94": {
+   "model": "alexs_graves:block/grave/bone_marker",
+   "y": 90
+  },
+  "facing=south,style=94": {
+   "model": "alexs_graves:block/grave/bone_marker",
+   "y": 180
+  },
+  "facing=west,style=94": {
+   "model": "alexs_graves:block/grave/bone_marker",
+   "y": 270
+  },
+  "facing=north,style=95": {
+   "model": "alexs_graves:block/grave/sign_grave"
+  },
+  "facing=east,style=95": {
+   "model": "alexs_graves:block/grave/sign_grave",
+   "y": 90
+  },
+  "facing=south,style=95": {
+   "model": "alexs_graves:block/grave/sign_grave",
+   "y": 180
+  },
+  "facing=west,style=95": {
+   "model": "alexs_graves:block/grave/sign_grave",
+   "y": 270
+  },
+  "facing=north,style=96": {
+   "model": "alexs_graves:block/grave/mini_cairn"
+  },
+  "facing=east,style=96": {
+   "model": "alexs_graves:block/grave/mini_cairn",
+   "y": 90
+  },
+  "facing=south,style=96": {
+   "model": "alexs_graves:block/grave/mini_cairn",
+   "y": 180
+  },
+  "facing=west,style=96": {
+   "model": "alexs_graves:block/grave/mini_cairn",
+   "y": 270
+  },
+  "facing=north,style=97": {
+   "model": "alexs_graves:block/grave/banner_pole"
+  },
+  "facing=east,style=97": {
+   "model": "alexs_graves:block/grave/banner_pole",
+   "y": 90
+  },
+  "facing=south,style=97": {
+   "model": "alexs_graves:block/grave/banner_pole",
+   "y": 180
+  },
+  "facing=west,style=97": {
+   "model": "alexs_graves:block/grave/banner_pole",
+   "y": 270
+  },
+  "facing=north,style=98": {
+   "model": "alexs_graves:block/grave/lonely_cross"
+  },
+  "facing=east,style=98": {
+   "model": "alexs_graves:block/grave/lonely_cross",
+   "y": 90
+  },
+  "facing=south,style=98": {
+   "model": "alexs_graves:block/grave/lonely_cross",
+   "y": 180
+  },
+  "facing=west,style=98": {
+   "model": "alexs_graves:block/grave/lonely_cross",
+   "y": 270
+  },
+  "facing=north,style=99": {
+   "model": "alexs_graves:block/grave/stone_sarcophagus"
+  },
+  "facing=east,style=99": {
+   "model": "alexs_graves:block/grave/stone_sarcophagus",
+   "y": 90
+  },
+  "facing=south,style=99": {
+   "model": "alexs_graves:block/grave/stone_sarcophagus",
+   "y": 180
+  },
+  "facing=west,style=99": {
+   "model": "alexs_graves:block/grave/stone_sarcophagus",
+   "y": 270
+  },
+  "facing=north,style=100": {
+   "model": "alexs_graves:block/grave/ossuary_wall"
+  },
+  "facing=east,style=100": {
+   "model": "alexs_graves:block/grave/ossuary_wall",
+   "y": 90
+  },
+  "facing=south,style=100": {
+   "model": "alexs_graves:block/grave/ossuary_wall",
+   "y": 180
+  },
+  "facing=west,style=100": {
+   "model": "alexs_graves:block/grave/ossuary_wall",
+   "y": 270
+  },
+  "facing=north,style=101": {
+   "model": "alexs_graves:block/grave/brazier_grave"
+  },
+  "facing=east,style=101": {
+   "model": "alexs_graves:block/grave/brazier_grave",
+   "y": 90
+  },
+  "facing=south,style=101": {
+   "model": "alexs_graves:block/grave/brazier_grave",
+   "y": 180
+  },
+  "facing=west,style=101": {
+   "model": "alexs_graves:block/grave/brazier_grave",
+   "y": 270
+  },
+  "facing=north,style=102": {
+   "model": "alexs_graves:block/grave/urn_shrine"
+  },
+  "facing=east,style=102": {
+   "model": "alexs_graves:block/grave/urn_shrine",
+   "y": 90
+  },
+  "facing=south,style=102": {
+   "model": "alexs_graves:block/grave/urn_shrine",
+   "y": 180
+  },
+  "facing=west,style=102": {
+   "model": "alexs_graves:block/grave/urn_shrine",
+   "y": 270
+  },
+  "facing=north,style=103": {
+   "model": "alexs_graves:block/grave/raven_perch"
+  },
+  "facing=east,style=103": {
+   "model": "alexs_graves:block/grave/raven_perch",
+   "y": 90
+  },
+  "facing=south,style=103": {
+   "model": "alexs_graves:block/grave/raven_perch",
+   "y": 180
+  },
+  "facing=west,style=103": {
+   "model": "alexs_graves:block/grave/raven_perch",
+   "y": 270
+  },
+  "facing=north,style=104": {
+   "model": "alexs_graves:block/grave/gallows"
+  },
+  "facing=east,style=104": {
+   "model": "alexs_graves:block/grave/gallows",
+   "y": 90
+  },
+  "facing=south,style=104": {
+   "model": "alexs_graves:block/grave/gallows",
+   "y": 180
+  },
+  "facing=west,style=104": {
+   "model": "alexs_graves:block/grave/gallows",
+   "y": 270
+  },
+  "facing=north,style=105": {
+   "model": "alexs_graves:block/grave/mushroom_grave"
+  },
+  "facing=east,style=105": {
+   "model": "alexs_graves:block/grave/mushroom_grave",
+   "y": 90
+  },
+  "facing=south,style=105": {
+   "model": "alexs_graves:block/grave/mushroom_grave",
+   "y": 180
+  },
+  "facing=west,style=105": {
+   "model": "alexs_graves:block/grave/mushroom_grave",
+   "y": 270
+  },
+  "facing=north,style=106": {
+   "model": "alexs_graves:block/grave/pedestal_grave"
+  },
+  "facing=east,style=106": {
+   "model": "alexs_graves:block/grave/pedestal_grave",
+   "y": 90
+  },
+  "facing=south,style=106": {
+   "model": "alexs_graves:block/grave/pedestal_grave",
+   "y": 180
+  },
+  "facing=west,style=106": {
+   "model": "alexs_graves:block/grave/pedestal_grave",
+   "y": 270
+  },
+  "facing=north,style=107": {
+   "model": "alexs_graves:block/grave/bone_staff"
+  },
+  "facing=east,style=107": {
+   "model": "alexs_graves:block/grave/bone_staff",
+   "y": 90
+  },
+  "facing=south,style=107": {
+   "model": "alexs_graves:block/grave/bone_staff",
+   "y": 180
+  },
+  "facing=west,style=107": {
+   "model": "alexs_graves:block/grave/bone_staff",
+   "y": 270
+  },
+  "facing=north,style=108": {
+   "model": "alexs_graves:block/grave/crypt_stairs"
+  },
+  "facing=east,style=108": {
+   "model": "alexs_graves:block/grave/crypt_stairs",
+   "y": 90
+  },
+  "facing=south,style=108": {
+   "model": "alexs_graves:block/grave/crypt_stairs",
+   "y": 180
+  },
+  "facing=west,style=108": {
+   "model": "alexs_graves:block/grave/crypt_stairs",
+   "y": 270
+  },
+  "facing=north,style=109": {
+   "model": "alexs_graves:block/grave/wither_bones"
+  },
+  "facing=east,style=109": {
+   "model": "alexs_graves:block/grave/wither_bones",
+   "y": 90
+  },
+  "facing=south,style=109": {
+   "model": "alexs_graves:block/grave/wither_bones",
+   "y": 180
+  },
+  "facing=west,style=109": {
+   "model": "alexs_graves:block/grave/wither_bones",
+   "y": 270
   }
  }
 }

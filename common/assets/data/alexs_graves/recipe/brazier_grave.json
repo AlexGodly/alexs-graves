@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "F F",
+  "IBI",
+  "SSS"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:soul_campfire"
+  },
+  "I": {
+   "item": "minecraft:iron_bars"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:stone_bricks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:brazier_grave",
+  "count": 1
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_styles",
+ "pattern": [
+  "W W",
+  "BBB",
+  "SSS"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:wither_skeleton_skull"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:soul_soil"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:wither_bones",
+  "count": 1
+ }
+}

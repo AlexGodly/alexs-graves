@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/grave/wither_bones"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/grave/wither_bones",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/grave/wither_bones",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/grave/wither_bones",
+   "y": 270
+  }
+ }
+}

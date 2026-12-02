@@ -20,6 +20,8 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     public int look;
     /** The craftable corpse this came from (-1 = none), restored with a bone. */
     public int original = -1;
+    /** CorpseSize ordinal. */
+    public int size = 1;
 
     public SkinCorpseBlockEntity(BlockPos pos, BlockState state) {
         super(Graves.SKIN_CORPSE_BE.get(), pos, state);
@@ -46,6 +48,7 @@ public class SkinCorpseBlockEntity extends BlockEntity {
         super.saveAdditional(tag, reg);
         tag.putInt("look", look);
         tag.putInt("original", original);
+        tag.putInt("size", size);
         if (profile != null) {
             ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, profile).result().ifPresent(p -> tag.put("profile", p));
         }
@@ -56,6 +59,7 @@ public class SkinCorpseBlockEntity extends BlockEntity {
         super.loadAdditional(tag, reg);
         look = tag.getInt("look");
         original = tag.contains("original") ? tag.getInt("original") : -1;
+        size = tag.contains("size") ? tag.getInt("size") : 1;
         profile = tag.contains("profile") ? ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get("profile")).result().orElse(null) : null;
     }
 

@@ -242,7 +242,8 @@
  "itemGroup.alexs_graves.corpses": "Alex's Graves: Corpses",
  "key.alexs_graves.menu": "Open graves menu",
  "key.categories.alexs_graves": "Alex's Graves",
- "tooltip.alexs_graves.skin": "Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to normal.",
+ "tooltip.alexs_graves.corpse": "Empty hand: change size. Player head, name tag or sneak + empty hand: wear a player skin.",
+ "tooltip.alexs_graves.skin": "Empty hand: size. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to normal.",
  "tooltip.alexs_graves.style": "Right-click in the air to make this your grave style",
  "tooltip.alexs_graves.theme": "Theme: %s"
 }

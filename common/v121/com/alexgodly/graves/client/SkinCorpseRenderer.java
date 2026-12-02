@@ -57,6 +57,8 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
         ps.mulPose(Axis.YP.rotationDegrees(-(f.toYRot() + 180f)));
+        float k = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.size))].scale;
+        ps.scale(k, k, k);
         switch (block.pose) {
             case 0, 1 -> {
                 boolean up = block.pose == 0;

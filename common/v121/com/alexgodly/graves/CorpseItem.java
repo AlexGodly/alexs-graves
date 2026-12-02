@@ -46,5 +46,6 @@ public class CorpseItem extends BlockItem implements Themed {
         String t = GraveStyles.THEMES[theme()];
         lines.add(Component.translatable("tooltip.alexs_graves.theme", t.equals("aether") ? "Sky" : Character.toUpperCase(t.charAt(0)) + t.substring(1))
                 .withStyle(ChatFormatting.DARK_PURPLE));
+        lines.add(Component.translatable("tooltip.alexs_graves.corpse").withStyle(ChatFormatting.GRAY));
     }
 }

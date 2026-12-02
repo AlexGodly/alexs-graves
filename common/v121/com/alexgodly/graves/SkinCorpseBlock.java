@@ -85,7 +85,8 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
         }
         if (stack.is(Items.BONE) && be.original >= 0 && be.original < CorpseStyles.COUNT) {
             if (!level.isClientSide) {
-                level.setBlock(pos, Graves.CORPSE_BLOCKS.get(be.original).get().defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
+                level.setBlock(pos, Graves.CORPSE_BLOCKS.get(be.original).get().defaultBlockState().setValue(FACING, state.getValue(FACING))
+                        .setValue(CorpseBlock.SIZE, CorpseSize.values()[Math.max(0, Math.min(2, be.size))]), 3);
             }
             return done(level, pos, player, "Back to normal.");
         }
@@ -101,7 +102,15 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!player.isShiftKeyDown() || !(level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be)) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be)) return InteractionResult.PASS;
+        if (!player.isShiftKeyDown()) {
+            if (!level.isClientSide) {
+                be.size = (be.size + 1) % 3;
+                be.sync();
+                player.displayClientMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!level.isClientSide) {
             be.setProfile(new ResolvableProfile(player.getGameProfile()));
             player.displayClientMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY), true);

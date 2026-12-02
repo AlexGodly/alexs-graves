@@ -73,6 +73,19 @@ class Model:
     def box(self, x1, y1, z1, x2, y2, z2, tex, faces=FACES, rot=None, uv=None, shade=True):
         a = (min(x1, x2), min(y1, y2), min(z1, z2))
         b = (max(x1, x2), max(y1, y2), max(z1, z2))
+        if uv is None:
+            # Longer than a block: split at block borders so the texture repeats like real blocks instead of squashing.
+            for ax, (lo, hi) in enumerate(zip(a, b)):
+                if hi - lo > 16.001:
+                    cuts = [lo] + [c for c in range(int(math.floor(lo / 16)) * 16 + 16, int(math.ceil(hi)), 16) if lo < c < hi] + [hi]
+                    low_face, high_face = 'wdn'[ax], 'eus'[ax]
+                    last = None
+                    for i in range(len(cuts) - 1):
+                        na, nb = list(a), list(b)
+                        na[ax], nb[ax] = cuts[i], cuts[i + 1]
+                        fs = ''.join(f for f in faces if not ((f == low_face and i > 0) or (f == high_face and i < len(cuts) - 2)))
+                        last = self.box(*na, *nb, tex, faces=fs, rot=rot, uv=None, shade=shade)
+                    return last
         fs = {}
         for f in faces:
             if isinstance(tex, dict):
@@ -118,6 +131,7 @@ class Model:
         """Lift flat decals (carvings, blood, moss) 0.05px off the surface behind them so they never flicker."""
         axis_of = {'n': (2, -1), 's': (2, 1), 'w': (0, -1), 'e': (0, 1), 'd': (1, -1), 'u': (1, 1)}
         solids = [e for e in self.elements if all(abs(e['from'][i] - e['to'][i]) > 1e-6 for i in range(3))]
+        layers = {}
         for el in self.elements:
             if len(el['faces']) != 1:
                 continue
@@ -135,11 +149,37 @@ class Model:
                 if -1e-6 <= d < 0.05:
                     best = face
             if best is not None:
-                nv = best + 0.05 * sign
+                layer_key = (ax, sign, round(best, 3), el.get('rot'))
+                layers[layer_key] = layers.get(layer_key, 0) + 1
+                nv = best + 0.05 * layers[layer_key] * sign
                 a, b = list(el['from']), list(el['to'])
                 a[ax] = b[ax] = nv
                 el['from'], el['to'] = tuple(a), tuple(b)
         return self
+
+    def scaled(self, k):
+        """A copy scaled around the bottom centre (8, 0, 8), shrunk if needed to stay inside the model limits."""
+        b = self.bounds()
+        limit = k
+        for v, c in ((b[0], 8), (b[2], 8)):
+            if v < c and k * (v - c) + c < -16:
+                limit = min(limit, (c + 16) / (c - v))
+        for v, c in ((b[3], 8), (b[5], 8)):
+            if v > c and k * (v - c) + c > 32:
+                limit = min(limit, (32 - c) / (v - c))
+        if b[4] * k > 32:
+            limit = min(limit, 32 / b[4])
+        k = limit
+        out = Model()
+        out.particle = self.particle
+        f = lambda p: (8 + (p[0] - 8) * k, p[1] * k, 8 + (p[2] - 8) * k)
+        for el in self.elements:
+            e = dict(el)
+            e['from'], e['to'] = f(el['from']), f(el['to'])
+            if 'rot' in el:
+                e['rot'] = (el['rot'][0], el['rot'][1], f(el['rot'][2]))
+            out.elements.append(e)
+        return out
 
     # ---- export ----------------------------------------------------------
     def to_json(self):

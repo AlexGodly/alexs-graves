@@ -107,9 +107,18 @@ def main():
                   assert os.path.exists(models.tex_file(t)), (k, t)
                   assert all(0 <= v <= 16 for v in uv), (k, t, uv)
           write(os.path.join(A, 'models', 'block', cat, k + '.json'), m.to_json())
-          # decoration block
-          write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
-              'facing=' + f: dict({'model': 'alexs_graves:block/%s/' % cat + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
+          if cat == 'corpse':
+              variants = {}
+              for size, scale in (('small', 0.7), ('normal', 1.0), ('large', 1.3)):
+                  name = k if size == 'normal' else k + '_' + size
+                  if size != 'normal':
+                      write(os.path.join(A, 'models', 'block', cat, name + '.json'), m.scaled(scale).to_json())
+                  for f, r in ROT.items():
+                      variants['facing=%s,size=%s' % (f, size)] = dict({'model': 'alexs_graves:block/corpse/' + name}, **({'y': r} if r else {}))
+              write(os.path.join(A, 'blockstates', k + '.json'), {'variants': variants})
+          else:
+              write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
+                  'facing=' + f: dict({'model': 'alexs_graves:block/%s/' % cat + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
           write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/%s/' % cat + k, 'display': {
               'gui': {'rotation': [30, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.5, 0.5, 0.5] if cat == 'grave' else [0.36, 0.36, 0.36]},
               'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
@@ -222,7 +231,8 @@ def main():
                 'functions': [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:profile']}]}],
                 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
         keys.append(k)
-    lang['tooltip.alexs_graves.skin'] = 'Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to normal.'
+    lang['tooltip.alexs_graves.skin'] = 'Empty hand: size. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to normal.'
+    lang['tooltip.alexs_graves.corpse'] = 'Empty hand: change size. Player head, name tag or sneak + empty hand: wear a player skin.'
     write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))
           if os.path.exists(os.path.join(A, 'models', 'item', 'sealed_grave.json')) else {'parent': 'minecraft:item/generated'})
     write(os.path.join(A, 'models', 'item', 'random_grave.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_grave'}})

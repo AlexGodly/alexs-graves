@@ -16,14 +16,21 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** A decorative corpse. Feet point the way the player was looking when placing it. */
 public class CorpseBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<CorpseBlock> CODEC = simpleCodec(p -> new CorpseBlock(p, 0));
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<CorpseSize> SIZE =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("size", CorpseSize.class);
     public final int corpse;
-    private final VoxelShape[] shapes = new VoxelShape[4];
+    private final VoxelShape[][] shapes = new VoxelShape[3][4];
 
     public CorpseBlock(Properties props, int corpse) {
         super(props);
         this.corpse = corpse;
-        for (Direction d : Direction.Plane.HORIZONTAL) shapes[d.get2DDataValue()] = StylePicker.rotated(CorpseStyles.SHAPE[corpse], d);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        for (CorpseSize size : CorpseSize.values()) {
+            double[] s = CorpseStyles.SHAPE[corpse];
+            float k = size.scale;
+            double[] sc = {clamp(8 + (s[0] - 8) * k), 0, clamp(8 + (s[2] - 8) * k), clamp(8 + (s[3] - 8) * k), clamp(s[4] * k), clamp(8 + (s[5] - 8) * k)};
+            for (Direction d : Direction.Plane.HORIZONTAL) shapes[size.ordinal()][d.get2DDataValue()] = StylePicker.rotated(sc, d);
+        }
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIZE, CorpseSize.NORMAL));
     }
 
     @Override
@@ -33,7 +40,7 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, SIZE);
     }
 
     @Override
@@ -54,7 +61,15 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
     @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
-        if (!player.isShiftKeyDown() || CorpseStyles.SKIN_POSE[corpse] < 0) return net.minecraft.world.InteractionResult.PASS;
+        if (!player.isShiftKeyDown()) {
+            if (!level.isClientSide) {
+                CorpseSize next = state.getValue(SIZE).next();
+                level.setBlock(pos, state.setValue(SIZE, next), 3);
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Size: " + next.label()).withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (CorpseStyles.SKIN_POSE[corpse] < 0) return net.minecraft.world.InteractionResult.PASS;
         if (!level.isClientSide) toSkin(level, pos, state, new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()), player);
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -66,6 +81,7 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
         level.setBlock(pos, target.defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
         if (level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be) {
             be.original = corpse;
+            be.size = state.getValue(SIZE).ordinal();
             be.look = CorpseStyles.KEYS[corpse].contains("rotting") ? 2 : 0;
             be.setProfile(p);
         }
@@ -83,6 +99,10 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return shapes[state.getValue(FACING).get2DDataValue()];
+        return shapes[state.getValue(SIZE).ordinal()][state.getValue(FACING).get2DDataValue()];
+    }
+
+    private static double clamp(double v) {
+        return Math.max(0, Math.min(16, v));
     }
 }

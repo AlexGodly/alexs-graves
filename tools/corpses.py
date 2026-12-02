@@ -5,7 +5,7 @@
 Order matters (saved in worlds): only add at the end.
 """
 from models import Model
-from styles import R, chain, plant, blood_pool, rubble
+from styles import R, chain, plant, blood_pool, rubble, skull as draw_skull
 
 CORPSES = []
 
@@ -249,7 +249,7 @@ def bones(m, B, pose, tex='ag:bone', skull=None, wall=15.5):
             base = 2 + B.ll
             top = base + B.th
             zc = 8
-        m.box(8 - n / 2, top, zc - n / 2, 8 + n / 2, top + n, zc + n / 2, sk, uv=suv, rot=('x', -22.5, (8, top, zc)))
+        draw_skull(m, 8 - n / 2, top, zc - n / 2, tex=sk if 'wither' in sk else 'ag:skull', rot=('x', -22.5, (8, top, zc)), size=n)
         m.box(8 - bw / 2, base, zc - bw / 2, 8 + bw / 2, top, zc + bw / 2, tex)
         for k in range(4):
             y = top - 1.5 - k * (B.th * 0.17)

@@ -42,26 +42,47 @@ def headstone(m, tex, x1=3, x2=13, y=1, h=11, z1=10, z2=12, steps=2, rot=None):
         m.box(x1 + i, y + h, z1, x2 - i, y + h + i, z2, tex, rot=rot)
 
 
-def skull(m, x, y, z, small=False, tex='ag:skull', rot=None):
-    """A real skull shape facing north: rounded cranium, two deep eye sockets, a nose hole and a jaw with teeth.
-    Takes a 6x6x6 space (4x4x4 when small) starting at x, y, z."""
+def skull(m, x, y, z, small=False, tex='ag:skull', rot=None, size=None):
+    """A detailed skull facing north: domed cranium with sutures, brow ridges, deep eye sockets, a shaped nose hole,
+    cheekbones, an upper jaw with separate teeth and a lower jaw. Takes a 6x6x6 space (4x4x4 when small)."""
     wither = 'wither' in tex
-    bone = 'ag:wither_bone' if wither else 'ag:bone'
-    teeth = 'ag:wither_teeth' if wither else 'ag:teeth'
+    bone = 'ag:wither_skull_bone' if wither else 'ag:skull_bone'
+    tooth = 'ag:wither_tooth' if wither else 'ag:tooth'
     dark = 'black_concrete' if wither else 'ag:skull_dark'
-    k = 4 / 6 if small else 1.0
+    k = size / 6 if size else (4 / 6 if small else 1.0)
 
-    def b(x1, y1, z1, x2, y2, z2, t, faces='nsewud'):
-        m.box(x + x1 * k, y + y1 * k, z + z1 * k, x + x2 * k, y + y2 * k, z + z2 * k, t, faces=faces, rot=rot)
+    def b(x1, y1, z1, x2, y2, z2, t):
+        m.box(x + x1 * k, y + y1 * k, z + z1 * k, x + x2 * k, y + y2 * k, z + z2 * k, t, rot=rot)
 
-    b(0, 1.6, 1, 6, 6, 6, {'n': dark, 'side': bone, 'top': bone, 'bottom': bone})   # cranium, dark behind the sockets
-    b(0.5, 6, 1.5, 5.5, 6.6, 5.5, bone)                                            # rounded crown
-    b(0.5, 1, 3, 5.5, 1.6, 6, bone)                                                # base of the skull
-    for (x1, y1, x2, y2) in ((0, 4.2, 6, 6), (0, 1.6, 0.75, 4.2), (5.25, 1.6, 6, 4.2), (2.6, 2.6, 3.4, 4.2),
-                             (0.75, 1.6, 2.6, 2.6), (3.4, 1.6, 5.25, 2.6)):
-        b(x1, y1, 0, x2, y2, 1, bone)                                              # face around the holes
-    b(1.2, 0.8, 0, 4.8, 1.6, 2, {'n': teeth, 'side': bone, 'top': bone, 'bottom': bone})   # upper teeth
-    b(1.4, 0, 0.3, 4.6, 0.7, 2.6, {'n': teeth, 'side': bone, 'top': bone, 'bottom': bone}) # jaw
+    b(0.5, 2, 1.5, 5.5, 6, 6, bone)            # back of the cranium
+    b(0, 2.5, 1.6, 6, 5.5, 5.6, bone)          # widest part, over the ears
+    b(1, 6, 2, 5, 6.6, 5.5, bone)              # dome
+    b(0.75, 2.0, 1.2, 5.25, 4.3, 1.6, dark)    # inside of the eye sockets and nose
+    b(0.5, 4.3, 0.6, 5.5, 6, 1.6, bone)        # forehead
+    b(0.6, 4.3, 0.35, 2.7, 4.75, 1.0, bone)    # brow ridges
+    b(3.3, 4.3, 0.35, 5.4, 4.75, 1.0, bone)
+    b(0.3, 2.3, 0.6, 0.85, 4.3, 1.6, bone)     # socket rims
+    b(5.15, 2.3, 0.6, 5.7, 4.3, 1.6, bone)
+    b(2.7, 2.9, 0.6, 3.3, 4.3, 1.5, bone)      # bridge of the nose
+    b(0.85, 2.3, 0.7, 2.4, 2.9, 1.6, bone)     # under the eyes
+    b(3.6, 2.3, 0.7, 5.15, 2.9, 1.6, bone)
+    b(2.4, 2.0, 0.6, 2.6, 2.9, 1.2, bone)      # sides of the nose hole
+    b(3.4, 2.0, 0.6, 3.6, 2.9, 1.2, bone)
+    b(0.85, 2.0, 0.7, 2.4, 2.3, 1.6, bone)
+    b(3.6, 2.0, 0.7, 5.15, 2.3, 1.6, bone)
+    b(0.2, 1.8, 0.9, 2.4, 2.3, 1.8, bone)      # cheekbones
+    b(3.6, 1.8, 0.9, 5.8, 2.3, 1.8, bone)
+    b(-0.1, 1.8, 1.8, 0.5, 2.4, 4, bone)       # cheek arches
+    b(5.5, 1.8, 1.8, 6.1, 2.4, 4, bone)
+    b(1.3, 1.2, 0.6, 4.7, 2.0, 2.5, bone)      # upper jaw
+    b(1, 1.2, 2.5, 5, 2.0, 6, bone)            # base of the skull
+    for i in range(6):                          # upper teeth
+        b(1.45 + i * 0.53, 0.8, 0.55, 1.9 + i * 0.53, 1.25, 0.95, tooth)
+    b(1.4, 0.0, 0.8, 4.6, 0.6, 2.8, bone)      # lower jaw
+    b(1.0, 0.0, 2.4, 1.5, 1.8, 3.6, bone)      # jaw hinges
+    b(4.5, 0.0, 2.4, 5.0, 1.8, 3.6, bone)
+    for i in range(5):                          # lower teeth
+        b(1.7 + i * 0.53, 0.6, 0.85, 2.15 + i * 0.53, 0.95, 1.2, tooth)
 
 
 def candle(m, x, z, y=0, h=4, color='', lit=True):
@@ -246,8 +267,8 @@ def _(m):
     for (x1, y1, x2, y2) in ((4, 11, 6.5, 12), (9.5, 11, 12, 12), (4, 19, 6.5, 20), (9.5, 19, 12, 20),
                              (3, 12, 4, 14), (12, 12, 13, 14), (3, 17, 4, 19), (12, 17, 13, 19)):
         m.box(x1, y1, 10.3, x2, y2, 11.7, 'stone')
-    engrave(m, 'rune', 8, 5, 9.99)
-    engrave(m, 'cross', 8, 12, 9.99)
+    engrave(m, 'rune', 8, 4.5, 9.99)
+    engrave(m, 'cross', 8, 14.5, 9.99)
 
 
 @style('stone_angel', 'Stone Angel', 'overworld', R('FCF| C |BSB', {'F': 'feather', 'C': 'calcite', 'B': 'bone', 'S': 'stone_bricks'}))
@@ -385,7 +406,7 @@ def _(m):
     rubble(m, [(9, 1, 3), (2, 5, 2.5), (11, 12, 2.5)], 'sandstone')
     m.box(12.5, 1, 4, 14.5, 9, 6, {'side': 'cactus_side', 'top': 'cactus_top'}, uv={'side': [1, 1, 3, 9], 'u': [1, 1, 3, 3]})
     m.box(14.5, 4, 4.5, 15.5, 5, 5.5, 'cactus_side', uv=[1, 1, 2, 2])
-    m.box(14.5, 5, 4.5, 15.5, 7, 5.5, 'cactus_side', uv=[1, 1, 2, 3])
+    m.box(14.5, 5, 4.5, 15.5, 7, 5.5, 'cactus_side', uv={'side': [1, 1, 2, 3], 'u': [1, 1, 2, 2], 'd': [1, 1, 2, 2]})
     plant(m, 3, 12.5, 'dead_bush', 6, 7, 1.2)
     skull(m, 3, 1, 3, small=True, rot=('y', 22.5, (5, 1, 5)))
 
@@ -561,7 +582,7 @@ def _(m):
     m.box(5, 2, 8, 11, 12, 12, 'exposed_copper')
     m.box(2, 12, 7, 14, 13, 13, 'oxidized_cut_copper')
     m.box(3, 13, 8, 13, 18, 11, 'oxidized_chiseled_copper')
-    m.box(7.5, 18, 9, 8.5, 23, 10, 'lightning_rod', uv=[0, 4, 1, 9])
+    m.box(7.5, 18, 9, 8.5, 23, 10, 'lightning_rod', uv={'side': [0, 4, 1, 9], 'u': [0, 4, 1, 5], 'd': [0, 4, 1, 5]})
     m.box(7, 23, 8.5, 9, 25, 10.5, 'lightning_rod', uv=[0, 0, 2, 2])
     engrave(m, 'rip', 8, 6, 7.99, 'ag:engrave_light')
 
@@ -816,8 +837,8 @@ def _(m):
         o = 8 - s / 2
         m.box(o, y, o, o + s, y + (3 if s == 8 else 1.5), o + s, 'dragon_egg')
     for (x, z) in ((1.5, 1.5), (13.5, 1.5), (1.5, 13.5), (13.5, 13.5)):
-        m.box(x, 3, z, x + 1, 13, z + 1, 'end_rod', uv=[0, 0, 1, 10])
-        m.box(x - 0.5, 3, z - 0.5, x + 1.5, 4, z + 1.5, 'end_rod', uv=[2, 2, 4, 3])
+        m.box(x, 3, z, x + 1, 13, z + 1, 'end_rod', uv={'side': [0, 0, 1, 10], 'u': [0, 0, 1, 1], 'd': [0, 0, 1, 1]})
+        m.box(x - 0.5, 3, z - 0.5, x + 1.5, 4, z + 1.5, 'end_rod', uv={'side': [2, 2, 4, 3], 'u': [2, 0, 4, 2], 'd': [2, 0, 4, 2]})
     engrave(m, 'star', 8, 0.5, 0.99, 'ag:engrave_glow')
 
 
@@ -1095,9 +1116,9 @@ def _(m):
     mound(m, 'podzol_top', 2, 1, 14, 14, 1.2, side='rooted_dirt')
     headstone(m, 'stone', 3, 13, 1, 9, 10, 12, 0)
     engrave(m, 'rip', 8, 4.5, 9.99)
-    m.box(4, 10, 7, 12, 18, 15, {'n': 'jack_o_lantern', 'side': 'pumpkin_side', 'top': 'pumpkin_top'},
-          uv={'n': [0, 0, 16, 16], 'side': [4, 4, 12, 12], 'u': [4, 4, 12, 12]})
-    m.box(7.5, 18, 10.5, 8.5, 20, 11.5, 'oak_log')
+    m.box(3, 10, 6, 13, 20, 16, {'n': 'jack_o_lantern', 'side': 'pumpkin_side', 'top': 'pumpkin_top'},
+          uv={'n': [3, 3, 13, 13], 'side': [3, 3, 13, 13], 'u': [3, 3, 13, 13]})
+    m.box(7.5, 20, 10.5, 8.5, 22, 11.5, 'oak_log')
     m.box(3, 1, 2, 7, 5, 6, {'side': 'pumpkin_side', 'top': 'pumpkin_top'}, uv={'side': [6, 6, 10, 10], 'u': [6, 6, 10, 10]})
     m.box(10, 1, 3, 13, 4, 6, {'side': 'pumpkin_side', 'top': 'pumpkin_top'}, uv={'side': [6, 6, 9, 9], 'u': [6, 6, 9, 9]})
 
@@ -1107,12 +1128,13 @@ def _(m):
     mound(m, 'coarse_dirt', 2, 1, 14, 14, 1.2, top='podzol_top')
     headstone(m, 'mossy_stone_bricks', 3, 13, 1, 9, 11, 13, 2)
     engrave(m, 'rip', 8, 5, 10.99)
-    m.box(4, 8, 4, 12, 15, 9, 'ag:ghost', uv={'n': [0, 0, 8, 7], 'side': [8, 4, 13, 11], 'u': [8, 8, 16, 13], 's': [8, 4, 16, 11], 'd': [8, 8, 16, 13]}, shade=False)
-    m.box(4.5, 15, 4.5, 11.5, 16.5, 8.5, 'ag:ghost', uv=[8, 9, 15, 10.5], shade=False)
+    m.box(4, 8, 4, 12, 15, 9, {'n': 'ag:ghost', 'side': 'ag:white_cloud', 'top': 'ag:white_cloud', 'bottom': 'ag:white_cloud'},
+          uv={'n': [0, 0, 8, 7], 'e': [0, 0, 5, 7], 'w': [0, 0, 5, 7], 's': [0, 0, 8, 7], 'u': [0, 0, 8, 5], 'd': [0, 0, 8, 5]}, shade=False)
+    m.box(4.5, 15, 4.5, 11.5, 16.5, 8.5, 'ag:white_cloud', shade=False)
     for i, x in enumerate((4, 6.5, 9)):
-        m.box(x, 5 + (i % 2), 5, x + 3, 8, 8, 'ag:ghost', uv=[9, 9, 12, 12], shade=False)
-    m.box(1.5, 10, 5.5, 4, 11.5, 7, 'ag:ghost', uv=[9, 9, 11.5, 10.5], shade=False, rot=('z', 22.5, (4, 10.5, 6)))
-    m.box(12, 10, 5.5, 14.5, 11.5, 7, 'ag:ghost', uv=[9, 9, 11.5, 10.5], shade=False, rot=('z', -22.5, (12, 10.5, 6)))
+        m.box(x, 5 + (i % 2), 5, x + 3, 8, 8, 'ag:white_cloud', shade=False)
+    m.box(1.5, 10, 5.5, 4, 11.5, 7, 'ag:white_cloud', shade=False, rot=('z', 22.5, (4, 10.5, 6)))
+    m.box(12, 10, 5.5, 14.5, 11.5, 7, 'ag:white_cloud', shade=False, rot=('z', -22.5, (12, 10.5, 6)))
 
 
 @style('witchs_grave', "Witch's Grave", 'spooky', R('PHP|CBC|SSS', {'P': 'purple_wool', 'H': 'cauldron', 'C': 'black_wool', 'B': 'bone', 'S': 'stone_bricks'}), light=6)
@@ -1153,15 +1175,16 @@ def _(m):
     mound(m, 'coarse_dirt', 3, 3, 13, 14, 1, top='rooted_dirt')
     m.box(7.5, 0, 10, 8.5, 9, 11, 'stripped_spruce_log')
     m.box(5, 9, 8.5, 11, 17, 12.5, 'ag:rags')
-    m.box(5, 9, 8.4, 11, 11, 12.6, 'hay_block_side', uv=[0, 0, 6, 2])
+    m.box(5, 9, 8.4, 11, 11, 12.6, 'hay_block_side')
     m.box(0, 14, 9.5, 16, 15, 11, 'stripped_spruce_log')
     m.box(0.5, 13, 9, 4, 15.5, 11.5, 'ag:rags')
     m.box(12, 13, 9, 15.5, 15.5, 11.5, 'ag:rags')
-    m.box(-0.5, 12, 9.5, 0.5, 15, 11, 'hay_block_side', uv=[0, 0, 1, 3])
-    m.box(15.5, 12, 9.5, 16.5, 15, 11, 'hay_block_side', uv=[0, 0, 1, 3])
-    m.box(5, 17, 7.5, 11, 23, 13.5, {'n': 'carved_pumpkin', 'side': 'pumpkin_side', 'top': 'pumpkin_top'}, uv={'n': [1, 1, 15, 15], 'side': [5, 5, 11, 11], 'u': [5, 5, 11, 11]})
-    m.box(4, 23, 7, 12, 23.8, 14, 'brown_wool')
-    m.box(6, 23.8, 9, 10, 26, 12, 'brown_wool')
+    m.box(-0.5, 12, 9.5, 0.5, 15, 11, 'hay_block_side')
+    m.box(15.5, 12, 9.5, 16.5, 15, 11, 'hay_block_side')
+    m.box(3.5, 17, 6, 12.5, 26, 15, {'n': 'carved_pumpkin', 'side': 'pumpkin_side', 'top': 'pumpkin_top'},
+          uv={'n': [3.5, 3.5, 12.5, 12.5], 'side': [3.5, 3.5, 12.5, 12.5], 'u': [3.5, 3.5, 12.5, 12.5]})
+    m.box(2.5, 26, 5, 13.5, 26.8, 16, 'brown_wool')
+    m.box(5, 26.8, 8, 11, 29, 13, 'brown_wool')
 
 
 @style('hollow_tree', 'Hollow Tree', 'spooky', R(' L |LBL|DLD', {'L': 'dark_oak_log', 'B': 'bone', 'D': 'coarse_dirt'}), light=8)
@@ -1412,7 +1435,7 @@ def _(m):
     m.box(3, 0, 5, 13, 5, 13, 'smooth_stone')
     m.box(2.5, 5, 4.5, 13.5, 6, 13.5, 'polished_andesite')
     m.box(5.5, 6, 6.5, 10.5, 12, 11.5, 'terracotta')
-    m.box(5, 7.5, 6, 11, 10, 12, 'orange_glazed_terracotta', uv=[0, 0, 6, 2.5])
+    m.box(5, 7.5, 6, 11, 10, 12, 'orange_glazed_terracotta', uv={'side': [0, 0, 6, 2.5], 'u': [0, 0, 6, 6], 'd': [0, 0, 6, 6]})
     m.box(6.5, 12, 7.5, 9.5, 13, 10.5, 'terracotta')
     m.box(6, 13, 7, 10, 14, 11, 'terracotta')
     for (x, z) in ((1, 1), (12, 1.5)):
@@ -1504,7 +1527,7 @@ def _(m):
 def _(m):
     m.box(1, 0, 1, 15, 1, 15, 'soul_soil')
     for i, (x, z, a) in enumerate(((2, 4, 22.5), (6, 7, -22.5), (3, 10, 45), (9, 3, 0), (8, 11, 22.5), (11, 6, -45))):
-        m.box(x, 1 + (i % 2), z, x + 6, 2 + (i % 2), z + 1, 'ag:wither_skull', uv=[6, 6, 12, 7], rot=('y', a, (x + 3, 1, z)) if a else None)
+        m.box(x, 1 + (i % 2), z, x + 6, 2 + (i % 2), z + 1, 'ag:wither_bone', rot=('y', a, (x + 3, 1, z)) if a else None)
     skull(m, 5, 1, 4, tex='ag:wither_skull')
     skull(m, 9.5, 2, 9, small=True, tex='ag:wither_skull', rot=('y', -22.5, (11.5, 2, 11)))
 

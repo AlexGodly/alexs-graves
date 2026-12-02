@@ -66,8 +66,7 @@ def sarcophagus(m, open_, stone, trim, carving=None, lining='black_wool', z1=-6,
         if carving == 'ag:crack':
             m.box(x1 + 2, 2, z1 - 0.01, x2 - 2, h - 1, z1 - 0.01, carving, faces='n', uv=[0, 0, 9, 5])
         else:
-            engrave(m, 'skull', 5, 2.5, z1 - 0.01, carving)
-            engrave(m, 'rip', 10.5, 2.5, z1 - 0.01, carving)
+            engrave(m, 'rip', 8, 2.5, z1 - 0.01, carving)
     rot = ('y', 22.5, (8, h, 8)) if open_ else None
     dx = -6 if open_ else 0
     m.box(x1 - 0.5 + dx, h, z1 - 0.5, x2 + 0.5 + dx, h + 1.5, z2 + 0.5, trim, rot=rot)
@@ -214,7 +213,7 @@ def _(m, o):
 @coffin('end_coffin', 'End Coffin', 'end', 'normal', K('purpur_block', 'end_rod'), light=8)
 def _(m, o):
     def deco(m, y, rot):
-        m.box(7.5, y, -1, 8.5, y + 0.5, 17, 'end_rod', rot=rot, uv=[0, 0, 1, 15])
+        m.box(7.5, y, 0, 8.5, y + 0.5, 15, 'end_rod', rot=rot, uv={'side': [0, 0, 1, 15], 'e': [0, 0, 0.5, 15], 'w': [0, 0, 0.5, 15], 'u': [0, 0, 1, 15], 'd': [0, 0, 1, 15]})
     hex_coffin(m, o, 'purpur_block', 'end_stone_bricks', lining='purple_wool', deco=deco)
 
 

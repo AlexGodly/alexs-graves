@@ -107,7 +107,7 @@ public final class GraveManager {
             be.owner = g.owner;
             be.ownerName = g.ownerName;
             be.profile = new ResolvableProfile(p.getGameProfile());
-            be.corpse = GravesConfig.get().corpseAtGrave;
+            be.corpse = GravesConfig.get().corpseAtGrave && !placeBody(level, g.pos, state, p);
             be.protectedUntil = g.protectedUntil;
             be.sync();
         }
@@ -171,6 +171,28 @@ public final class GraveManager {
             return pos;
         }
         return findSpot(level, p.blockPosition());
+    }
+
+    /**
+     * Lay the player's body (their own skin) as a real block in front of the grave, so anyone can mine and keep it.
+     * Returns false when there is no room; the grave then draws the body itself.
+     */
+    private static boolean placeBody(ServerLevel level, BlockPos grave, BlockState graveState, ServerPlayer p) {
+        if (!GravesConfig.get().corpseAtGrave || Graves.SKIN_CORPSE_BLOCKS.isEmpty()) return false;
+        net.minecraft.core.Direction f = graveState.getValue(GraveBlock.FACING);
+        BlockPos at = grave.relative(f);
+        BlockState here = level.getBlockState(at);
+        if (!(here.isAir() || here.canBeReplaced()) || !level.getFluidState(at).isEmpty()) return false;
+        if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) return false;
+        BlockState body = Graves.SKIN_CORPSE_BLOCKS.get(0).get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, f);
+        level.setBlock(at, body, 3);
+        if (level.getBlockEntity(at) instanceof SkinCorpseBlockEntity be) {
+            be.look = GravesConfig.get().goreLevel > 0 ? 1 : 0;
+            be.setProfile(new net.minecraft.world.item.component.ResolvableProfile(p.getGameProfile()));
+            return true;
+        }
+        return false;
     }
 
     /** Put a block under the grave when it would sit in lava or over nothing. */

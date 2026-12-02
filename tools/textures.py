@@ -333,6 +333,18 @@ def main():
         for y in range(16):
             wt.putpixel((x, y), (20, 20, 22, 255))
     T['wither_teeth'] = wt
+    for name, base, line in (('skull_bone', (226, 218, 190), (176, 166, 140)), ('wither_skull_bone', (66, 68, 70), (34, 34, 36))):
+        sb = noise(base, 8, 773 + len(name))
+        for y in range(16):
+            for x in range(16):
+                c = sb.getpixel((x, y))
+                k = 1.0 - 0.18 * (y / 15)
+                sb.putpixel((x, y), tuple(clamp(v * k) for v in c[:3]) + (255,))
+        for (x, y) in [(7, 0), (8, 1), (7, 2), (8, 3), (7, 4), (3, 2), (4, 3), (5, 3), (10, 3), (11, 3), (12, 2)]:
+            sb.putpixel((x, y), (*line, 255))
+        T[name] = sb
+    T['tooth'] = noise((242, 238, 222), 5, 776)
+    T['wither_tooth'] = noise((96, 98, 100), 5, 777)
     T['skull_dark'] = noise((26, 20, 18), 4, 772)
     T['shackle'] = noise((70, 70, 74), 8, 760)
 

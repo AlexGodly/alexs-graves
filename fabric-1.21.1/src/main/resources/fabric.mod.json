@@ -24,6 +24,7 @@
       "com.alexgodly.graves.fabric.GravesModMenu"
     ]
   },
+  "accessWidener": "alexs_graves.accesswidener",
   "mixins": [
     "alexs_graves.mixins.json"
   ],

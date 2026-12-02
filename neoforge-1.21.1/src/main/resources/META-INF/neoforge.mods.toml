@@ -10,6 +10,9 @@ authors = "Alex Godly"
 logoFile = "assets/alexs_graves/icon.png"
 description = '''Graves that keep every item when you die, with exact slot restore, accessory mod support, protection, sharing and admin tools.'''
 
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
 [[mixins]]
 config = "alexs_graves.mixins.json"
 

@@ -60,6 +60,26 @@ public final class GravesConfig {
     public java.util.List<String> itemsNeverInGraves = new java.util.ArrayList<>();
     /** How many past deaths are kept per player in /graves history. */
     public int historySize = 50;
+    /** Coffins can be crafted from any wood or stone block, modded ones too (8 of the block around a chest, trapped chest, barrel or ladder). */
+    public boolean materialCoffins = true;
+    /** Blocks that can't be made into coffins, for example "minecraft:obsidian". */
+    public java.util.List<String> materialCoffinBlacklist = new java.util.ArrayList<>();
+    /** Players can sleep in coffins (sneak + empty hand). */
+    public boolean coffinSleep = true;
+    /** Sleeping in a coffin skips the night like a bed. */
+    public boolean coffinSkipNight = true;
+    /** Sleeping in a coffin sets your spawn point there. */
+    public boolean coffinSetSpawn = true;
+    /** Vampire mode: sleep in coffins during the day instead, and it skips to night. */
+    public boolean coffinVampire = false;
+    /** The coffin must be open (lid off) before you can lie down in it. */
+    public boolean coffinLidMustBeOpen = false;
+    /** The lid closes over you while you sleep. */
+    public boolean coffinLidCloses = true;
+    /** Which coffins you can sleep in: 0 = all full-size coffins, 1 = only wooden ones, 2 = only stone sarcophagi. */
+    public int coffinSleepKinds = 0;
+    /** Coffins nobody can sleep in, by key, for example "tnt_coffin". */
+    public java.util.List<String> coffinsNoSleep = new java.util.ArrayList<>();
 
     private static Path file() {
         return Graves.configDir.resolve("alexs_graves.json");

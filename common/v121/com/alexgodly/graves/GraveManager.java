@@ -407,6 +407,7 @@ public final class GraveManager {
 
     public static void tick(MinecraftServer server) {
         trackSafeGround(server);
+        CoffinSleep.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         GraveData data = GraveData.get(server);
         long now = now(server);

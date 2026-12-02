@@ -4,14 +4,20 @@ package com.alexgodly.graves;
 
 /** Every coffin and urn, in saved order. Models: assets/alexs_graves/models/block/coffin/<key>(_open).json */
 public final class CoffinStyles {
-    public static final int COUNT = 55;
-    public static final String[] KEYS = {"oak_coffin", "spruce_coffin", "birch_coffin", "jungle_coffin", "acacia_coffin", "dark_oak_coffin", "mangrove_coffin", "cherry_coffin", "bamboo_coffin", "crimson_coffin", "warped_coffin", "oak_casket", "spruce_casket", "birch_casket", "jungle_casket", "acacia_casket", "dark_oak_casket", "cherry_casket", "small_coffin", "pet_coffin", "plain_box_coffin", "cardboard_coffin", "stone_sarcophagus_coffin", "mossy_sarcophagus", "deepslate_sarcophagus", "royal_sarcophagus", "mummy_case", "sandstone_sarcophagus", "nether_coffin", "end_coffin", "sky_coffin", "bloody_coffin", "chained_coffin", "vampire_coffin", "skull_coffin", "bone_coffin", "rotten_coffin", "ice_coffin", "glass_coffin", "iron_coffin", "copper_coffin", "ender_coffin", "pirate_coffin", "knight_coffin", "upright_coffin", "upright_iron_coffin", "small_urn", "glazed_urn", "golden_urn", "soul_urn", "tnt_coffin", "redstone_coffin", "cake_coffin", "gift_coffin", "double_coffin"};
-    public static final String[] NAMES = {"Oak Coffin", "Spruce Coffin", "Birch Coffin", "Jungle Coffin", "Acacia Coffin", "Dark Oak Coffin", "Mangrove Coffin", "Cherry Coffin", "Bamboo Coffin", "Crimson Coffin", "Warped Coffin", "Oak Casket", "Spruce Casket", "Birch Casket", "Jungle Casket", "Acacia Casket", "Dark Oak Casket", "Cherry Casket", "Small Coffin", "Pet Coffin", "Plain Box Coffin", "Cardboard Box", "Stone Sarcophagus", "Mossy Sarcophagus", "Deepslate Sarcophagus", "Royal Sarcophagus", "Mummy Case", "Desert Sarcophagus", "Nether Coffin", "End Coffin", "Sky Coffin", "Bloody Coffin", "Chained Coffin", "Vampire Coffin", "Skull Coffin", "Bone Coffin", "Rotten Coffin", "Ice Coffin", "Glass Coffin", "Iron Coffin", "Copper Coffin", "Ender Coffin", "Pirate's Coffin", "Knight's Coffin", "Standing Coffin", "Iron Standing Coffin", "Small Urn", "Glazed Urn", "Golden Urn", "Soul Urn", "TNT Coffin", "Redstoner's Coffin", "Cake Coffin", "Gift Coffin", "Double Coffin"};
-    public static final int[] THEME = {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 0, 5, 0, 0, 6, 0, 1, 2, 3, 4, 5, 6, 6, 5, 5, 0, 7, 0, 0, 2, 0, 0, 6, 5, 0, 0, 0, 1, 7, 0, 7, 7, 0};
-    public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 8, 6, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 10, 0, 12, 0, 0, 0};
-    public static final int[] GORE = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    public static final int COUNT = 60;
+    public static final String[] KEYS = {"oak_coffin", "spruce_coffin", "birch_coffin", "jungle_coffin", "acacia_coffin", "dark_oak_coffin", "mangrove_coffin", "cherry_coffin", "bamboo_coffin", "crimson_coffin", "warped_coffin", "oak_casket", "spruce_casket", "birch_casket", "jungle_casket", "acacia_casket", "dark_oak_casket", "cherry_casket", "small_coffin", "pet_coffin", "plain_box_coffin", "cardboard_coffin", "stone_sarcophagus_coffin", "mossy_sarcophagus", "deepslate_sarcophagus", "royal_sarcophagus", "mummy_case", "sandstone_sarcophagus", "nether_coffin", "end_coffin", "sky_coffin", "bloody_coffin", "chained_coffin", "vampire_coffin", "skull_coffin", "bone_coffin", "rotten_coffin", "ice_coffin", "glass_coffin", "iron_coffin", "copper_coffin", "ender_coffin", "pirate_coffin", "knight_coffin", "upright_coffin", "upright_iron_coffin", "small_urn", "glazed_urn", "golden_urn", "soul_urn", "tnt_coffin", "redstone_coffin", "cake_coffin", "gift_coffin", "double_coffin", "material_coffin", "material_casket", "material_sarcophagus", "material_small_coffin", "material_standing_coffin"};
+    public static final String[] NAMES = {"Oak Coffin", "Spruce Coffin", "Birch Coffin", "Jungle Coffin", "Acacia Coffin", "Dark Oak Coffin", "Mangrove Coffin", "Cherry Coffin", "Bamboo Coffin", "Crimson Coffin", "Warped Coffin", "Oak Casket", "Spruce Casket", "Birch Casket", "Jungle Casket", "Acacia Casket", "Dark Oak Casket", "Cherry Casket", "Small Coffin", "Pet Coffin", "Plain Box Coffin", "Cardboard Box", "Stone Sarcophagus", "Mossy Sarcophagus", "Deepslate Sarcophagus", "Royal Sarcophagus", "Mummy Case", "Desert Sarcophagus", "Nether Coffin", "End Coffin", "Sky Coffin", "Bloody Coffin", "Chained Coffin", "Vampire Coffin", "Skull Coffin", "Bone Coffin", "Rotten Coffin", "Ice Coffin", "Glass Coffin", "Iron Coffin", "Copper Coffin", "Ender Coffin", "Pirate's Coffin", "Knight's Coffin", "Standing Coffin", "Iron Standing Coffin", "Small Urn", "Glazed Urn", "Golden Urn", "Soul Urn", "TNT Coffin", "Redstoner's Coffin", "Cake Coffin", "Gift Coffin", "Double Coffin", "Coffin", "Casket", "Sarcophagus", "Small Coffin", "Standing Coffin"};
+    public static final int[] THEME = {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 0, 5, 0, 0, 6, 0, 1, 2, 3, 4, 5, 6, 6, 5, 5, 0, 7, 0, 0, 2, 0, 0, 6, 5, 0, 0, 0, 1, 7, 0, 7, 7, 0, 7, 7, 7, 7, 7};
+    public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 8, 6, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 10, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0};
+    public static final int[] GORE = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     /** Storage rows of 9 slots. */
-    public static final int[] ROWS = {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6, 6, 1, 1, 3, 1, 6, 6, 6, 6, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 6, 6, 6, 3, 6, 3, 3, 1, 2, 2, 2, 3, 3, 1, 3, 6};
+    public static final int[] ROWS = {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6, 6, 1, 1, 3, 1, 6, 6, 6, 6, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 6, 6, 6, 3, 6, 3, 3, 1, 2, 2, 2, 3, 3, 1, 3, 6, 3, 6, 6, 1, 3};
+    /** 0 = fixed look, 1 = any material (wood by default), 2 = any material (stone by default). */
+    public static final int[] MATERIAL = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 1};
+    /** Can be slept in: 0 = no, 1 = wooden coffin or casket, 2 = stone sarcophagus. */
+    public static final int[] SLEEP = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 2, 2, 2, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 2, 0, 0};
+    /** Item in the middle of the any-material recipe ("" for fixed coffins). */
+    public static final String[] CORE = {"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "chest", "trapped_chest", "chest", "barrel", "ladder"};
     public static final double[][] SHAPE = {
         {2.25, 0, 0, 13.75, 8.05, 16},
         {2.25, 0, 0, 13.75, 8.05, 16},
@@ -68,6 +74,11 @@ public final class CoffinStyles {
         {3.75, 0, 1.75, 12.25, 10.75, 15.25},
         {1.7, 0, 0, 14.3, 12, 16},
         {0, 0, 0, 16, 7.75, 16},
+        {2.25, 0, 0, 13.75, 8.05, 16},
+        {1.7, 0, 0, 14.3, 10, 16},
+        {0.5, 0, 0, 15.5, 12, 16},
+        {3.75, 0, 1.75, 12.25, 5.75, 15.25},
+        {2.25, 0, 8.75, 13.75, 16, 15.5},
     };
 
     private CoffinStyles() {}

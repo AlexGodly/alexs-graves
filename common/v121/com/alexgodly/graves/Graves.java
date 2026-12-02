@@ -33,6 +33,11 @@ public final class Graves {
     public static final java.util.List<Supplier<Item>> COFFIN_ITEMS = new java.util.ArrayList<>();
     public static Supplier<BlockEntityType<CoffinBlockEntity>> COFFIN_BE;
     public static Supplier<Item> RANDOM_COFFIN;
+    public static Supplier<net.minecraft.world.item.crafting.RecipeSerializer<MaterialCoffinRecipe>> MATERIAL_COFFIN_RECIPE;
+
+    public static net.minecraft.world.item.crafting.RecipeSerializer<MaterialCoffinRecipe> newMaterialCoffinSerializer() {
+        return new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(MaterialCoffinRecipe::new);
+    }
 
     public static Item newRandomCoffin() {
         return new RandomPlacerItem(new Item.Properties(), "coffin", "Random Coffin", () -> COFFIN_BLOCKS, CoffinStyles.THEME, CoffinStyles.GORE);

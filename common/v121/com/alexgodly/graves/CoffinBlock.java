@@ -62,7 +62,11 @@ public class CoffinBlock extends HorizontalDirectionalBlock implements EntityBlo
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (level.getBlockEntity(pos) instanceof CoffinBlockEntity be) player.openMenu(be);
+        if (level.getBlockEntity(pos) instanceof CoffinBlockEntity be) {
+            if (player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer sp
+                    && CoffinSleep.tryUse(sp, (ServerLevel) level, pos, state, this, be)) return InteractionResult.CONSUME;
+            player.openMenu(be);
+        }
         return InteractionResult.CONSUME;
     }
 

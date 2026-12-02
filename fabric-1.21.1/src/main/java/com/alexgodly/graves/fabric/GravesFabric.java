@@ -94,6 +94,9 @@ public class GravesFabric implements ModInitializer {
         BlockEntityType<com.alexgodly.graves.CoffinBlockEntity> cbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("coffin"),
                 BlockEntityType.Builder.of(com.alexgodly.graves.CoffinBlockEntity::new, coffinBlocks.toArray(new Block[0])).build(null));
         Graves.COFFIN_BE = () -> cbe;
+        net.minecraft.world.item.crafting.RecipeSerializer<com.alexgodly.graves.MaterialCoffinRecipe> mcr = Registry.register(
+                BuiltInRegistries.RECIPE_SERIALIZER, id("material_coffin"), Graves.newMaterialCoffinSerializer());
+        Graves.MATERIAL_COFFIN_RECIPE = () -> mcr;
         Item rcof = Registry.register(BuiltInRegistries.ITEM, id("random_coffin"), Graves.newRandomCoffin());
         Graves.RANDOM_COFFIN = () -> rcof;
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("coffins"), FabricItemGroup.builder()

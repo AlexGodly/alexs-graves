@@ -30,6 +30,7 @@ HEX_LARGE = [(-8, 4, 3.5, 12.5), (4, 17, 1.5, 14.5), (17, 24, 3, 13)]
 
 def hex_coffin(m, open_, wood, trim, lining='red_wool', segs=HEX_NORMAL, h=6, lid=None, deco=None):
     """A classic six-sided coffin made of three segments. Open: the lid swings up on its right side."""
+    m.coffin_kind = 1
     hinge = max(s[3] for s in segs)
     for (z1, z2, x1, x2) in segs:
         m.box(x1, 0, z1, x2, h, z2, {'side': wood, 'top': lining, 'bottom': wood})
@@ -43,6 +44,7 @@ def hex_coffin(m, open_, wood, trim, lining='red_wool', segs=HEX_NORMAL, h=6, li
 
 
 def casket(m, open_, wood, trim, lining='white_wool', z1=-4, z2=20, x1=2.5, x2=13.5, h=7, handles='gold_block', lid=None, deco=None):
+    m.coffin_kind = 1
     m.box(x1, 0, z1, x2, h, z2, {'side': wood, 'top': lining, 'bottom': wood})
     m.box(x1 - 0.3, 0, z1 - 0.3, x2 + 0.3, 1, z2 + 0.3, trim)
     m.box(x1 - 0.3, h - 1, z1 - 0.3, x2 + 0.3, h, z2 + 0.3, trim)
@@ -59,6 +61,7 @@ def casket(m, open_, wood, trim, lining='white_wool', z1=-4, z2=20, x1=2.5, x2=1
 
 def sarcophagus(m, open_, stone, trim, carving=None, lining='black_wool', z1=-6, z2=22, x1=1.5, x2=14.5, h=8, deco=None):
     """A stone sarcophagus. Open: the heavy lid is slid half off to the side."""
+    m.coffin_kind = 2
     m.box(x1 - 1, 0, z1 - 1, x2 + 1, 1, z2 + 1, trim)
     m.box(x1, 1, z1, x2, h, z2, {'side': stone, 'top': lining, 'bottom': stone})
     m.box(x1 + 0.5, h - 1, z1 + 0.5, x2 - 0.5, h, z2 - 0.5, lining, faces='u')
@@ -78,6 +81,7 @@ def sarcophagus(m, open_, stone, trim, carving=None, lining='black_wool', z1=-6,
 
 def upright(m, open_, wood, trim, lining='red_wool', deco=None):
     """A coffin standing against a wall. Open: the door swings out."""
+    m.coffin_kind = 3
     segs = [(0, 8, 4, 12), (8, 22, 2.5, 13.5), (22, 28, 3.5, 12.5)]
     for (y1, y2, x1, x2) in segs:
         m.box(x1, y1, 10.5, x2, y2, 15.5, {'side': wood, 'n': lining, 'top': wood, 'bottom': wood})
@@ -391,3 +395,43 @@ def _(m, o):
     sub2 = Model()
     hex_coffin(sub2, o, 'dark_oak_planks', 'stripped_dark_oak_log', segs=[(-5, 5, 9, 16), (5, 15, 8.5, 17.5), (15, 21, 8.5, 16.5)], h=6)
     m.elements += sub.elements + sub2.elements
+
+
+# ================================================================ any material (any wood or stone, modded too)
+# These draw themselves in game with the textures of the block they were crafted from.
+# The placeholder textures below only mark which faces take the material ('main') and a darker shade of it ('trim').
+MAT_MAIN = {'wood': 'oak_planks', 'stone': 'stone'}
+MAT_TRIM = {'wood': 'stripped_oak_log', 'stone': 'smooth_stone'}
+
+
+def material(key, name, size, kind, core):
+    def wrap(fn):
+        COFFINS.append(dict(key=key, name=name, theme='simple', size=size, rows=ROWS[size], recipe=None, gore=0,
+                            light=0, head=False, build=fn, material=kind, core=core))
+        return fn
+    return wrap
+
+
+@material('material_coffin', 'Coffin', 'normal', 'wood', 'chest')
+def _(m, o):
+    hex_coffin(m, o, MAT_MAIN['wood'], MAT_TRIM['wood'], deco=gold_cross('iron_block'))
+
+
+@material('material_casket', 'Casket', 'large', 'wood', 'trapped_chest')
+def _(m, o):
+    casket(m, o, MAT_MAIN['wood'], MAT_TRIM['wood'])
+
+
+@material('material_sarcophagus', 'Sarcophagus', 'large', 'stone', 'chest')
+def _(m, o):
+    sarcophagus(m, o, MAT_MAIN['stone'], MAT_TRIM['stone'], carving='ag:engrave')
+
+
+@material('material_small_coffin', 'Small Coffin', 'small', 'wood', 'barrel')
+def _(m, o):
+    hex_coffin(m, o, MAT_MAIN['wood'], MAT_TRIM['wood'], segs=HEX_SMALL, h=4)
+
+
+@material('material_standing_coffin', 'Standing Coffin', 'normal', 'wood', 'ladder')
+def _(m, o):
+    upright(m, o, MAT_MAIN['wood'], MAT_TRIM['wood'])

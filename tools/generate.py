@@ -14,6 +14,12 @@ ROT = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 THEMES = ['overworld', 'nether', 'end', 'aether', 'bloody', 'horror', 'spooky', 'simple']
 
 
+def write_text(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        f.write(text)
+
+
 def write(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as f:
@@ -171,19 +177,49 @@ def main():
                 for f, (t, uv) in el['faces'].items():
                     assert os.path.exists(models.tex_file(t)), (k, t)
             name = k + ('_open' if open_ else '')
-            write(os.path.join(A, 'models', 'block', 'coffin', name + '.json'), m.to_json())
+            if s.get('material'):
+                main_t = models.tex_id(coffins.MAT_MAIN[s['material']])
+                trim_t = models.tex_id(coffins.MAT_TRIM[s['material']])
+                lines = []
+                for el in m.elements:
+                    rot = el.get('rot')
+                    for f, (t, uv) in el['faces'].items():
+                        ti = models.tex_id(t)
+                        role = 'M' if ti == main_t else 'T' if ti == trim_t else ti
+                        vals = list(el['from']) + list(el['to']) + ['dunswe'.index(f)] + list(uv) + [role]
+                        vals += [rot[0], rot[1]] + list(rot[2]) if rot else ['-', 0, 0, 0, 0]
+                        lines.append(' '.join(('%g' % round(v, 4)) if isinstance(v, (int, float)) else v for v in vals))
+                write_text(os.path.join(A, 'geo', name + '.txt'), '\n'.join(lines) + '\n')
+                write(os.path.join(A, 'models', 'block', 'coffin', name + '.json'), {'textures': {'particle': main_t}})
+            else:
+                write(os.path.join(A, 'models', 'block', 'coffin', name + '.json'), m.to_json())
             for f, r in ROT.items():
                 variants['facing=%s,open=%s' % (f, 'true' if open_ else 'false')] = dict({'model': 'alexs_graves:block/coffin/' + name}, **({'y': r} if r else {}))
             if not open_:
                 b = m.bounds()
+                sleep = getattr(m, 'coffin_kind', 0) if s['size'] in ('normal', 'large') else 0
+                sleep = 0 if sleep == 3 else sleep
         write(os.path.join(A, 'blockstates', k + '.json'), {'variants': variants})
-        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/coffin/' + k, 'display': {
+        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:builtin/entity' if s.get('material') else 'alexs_graves:block/coffin/' + k,
+                                                              **({'gui_light': 'side', 'textures': {'particle': models.tex_id(coffins.MAT_MAIN[s['material']])}} if s.get('material') else {}), 'display': {
             'gui': {'rotation': [30, 225, 0], 'translation': [0, -1, 0], 'scale': [0.34, 0.34, 0.34] if s['size'] != 'small' and s['size'] != 'urn' else [0.55, 0.55, 0.55]},
             'ground': {'translation': [0, 3, 0], 'scale': [0.2, 0.2, 0.2]},
             'fixed': {'scale': [0.4, 0.4, 0.4]},
             'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.25, 0.25, 0.25]},
             'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.25, 0.25, 0.25]},
             'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.25, 0.25, 0.25]}}})
+        if s.get('material'):
+            lang['block.alexs_graves.' + k] = s['name'] + ' (Any Wood or Stone)'
+            lang['block.alexs_graves.' + k + '.of'] = '%s ' + s['name']
+            write(os.path.join(D, 'alexs_graves', 'loot_table', 'blocks', k + '.json'), {
+                'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'alexs_graves:' + k,
+                    'functions': [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:custom_data']}]}],
+                    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+            x1, z1 = max(0, b[0]), max(0, b[2])
+            x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
+            crows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=0, gore=0, rows=s['rows'],
+                              shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)], material=1 if s['material'] == 'wood' else 2, core=s['core'], sleep=sleep))
+            continue
         lang['block.alexs_graves.' + k] = s['name']
         pattern, ing = s['recipe']
         canon = tuple(''.join(ing.get(c, '_') + '|' for c in row) for row in pattern)
@@ -200,7 +236,10 @@ def main():
         x1, z1 = max(0, b[0]), max(0, b[2])
         x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
         crows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'], rows=s['rows'],
-                          shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
+                          shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)], sleep=sleep))
+    write(os.path.join(D, 'alexs_graves', 'recipe', 'material_coffin.json'), {'type': 'alexs_graves:material_coffin', 'category': 'misc'})
+    lang['tooltip.alexs_graves.material'] = 'Made of %s'
+    lang['tooltip.alexs_graves.material_recipe'] = 'Craft with 8 of any wood or stone block around a %s'
     lang['itemGroup.alexs_graves.coffins'] = "Alex's Graves: Coffins & Urns"
     lang['item.alexs_graves.random_coffin'] = 'Random Coffin'
     write(os.path.join(A, 'models', 'item', 'random_coffin.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_coffin'}})
@@ -324,6 +363,12 @@ def main():
          '    public static final int[] GORE = {%s};' % ', '.join(str(r['gore']) for r in crows),
          '    /** Storage rows of 9 slots. */',
          '    public static final int[] ROWS = {%s};' % ', '.join(str(r['rows']) for r in crows),
+         '    /** 0 = fixed look, 1 = any material (wood by default), 2 = any material (stone by default). */',
+         '    public static final int[] MATERIAL = {%s};' % ', '.join(str(r.get('material', 0)) for r in crows),
+         '    /** Can be slept in: 0 = no, 1 = wooden coffin or casket, 2 = stone sarcophagus. */',
+         '    public static final int[] SLEEP = {%s};' % ', '.join(str(r['sleep']) for r in crows),
+         '    /** Item in the middle of the any-material recipe ("" for fixed coffins). */',
+         '    public static final String[] CORE = {%s};' % ', '.join('"%s"' % r.get('core', '') for r in crows),
          '    public static final double[][] SHAPE = {']
     for r in crows:
         c.append('        {%s},' % ', '.join('%g' % v for v in r['shape']))

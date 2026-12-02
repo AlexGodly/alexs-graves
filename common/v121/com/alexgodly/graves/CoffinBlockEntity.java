@@ -3,7 +3,13 @@ package com.alexgodly.graves;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,6 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** The storage inside a coffin or urn. The lid opens while someone has it open, like a barrel. */
 public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items;
+    /** Block id this coffin is made of (any-material coffins only), "" = its default. */
+    public String material = "";
     private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
         @Override
         protected void onOpen(Level level, BlockPos pos, BlockState state) {
@@ -63,6 +71,7 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
         super.saveAdditional(tag, reg);
         if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, reg);
+        if (!material.isEmpty()) tag.putString("material", material);
     }
 
     @Override
@@ -70,6 +79,45 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
         super.loadAdditional(tag, reg);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, reg);
+        material = tag.getString("material");
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        CustomData d = input.get(DataComponents.CUSTOM_DATA);
+        if (d != null && d.contains("material")) material = d.copyTag().getString("material");
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        if (!material.isEmpty()) {
+            CompoundTag t = new CompoundTag();
+            t.putString("material", material);
+            b.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
+        CompoundTag t = new CompoundTag();
+        if (!material.isEmpty()) t.putString("material", material);
+        return t;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** NeoForge: coffins are bigger than one block, so don't hide them too early. */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(worldPosition).inflate(1.0);
+    }
+
+    public int coffin() {
+        return getBlockState().getBlock() instanceof CoffinBlock c ? c.coffin : -1;
     }
 
     @Override
@@ -89,7 +137,8 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
 
     @Override
     protected Component getDefaultName() {
-        return getBlockState().getBlock().getName();
+        Component n = MaterialCoffins.isMaterial(coffin()) ? MaterialCoffins.name(coffin(), material) : null;
+        return n != null ? n : getBlockState().getBlock().getName();
     }
 
     @Override

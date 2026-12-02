@@ -63,6 +63,10 @@ public class GravesNeoForge {
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity>> SKIN_BE;
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.CoffinBlockEntity>> COFFIN_BE;
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Graves.MODID);
+    static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, Graves.MODID);
+    static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, net.minecraft.world.item.crafting.RecipeSerializer<com.alexgodly.graves.MaterialCoffinRecipe>>
+            MATERIAL_COFFIN = SERIALIZERS.register("material_coffin", Graves::newMaterialCoffinSerializer);
 
     static {
         for (int i = 0; i < GraveStyles.COUNT; i++) {
@@ -156,6 +160,8 @@ public class GravesNeoForge {
         ITEMS.register(bus);
         BES.register(bus);
         TABS.register(bus);
+        SERIALIZERS.register(bus);
+        Graves.MATERIAL_COFFIN_RECIPE = MATERIAL_COFFIN::get;
         Graves.GRAVE_BLOCK = GRAVE::get;
         Graves.GRAVE_BE = GRAVE_BE::get;
         Graves.SKIN_CORPSE_BE = SKIN_BE::get;
@@ -182,6 +188,30 @@ public class GravesNeoForge {
             Payloads.toServer = pl -> PacketDistributor.sendToServer(pl);
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(GRAVE_BE.get(), GraveRenderer::new));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(SKIN_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new));
+            bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new));
+            bus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
+                net.neoforged.neoforge.client.extensions.common.IClientItemExtensions ext = new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                    private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer r;
+
+                    @Override
+                    public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                        if (r == null) {
+                            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                            r = new net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
+                                @Override
+                                public void renderByItem(ItemStack stack, net.minecraft.world.item.ItemDisplayContext ctx, com.mojang.blaze3d.vertex.PoseStack ps,
+                                                         net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
+                                    com.alexgodly.graves.client.MaterialCoffinRenderer.renderItem(stack, ps, buffers, light, overlay);
+                                }
+                            };
+                        }
+                        return r;
+                    }
+                };
+                for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
+                    if (com.alexgodly.graves.MaterialCoffins.isMaterial(i)) e.registerItem(ext, Graves.COFFIN_ITEMS.get(i).get());
+                }
+            });
             bus.addListener((RegisterKeyMappingsEvent e) -> e.register(ClientNet.MENU_KEY));
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientNet.tick());
             container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> GravesSettingsScreen.local(parent));

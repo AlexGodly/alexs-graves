@@ -23,6 +23,12 @@ public class GravesFabricClient implements ClientModInitializer {
         Graves.COFFIN_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         Graves.SKIN_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         BlockEntityRenderers.register(Graves.SKIN_CORPSE_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new);
+        BlockEntityRenderers.register(Graves.COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new);
+        for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
+            if (!com.alexgodly.graves.MaterialCoffins.isMaterial(i)) continue;
+            net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(Graves.COFFIN_ITEMS.get(i).get(),
+                    (stack, mode, ps, buffers, light, overlay) -> com.alexgodly.graves.client.MaterialCoffinRenderer.renderItem(stack, ps, buffers, light, overlay));
+        }
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Menu.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onMenu(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.View.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onView(p)));
         Payloads.toServer = ClientPlayNetworking::send;

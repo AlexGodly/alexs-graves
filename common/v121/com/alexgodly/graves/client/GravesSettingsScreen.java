@@ -27,6 +27,8 @@ public class GravesSettingsScreen extends Screen {
     private final GravesConfig c;
     private final List<Runnable> apply = new ArrayList<>();
     private int left, top;
+    /** 0 = graves, 1 = coffins. */
+    private int page;
     private static final int W = 330, H = 308;
 
     public GravesSettingsScreen(Screen parent, String json, boolean remote) {
@@ -61,6 +63,17 @@ public class GravesSettingsScreen extends Screen {
         apply.clear();
         left = (width - W) / 2;
         top = (height - H) / 2;
+        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(left + 8, top + H - 28, 96, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose()).bounds(left + 108, top + H - 28, 96, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(page == 0 ? "Coffins ▶" : "◀ Graves"), b -> {
+            for (Runnable r : apply) r.run();
+            page = 1 - page;
+            rebuildWidgets();
+        }).bounds(left + W - 112, top + H - 28, 104, 20).build());
+        if (page == 1) {
+            coffinPage();
+            return;
+        }
         toggle(0, 0, "Graves", "Turn graves on or off.", c.enabled, v -> c.enabled = v);
         toggle(0, 1, "Exact XP back", "On: get back your exact XP. Off: what vanilla would drop.", c.exactXp, v -> c.exactXp = v);
         toggle(0, 2, "Drop items on expire", "When a grave expires: drop its items (on) or delete them (off).", c.dropItemsOnExpire, v -> c.dropItemsOnExpire = v);
@@ -84,8 +97,37 @@ public class GravesSettingsScreen extends Screen {
         number(1, 5, "Expires (min)", "Minutes before a grave expires. 0 = never.", c.expireMinutes, v -> c.expireMinutes = v);
         number(0, 6, "Max graves", "Most graves one player can have. 0 = no limit.", c.maxGravesPerPlayer, v -> c.maxGravesPerPlayer = v);
         number(1, 6, "History size", "How many past deaths are kept per player.", c.historySize, v -> c.historySize = Math.max(5, v));
-        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(left + W / 2 - 104, top + H - 28, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose()).bounds(left + W / 2 + 4, top + H - 28, 100, 20).build());
+    }
+
+    private void coffinPage() {
+        toggle(0, 0, "Sleep in coffins", "Sneak + empty hand on a coffin to lie down in it.", c.coffinSleep, v -> c.coffinSleep = v);
+        toggle(1, 0, "Skips the night", "Sleeping in coffins skips the night like a bed (or the day, in vampire mode).", c.coffinSkipNight, v -> c.coffinSkipNight = v);
+        toggle(0, 1, "Sets spawn point", "Sleeping in a coffin sets your spawn there.", c.coffinSetSpawn, v -> c.coffinSetSpawn = v);
+        toggle(1, 1, "Vampire mode", "Rest in coffins during the day instead; it skips to nightfall.", c.coffinVampire, v -> c.coffinVampire = v);
+        toggle(0, 2, "Lid must be open", "First sneak + use slides the lid off, the next one lies down.", c.coffinLidMustBeOpen, v -> c.coffinLidMustBeOpen = v);
+        toggle(1, 2, "Lid closes on you", "The lid closes over you while you sleep.", c.coffinLidCloses, v -> c.coffinLidCloses = v);
+        CycleButton<Integer> kinds = CycleButton.<Integer>builder(v -> Component.literal(v == 0 ? "All" : v == 1 ? "Wooden" : "Sarcophagi"))
+                .withValues(0, 1, 2).withInitialValue(c.coffinSleepKinds)
+                .create(left + 8, top + 26 + 3 * 24, 154, 20, Component.literal("Sleep in"), (btn, v) -> c.coffinSleepKinds = v);
+        kinds.setTooltip(Tooltip.create(Component.literal("Which coffins you can sleep in. Small coffins, urns and standing coffins never.")));
+        addRenderableWidget(kinds);
+        toggle(1, 3, "Any wood or stone", "Craft coffins from any wood or stone block, modded too: 8 of it around a chest, trapped chest, barrel or ladder.",
+                c.materialCoffins, v -> c.materialCoffins = v);
+        list(5, "Coffins nobody can sleep in, by key, comma separated (for example tnt_coffin).", c.coffinsNoSleep, v -> c.coffinsNoSleep = v);
+        list(7, "Blocks that can't become coffins, comma separated (for example minecraft:obsidian).", c.materialCoffinBlacklist, v -> c.materialCoffinBlacklist = v);
+    }
+
+    private void list(int row, String tip, List<String> value, Consumer<List<String>> set) {
+        EditBox e = new EditBox(font, left + 8, top + 26 + row * 24, W - 16, 20, Component.literal(tip));
+        e.setMaxLength(4000);
+        e.setValue(String.join(", ", value));
+        e.setTooltip(Tooltip.create(Component.literal(tip)));
+        addRenderableWidget(e);
+        apply.add(() -> {
+            List<String> out = new ArrayList<>();
+            for (String part : e.getValue().split(",")) if (!part.trim().isEmpty()) out.add(part.trim());
+            set.accept(out);
+        });
     }
 
     private void save() {
@@ -113,7 +155,12 @@ public class GravesSettingsScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
-        g.drawString(font, Component.literal("☠ Graves settings").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), left + 8, top + 9, 0xFFFFFF);
+        g.drawString(font, Component.literal(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), left + 8, top + 9, 0xFFFFFF);
+        if (page == 1) {
+            g.drawString(font, Component.literal("Coffins nobody can sleep in").withStyle(ChatFormatting.GRAY), left + 10, top + 32 + 4 * 24 + 6, 0xFFFFFF);
+            g.drawString(font, Component.literal("Blocks that can't become coffins").withStyle(ChatFormatting.GRAY), left + 10, top + 32 + 6 * 24 + 6, 0xFFFFFF);
+            return;
+        }
         String[] labels = {"Protection (min)", "Expires (min)", "Max graves", "History size"};
         for (int i = 0; i < 4; i++) {
             g.drawString(font, Component.literal(labels[i]).withStyle(ChatFormatting.GRAY), left + 10 + (i % 2) * 160, top + 32 + (5 + i / 2) * 24, 0xFFFFFF);

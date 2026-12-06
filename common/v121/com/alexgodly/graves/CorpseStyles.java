@@ -4,17 +4,17 @@ package com.alexgodly.graves;
 
 /** Every decorative corpse, in saved order. Models: assets/alexs_graves/models/block/corpse/<key>.json */
 public final class CorpseStyles {
-    public static final int COUNT = 38;
-    public static final String[] KEYS = {"player_corpse", "player_corpse_face_down", "sitting_player_corpse", "peaceful_player_corpse", "bloody_player_corpse", "headless_player_corpse", "rotting_player_corpse", "burnt_player_corpse", "frozen_player_corpse", "fallen_knight", "player_skeleton", "sitting_player_skeleton", "prisoner_corpse", "hanging_prisoner", "rotting_prisoner", "rotting_hanging_prisoner", "prisoner_skeleton", "hanging_prisoner_skeleton", "chained_prisoner", "rotting_chained_prisoner", "slumped_prisoner", "rotting_slumped_prisoner", "hanged_prisoner", "rotting_hanged_prisoner", "lying_prisoner", "rotting_lying_prisoner", "lying_prisoner_skeleton", "caged_prisoner", "wither_prisoner_skeleton", "pile_of_prisoners", "bloody_sitting_player", "rotting_sitting_player", "burnt_sitting_player", "armless_player_corpse", "legless_player_corpse", "drowned_player_corpse", "player_in_coffin", "covered_player"};
-    public static final String[] NAMES = {"Player Corpse", "Player Corpse (Face Down)", "Sitting Player Corpse", "Peaceful Player Corpse", "Bloody Player Corpse", "Headless Player Corpse", "Rotting Player Corpse", "Burnt Player Corpse", "Frozen Player Corpse", "Fallen Knight", "Player Skeleton", "Sitting Player Skeleton", "Prisoner Corpse", "Hanging Prisoner", "Rotting Prisoner", "Rotting Hanging Prisoner", "Prisoner Skeleton", "Hanging Prisoner Skeleton", "Chained Prisoner", "Rotting Chained Prisoner", "Slumped Prisoner", "Rotting Slumped Prisoner", "Hanged Prisoner", "Rotting Hanged Prisoner", "Lying Prisoner", "Rotting Lying Prisoner", "Lying Prisoner Skeleton", "Caged Prisoner", "Wither Prisoner Skeleton", "Pile of Prisoners", "Bloody Sitting Player Corpse", "Rotting Sitting Player Corpse", "Burnt Sitting Player Corpse", "Armless Player Corpse", "Legless Player Corpse", "Drowned Player Corpse", "Player in a Coffin", "Covered Player Body"};
+    public static final int COUNT = 42;
+    public static final String[] KEYS = {"player_corpse", "player_corpse_face_down", "sitting_player_corpse", "peaceful_player_corpse", "bloody_player_corpse", "headless_player_corpse", "rotting_player_corpse", "burnt_player_corpse", "frozen_player_corpse", "fallen_knight", "player_skeleton", "sitting_player_skeleton", "prisoner_corpse", "hanging_prisoner", "rotting_prisoner", "rotting_hanging_prisoner", "prisoner_skeleton", "hanging_prisoner_skeleton", "chained_prisoner", "rotting_chained_prisoner", "slumped_prisoner", "rotting_slumped_prisoner", "hanged_prisoner", "rotting_hanged_prisoner", "lying_prisoner", "rotting_lying_prisoner", "lying_prisoner_skeleton", "caged_prisoner", "wither_prisoner_skeleton", "pile_of_prisoners", "bloody_sitting_player", "rotting_sitting_player", "burnt_sitting_player", "armless_player_corpse", "legless_player_corpse", "drowned_player_corpse", "player_in_coffin", "covered_player", "hanging_player_corpse", "hanged_player_corpse", "chained_player_corpse", "slumped_player_corpse"};
+    public static final String[] NAMES = {"Player Corpse", "Player Corpse (Face Down)", "Sitting Player Corpse", "Peaceful Player Corpse", "Bloody Player Corpse", "Headless Player Corpse", "Rotting Player Corpse", "Burnt Player Corpse", "Frozen Player Corpse", "Fallen Knight", "Player Skeleton", "Sitting Player Skeleton", "Prisoner Corpse", "Hanging Prisoner", "Rotting Prisoner", "Rotting Hanging Prisoner", "Prisoner Skeleton", "Hanging Prisoner Skeleton", "Chained Prisoner", "Rotting Chained Prisoner", "Slumped Prisoner", "Rotting Slumped Prisoner", "Hanged Prisoner", "Rotting Hanged Prisoner", "Lying Prisoner", "Rotting Lying Prisoner", "Lying Prisoner Skeleton", "Caged Prisoner", "Wither Prisoner Skeleton", "Pile of Prisoners", "Bloody Sitting Player Corpse", "Rotting Sitting Player Corpse", "Burnt Sitting Player Corpse", "Armless Player Corpse", "Legless Player Corpse", "Drowned Player Corpse", "Player in a Coffin", "Covered Player Body", "Hanging Player Corpse", "Hanged Player Corpse", "Chained Player Corpse", "Slumped Player Corpse"};
     /** Theme index into GraveStyles.THEMES. */
-    public static final int[] THEME = {0, 0, 0, 0, 4, 4, 5, 1, 0, 0, 6, 6, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 1, 5, 4, 5, 1, 4, 4, 0, 0, 7};
-    public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    public static final int[] GORE = {0, 0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 2, 1, 0, 2, 2, 0, 0, 0};
+    public static final int[] THEME = {0, 0, 0, 0, 4, 4, 5, 1, 0, 0, 6, 6, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 1, 5, 4, 5, 1, 4, 4, 0, 0, 7, 5, 5, 5, 0};
+    public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    public static final int[] GORE = {0, 0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 2, 1, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0};
     /** Pose of the player-skin version (SkinCorpseBlock.POSES), -1 = no skin version. */
-    public static final int[] SKIN_POSE = {0, 1, 2, 0, 0, 0, 0, 0, 0, 0, -1, -1, 2, 3, 2, 3, -1, -1, 3, 3, 2, 2, 4, 4, 0, 0, -1, 2, -1, -1, 2, 2, 2, 0, 0, 0, 0, 0};
+    public static final int[] SKIN_POSE = {0, 1, 2, 0, 0, 0, 0, 0, 0, 0, -1, -1, 2, 3, 2, 3, -1, -1, 5, 5, 6, 6, 4, 4, 0, 0, -1, 2, -1, -1, 2, 2, 2, 0, 0, 0, 0, 0, 3, 4, 5, 6};
     /** Rotting corpses give off flies. */
-    public static final boolean[] FLIES = {false, false, false, false, false, false, true, false, false, false, false, false, false, false, true, true, false, false, false, true, false, true, false, true, false, true, false, false, false, true, false, true, false, false, false, false, false, false};
+    public static final boolean[] FLIES = {false, false, false, false, false, false, true, false, false, false, false, false, false, false, true, true, false, false, false, true, false, true, false, true, false, true, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false};
     public static final double[][] SHAPE = {
         {0, 0, 0, 16, 8, 16},
         {0, 0, 0, 16, 8, 16},
@@ -54,6 +54,10 @@ public final class CorpseStyles {
         {0, 0, 0, 16, 8, 16},
         {0, 0, 0, 16, 9, 16},
         {3, 0, 0, 13, 9, 16},
+        {0, 0, 2.59, 16, 16, 10.96},
+        {0, 0, 4.8, 16, 16, 11.2},
+        {0, 0, 6.2, 16, 16, 16},
+        {0, 0, 0, 16, 16, 16},
     };
 
     private CorpseStyles() {}

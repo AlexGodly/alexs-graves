@@ -76,6 +76,14 @@ public class GravesFabric implements ModInitializer {
             skinBlocks.add(sb);
             Graves.SKIN_CORPSE_BLOCKS.add(() -> sb);
             Graves.SKIN_CORPSE_ITEMS.add(() -> si);
+            String akey = "alex_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
+            com.alexgodly.graves.SkinCorpseBlock ab = Registry.register(BuiltInRegistries.BLOCK, id(akey),
+                    new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                            .noOcclusion().sound(SoundType.WOOL), i, true));
+            Item ai = Registry.register(BuiltInRegistries.ITEM, id(akey), new com.alexgodly.graves.SkinCorpseItem(ab, new Item.Properties()));
+            skinBlocks.add(ab);
+            Graves.ALEX_CORPSE_BLOCKS.add(() -> ab);
+            Graves.ALEX_CORPSE_ITEMS.add(() -> ai);
         }
         BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity> sbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("skin_corpse"),
                 BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build(null));
@@ -116,7 +124,10 @@ public class GravesFabric implements ModInitializer {
                 .icon(() -> new ItemStack(Graves.CORPSE_ITEMS.get(0).get()))
                 .displayItems((params, out) -> {
                     out.accept(Graves.RANDOM_CORPSE.get());
-                    Graves.SKIN_CORPSE_ITEMS.forEach(s -> out.accept(s.get()));
+                    for (int i = 0; i < Graves.SKIN_CORPSE_ITEMS.size(); i++) {
+                        out.accept(Graves.SKIN_CORPSE_ITEMS.get(i).get());
+                        out.accept(Graves.ALEX_CORPSE_ITEMS.get(i).get());
+                    }
                     for (var s : Graves.CORPSE_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }

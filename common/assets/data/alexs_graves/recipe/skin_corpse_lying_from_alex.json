@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_skin_corpse",
+ "ingredients": [
+  {
+   "item": "alexs_graves:alex_corpse_lying"
+  },
+  {
+   "item": "minecraft:light_blue_dye"
+  }
+ ],
+ "result": {
+  "id": "alexs_graves:skin_corpse_lying",
+  "count": 1
+ }
+}

@@ -38,14 +38,21 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Player head or name tag: use that player's skin. Sneak with an empty hand: your own skin. Rotten flesh: change the look.
  */
 public class SkinCorpseBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged"};
+    public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged", "chained", "slumped"};
     public static final String[] LOOKS = {"Fresh", "Pale", "Rotting"};
     public static final MapCodec<SkinCorpseBlock> CODEC = simpleCodec(p -> new SkinCorpseBlock(p, 0));
     public final int pose;
+    /** Without a player skin it shows Alex (slim arms) instead of Steve. */
+    public final boolean alex;
 
     public SkinCorpseBlock(Properties props, int pose) {
+        this(props, pose, false);
+    }
+
+    public SkinCorpseBlock(Properties props, int pose, boolean alex) {
         super(props);
         this.pose = pose;
+        this.alex = alex;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -71,7 +78,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return pose <= 1 ? Block.box(0, 0, 0, 16, 5, 16) : pose == 2 ? Block.box(2, 0, 0, 14, 14, 16) : Shapes.block();
+        return pose <= 1 ? Block.box(0, 0, 0, 16, 5, 16) : pose == 2 || pose == 6 ? Block.box(2, 0, 0, 14, 14, 16) : Shapes.block();
     }
 
     @Override

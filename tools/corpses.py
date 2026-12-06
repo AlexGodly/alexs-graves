@@ -156,7 +156,7 @@ def hanging_wrists(m, B, L, feet=2, beam=True):
         m.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
 
 
-def hanging_neck(m, B, L, feet=1):
+def hanging_neck(m, B, L, feet=1, beam=True):
     x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
     z1 = 8 - B.td / 2
     leg(m, (8 - B.lw, feet, z1), (8, feet + B.ll, z1 + B.lw), L, 'y', True)
@@ -167,8 +167,9 @@ def hanging_neck(m, B, L, feet=1):
     head(m, 8 - B.h / 2, top, z1 - (B.h - B.td) / 2, L, rot=('z', 22.5, (8, top, 8)))
     arm(m, (x1 - B.aw, top - B.al, z1), (x1, top, z1 + B.aw), L, 'y', True)
     arm(m, (x2, top - B.al, z1), (x2 + B.aw, top, z1 + B.aw), L, 'y', True)
-    m.box(7.5, top + B.h - 1, 7.5, 8.5, 30, 8.5, 'ag:rope')
-    m.box(0, 30, 7, 16, 32, 9, 'dark_oak_log')
+    if beam:
+        m.box(7.5, top + B.h - 1, 7.5, 8.5, 30, 8.5, 'ag:rope')
+        m.box(0, 30, 7, 16, 32, 9, 'dark_oak_log')
 
 
 def chained_wall(m, B, L, wall=15.5):
@@ -561,3 +562,43 @@ def _(m):
     m.box(4, 5, 4, 12, 6, 16, 'ag:sheet')
     m.box(4, 0, -10, 7.8, 4, -8, 'ag:shoes')
     m.box(8.2, 0, -10, 12, 4, -8, 'ag:shoes')
+
+
+# ================================================================ player-shaped hanging, chained and slumped
+# A full-height player hanging under a beam doesn't fit in a block model, so the body is drawn at 80%
+# and the chains, rope and beam are added at full size afterwards.
+def _hung(m, build, k=0.8):
+    sub = Model()
+    build(sub)
+    m.elements += sub.scaled(k).elements
+
+
+@corpse('hanging_player_corpse', 'Hanging Player Corpse', 'horror', C('chain', 'white_wool'))
+def _(m):
+    _hung(m, lambda s: hanging_wrists(s, PLAYER, TRAVELER, beam=False))
+    k, B = 0.8, PLAYER
+    hy = (2 + B.ll + B.th - B.aw + B.al) * k
+    for x in (8 - B.tw / 2 - B.aw / 2, 8 + B.tw / 2 + B.aw / 2):
+        chain(m, 8 + (x - 8) * k, 8, hy, 30)
+    m.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
+
+
+@corpse('hanged_player_corpse', 'Hanged Player Corpse', 'horror', C('lead', 'white_wool'))
+def _(m):
+    _hung(m, lambda s: hanging_neck(s, PLAYER, HUNTER, beam=False))
+    top = (1 + PLAYER.ll + PLAYER.th + PLAYER.h) * 0.8
+    m.box(7.5, top - 1, 7.5, 8.5, 30, 8.5, 'ag:rope')
+    m.box(0, 30, 7, 16, 32, 9, 'dark_oak_log')
+
+
+@corpse('chained_player_corpse', 'Chained Player Corpse', 'horror', C('chain', 'stone_bricks'))
+def _(m):
+    sub = Model()
+    chained_wall(sub, PLAYER, FARMER)
+    m.elements += shifted(sub, -0.6)
+
+
+@corpse('slumped_player_corpse', 'Slumped Player Corpse', 'overworld', C('cobblestone', 'white_wool'))
+def _(m):
+    slumped(m, PLAYER, SCHOLAR)
+    m.box(0, 0, 15.5, 16, 24, 16, 'cobblestone')

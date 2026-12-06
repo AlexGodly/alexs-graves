@@ -23,6 +23,10 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 /** Draws a player skin corpse: a real player model in a fixed pose. */
 public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEntity> {
     private static final int[] TINT = {0xFFFFFFFF, 0xFFC8CCD4, 0xFF8FA878};
+    private static final PlayerSkin STEVE = new PlayerSkin(
+            net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png"), null, null, null, PlayerSkin.Model.WIDE, true);
+    private static final PlayerSkin ALEX = new PlayerSkin(
+            net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png"), null, null, null, PlayerSkin.Model.SLIM, true);
     private final PlayerModel<LivingEntity> wide, slim;
 
     public SkinCorpseRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -50,7 +54,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     public void render(SkinCorpseBlockEntity be, float pt, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         if (!(be.getBlockState().getBlock() instanceof SkinCorpseBlock block)) return;
         PlayerSkin skin = be.profile != null ? Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile())
-                : DefaultPlayerSkin.get(java.util.UUID.nameUUIDFromBytes(be.getBlockPos().toString().getBytes()));
+                : block.alex ? ALEX : STEVE;
         PlayerModel<LivingEntity> model = skin.model() == PlayerSkin.Model.SLIM ? slim : wide;
         reset(model);
         Direction f = be.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
@@ -91,6 +95,34 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
                 model.head.xRot = 0.55f;
                 model.rightLeg.xRot = 0.05f;
                 model.leftLeg.xRot = -0.05f;
+            }
+            case 5 -> {
+                // Chained to the wall behind: standing, arms up and out to the shackles, head hanging.
+                ps.translate(0, 0, 0.3);
+                ps.scale(-0.9f, -0.9f, 0.9f);
+                ps.translate(0, -1.501, 0);
+                model.rightArm.zRot = 2.36f;
+                model.leftArm.zRot = -2.36f;
+                model.head.xRot = 0.55f;
+                model.head.zRot = 0.12f;
+                model.rightLeg.zRot = 0.08f;
+                model.leftLeg.zRot = -0.08f;
+            }
+            case 6 -> {
+                // Slumped against the wall: sitting, leaning to one side, head on the chest, arms limp.
+                ps.translate(0, 0, 0.2);
+                ps.mulPose(Axis.ZP.rotationDegrees(12f));
+                ps.scale(-0.95f, -0.95f, 0.95f);
+                ps.translate(0, -1.501 + 0.62, 0);
+                model.rightLeg.xRot = model.leftLeg.xRot = -1.4137f;
+                model.rightLeg.yRot = 0.2f;
+                model.leftLeg.yRot = -0.2f;
+                model.head.xRot = 0.95f;
+                model.head.zRot = -0.25f;
+                model.rightArm.xRot = 0.05f;
+                model.leftArm.xRot = 0.05f;
+                model.rightArm.zRot = 0.04f;
+                model.leftArm.zRot = -0.04f;
             }
             default -> {
                 ps.scale(-0.9f, -0.9f, 0.9f);

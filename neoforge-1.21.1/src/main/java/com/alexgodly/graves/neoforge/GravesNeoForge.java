@@ -99,6 +99,13 @@ public class GravesNeoForge {
             skin.add(sb);
             Graves.SKIN_CORPSE_BLOCKS.add(sb::get);
             Graves.SKIN_CORPSE_ITEMS.add(si::get);
+            String akey = "alex_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
+            DeferredBlock<com.alexgodly.graves.SkinCorpseBlock> ab = BLOCKS.register(akey, () -> new com.alexgodly.graves.SkinCorpseBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F).noOcclusion().sound(SoundType.WOOL), pose, true));
+            DeferredItem<Item> ai = ITEMS.register(akey, () -> new com.alexgodly.graves.SkinCorpseItem(ab.get(), new Item.Properties()));
+            skin.add(ab);
+            Graves.ALEX_CORPSE_BLOCKS.add(ab::get);
+            Graves.ALEX_CORPSE_ITEMS.add(ai::get);
         }
         SKIN_BE = BES.register("skin_corpse", () -> BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new,
                 skin.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
@@ -136,7 +143,10 @@ public class GravesNeoForge {
                 .withTabsBefore(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "main"))
                 .displayItems((params, out) -> {
                     out.accept(Graves.RANDOM_CORPSE.get());
-                    Graves.SKIN_CORPSE_ITEMS.forEach(s -> out.accept(s.get()));
+                    for (int i = 0; i < Graves.SKIN_CORPSE_ITEMS.size(); i++) {
+                        out.accept(Graves.SKIN_CORPSE_ITEMS.get(i).get());
+                        out.accept(Graves.ALEX_CORPSE_ITEMS.get(i).get());
+                    }
                     for (var s : Graves.CORPSE_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }

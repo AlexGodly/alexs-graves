@@ -28,6 +28,9 @@ public final class Graves {
     /** Player skin corpses, one per pose (SkinCorpseBlock.POSES). */
     public static final java.util.List<Supplier<Block>> SKIN_CORPSE_BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> SKIN_CORPSE_ITEMS = new java.util.ArrayList<>();
+    /** The same poses showing Alex instead of Steve when no player skin is set. */
+    public static final java.util.List<Supplier<Block>> ALEX_CORPSE_BLOCKS = new java.util.ArrayList<>();
+    public static final java.util.List<Supplier<Item>> ALEX_CORPSE_ITEMS = new java.util.ArrayList<>();
     public static Supplier<BlockEntityType<SkinCorpseBlockEntity>> SKIN_CORPSE_BE;
     public static final java.util.List<Supplier<Block>> COFFIN_BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> COFFIN_ITEMS = new java.util.ArrayList<>();

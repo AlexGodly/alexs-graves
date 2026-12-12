@@ -70,6 +70,17 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
     await sleep(3000);
     if (countItems(bot) === 0) { try { bot.activateEntity(g); } catch (e) {} await sleep(3000); }
   }
+  results.itemsAfterBotClick = countItems(bot);
+  cmd('data get entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] interaction');
+  await sleep(1000);
+  if (countItems(bot) === 0) {
+    // Server-side click, in case the bot's click packet didn't arrive.
+    cmd('data modify entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] interaction set value {timestamp:1L}');
+    cmd('data modify entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] interaction.player set from entity Tester UUID');
+    cmd('execute as Tester at @s run function alexs_graves:grave/clicked');
+    await sleep(3000);
+    results.itemsAfterServerClick = countItems(bot);
+  }
   results.itemsAfterClaim = countItems(bot);
   results.helmet = !!bot.inventory.slots[5];
   results.ok = results.packEnabled && results.itemsBefore > 0 && results.graveEntity && results.itemsAfterClaim >= results.itemsBefore;

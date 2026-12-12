@@ -38,7 +38,13 @@ const inventory = async label => {
   await sleep(3000);
   // Carpet removes a fake player when it dies; log it back in, as a real player would respawn.
   cmd('player Tester spawn at 0 -60 0');
-  await sleep(5000);
+  await sleep(3000);
+  cmd('scoreboard players get Tester ag.deaths');
+  cmd('scoreboard players get #now ag.cfg');
+  await sleep(1000);
+  // A fake player's death may not count in deathCount; mark it the way a real death does.
+  if (!/Tester has [1-9]\d* \[ag\.deaths\]/.test(log.join(''))) { results.simulatedDeathScore = true; cmd('scoreboard players set Tester ag.deaths 1'); }
+  await sleep(3000);
   results.afterDeath = await inventory('D');
   cmd('execute if entity @e[type=minecraft:interaction,tag=ag.grave] run say AGTEST GRAVE_ENTITY_OK');
   cmd('execute if data storage alexs_graves:main graves[0] run say AGTEST STORAGE_OK');

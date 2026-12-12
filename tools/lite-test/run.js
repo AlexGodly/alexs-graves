@@ -83,6 +83,18 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
   }
   results.itemsAfterClaim = countItems(bot);
   results.helmet = !!bot.inventory.slots[5];
+  // Probe how this version can hand an item to a player.
+  cmd('clear Tester');
+  cmd('summon armor_stand ~ ~ ~ {Tags:["probe_a"],Marker:1b,Invisible:1b,NoGravity:1b}');
+  cmd('data get entity @e[tag=probe_a,limit=1] HandItems');
+  cmd('data modify entity @e[tag=probe_a,limit=1] HandItems[0] set value {id:"minecraft:dirt",count:5}');
+  cmd('data get entity @e[tag=probe_a,limit=1] HandItems');
+  cmd('item replace entity Tester hotbar.5 from entity @e[tag=probe_a,limit=1] weapon.mainhand');
+  cmd('summon item_display ~ ~ ~ {Tags:["probe_d"],item:{id:"minecraft:stone",count:7}}');
+  cmd('item replace entity Tester hotbar.6 from entity @e[tag=probe_d,limit=1] contents');
+  await sleep(2500);
+  results.probeArmorStand = !!bot.inventory.slots[36 + 5];
+  results.probeItemDisplay = !!bot.inventory.slots[36 + 6];
   results.ok = results.packEnabled && results.itemsBefore > 0 && results.graveEntity && results.itemsAfterClaim >= results.itemsBefore;
   console.log('AGRESULT ' + version + ' ' + JSON.stringify(results));
   const errs = all.split('\n').filter(l => /alexs_graves|Failed to load function|Couldn't load|parse/i.test(l) && /ERROR|WARN|Failed|Couldn't/.test(l));

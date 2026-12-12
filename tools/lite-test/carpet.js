@@ -21,7 +21,7 @@ const inventory = async label => {
 (async () => {
   if (!await waitLog(/Done \(/, 300000)) throw new Error('server did not start');
   await sleep(2000);
-  results.packEnabled = /data pack\(s\) enabled:.*alexs_graves/i.test(log.join(''));
+  results.packEnabled = /data pack file\/alexs_graves|data pack\(s\) enabled:.*alexs_graves/i.test(log.join(''));
   results.carpet = /carpet/i.test(log.join(''));
   cmd('player Tester spawn at 0 -60 0');
   await sleep(4000);
@@ -35,7 +35,10 @@ const inventory = async label => {
   await sleep(2000);
   results.before = await inventory('B');
   cmd('kill Tester');
-  await sleep(6000);
+  await sleep(3000);
+  // Carpet removes a fake player when it dies; log it back in, as a real player would respawn.
+  cmd('player Tester spawn at 0 -60 0');
+  await sleep(5000);
   results.afterDeath = await inventory('D');
   cmd('execute if entity @e[type=minecraft:interaction,tag=ag.grave] run say AGTEST GRAVE_ENTITY_OK');
   cmd('execute if data storage alexs_graves:main graves[0] run say AGTEST STORAGE_OK');
@@ -44,8 +47,6 @@ const inventory = async label => {
   results.graveEntity = has('AGTEST GRAVE_ENTITY_OK');
   results.storage = has('AGTEST STORAGE_OK');
   results.parts = (log.join('').match(/AGTEST PART/g) || []).length;
-  cmd('player Tester respawn');
-  await sleep(3000);
   cmd('execute as Tester at @e[type=minecraft:interaction,tag=ag.grave,limit=1] run tp @s ~1.5 ~ ~');
   await sleep(1500);
   cmd('data modify entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] interaction set value {timestamp:1L}');

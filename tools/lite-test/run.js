@@ -1,0 +1,79 @@
+// Plays one death on a real server and checks that Alex's Graves (Vanilla Edition) keeps the items.
+// Usage: node run.js <server.jar> <minecraft version>
+const { spawn } = require('child_process');
+const mineflayer = require('mineflayer');
+const [jar, version] = process.argv.slice(2);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const log = [];
+const results = {};
+
+const srv = spawn('java', ['-Xmx2G', '-jar', jar, 'nogui'], { cwd: 'server' });
+srv.stdout.on('data', d => { const t = d.toString(); log.push(t); process.stdout.write('[srv] ' + t); });
+srv.stderr.on('data', d => process.stdout.write('[srv!] ' + d));
+const cmd = c => srv.stdin.write(c + '\n');
+const waitLog = async (re, ms = 20000) => {
+  const start = log.length;
+  for (let i = 0; i < ms / 200; i++) {
+    const hit = log.slice(start).join('').match(re) || log.join('').match(re);
+    if (hit) return hit;
+    await sleep(200);
+  }
+  return null;
+};
+const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n + s.count, 0);
+
+(async () => {
+  if (!await waitLog(/Done \(/, 240000)) throw new Error('server did not start');
+  await sleep(2000);
+  cmd('datapack list enabled');
+  results.packEnabled = !!(await waitLog(/enabled data pack.*(alexs|file\/)/i, 5000));
+  const bot = mineflayer.createBot({ host: '127.0.0.1', port: 25565, username: 'Tester', version, auth: 'offline' });
+  bot.on('death', () => setTimeout(() => { try { bot.respawn(); } catch (e) {} }, 1500));
+  bot.on('kicked', r => console.log('KICKED', r));
+  bot.on('error', e => console.log('BOT ERROR', e.message));
+  await new Promise((res, rej) => { bot.once('spawn', res); setTimeout(() => rej(new Error('bot did not spawn')), 60000); });
+  await sleep(3000);
+  cmd('op Tester');
+  cmd('gamemode survival Tester');
+  cmd('clear Tester');
+  cmd('give Tester minecraft:diamond_sword 1');
+  cmd('give Tester minecraft:dirt 32');
+  cmd('give Tester minecraft:golden_apple 3');
+  cmd('item replace entity Tester armor.head with minecraft:iron_helmet');
+  cmd('item replace entity Tester weapon.offhand with minecraft:shield');
+  cmd('xp add Tester 10 levels');
+  await sleep(2500);
+  results.itemsBefore = countItems(bot);
+  cmd('kill Tester');
+  await sleep(6000);
+  results.itemsAfterDeath = countItems(bot);
+  cmd('execute if entity @e[type=minecraft:interaction,tag=ag.grave] run say AGTEST GRAVE_ENTITY_OK');
+  cmd('execute if data storage alexs_graves:main graves[0] run say AGTEST STORAGE_OK');
+  cmd('data get storage alexs_graves:main graves[0].n');
+  cmd('execute as @e[tag=ag.gpart] run say AGTEST PART');
+  await sleep(2000);
+  const all = log.join('');
+  results.graveEntity = all.includes('AGTEST GRAVE_ENTITY_OK');
+  results.storage = all.includes('AGTEST STORAGE_OK');
+  results.parts = (all.match(/AGTEST PART/g) || []).length;
+  // Walk to the grave and right-click it.
+  cmd('execute as Tester at @e[type=minecraft:interaction,tag=ag.grave,limit=1] run tp @s ~1.5 ~ ~ facing entity @e[type=minecraft:interaction,tag=ag.grave,limit=1]');
+  await sleep(2500);
+  const g = bot.nearestEntity(e => e.name === 'interaction');
+  results.botSeesGrave = !!g;
+  if (g) {
+    await bot.lookAt(g.position.offset(0, 0.7, 0), true);
+    try { bot.activateEntity(g); } catch (e) { results.clickError = e.message; }
+    await sleep(3000);
+    if (countItems(bot) === 0) { try { bot.activateEntity(g); } catch (e) {} await sleep(3000); }
+  }
+  results.itemsAfterClaim = countItems(bot);
+  results.helmet = !!bot.inventory.slots[5];
+  results.ok = results.packEnabled && results.itemsBefore > 0 && results.graveEntity && results.itemsAfterClaim >= results.itemsBefore;
+  console.log('AGRESULT ' + version + ' ' + JSON.stringify(results));
+  const errs = all.split('\n').filter(l => /alexs_graves|Failed to load function|Couldn't load|parse/i.test(l) && /ERROR|WARN|Failed|Couldn't/.test(l));
+  if (errs.length) console.log('AGERRORS\n' + errs.slice(0, 40).join('\n'));
+  bot.quit(); cmd('stop');
+  await sleep(4000);
+  process.exit(results.ok ? 0 : 1);
+})().catch(e => { console.log('AGRESULT ' + version + ' FAILED ' + e.message + ' ' + JSON.stringify(results)); cmd('stop'); setTimeout(() => process.exit(1), 3000); });

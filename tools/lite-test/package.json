@@ -1,0 +1,1 @@
+{ "name": "lite-test", "private": true, "type": "commonjs", "dependencies": { "mineflayer": "^4" } }

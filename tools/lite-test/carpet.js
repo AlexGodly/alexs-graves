@@ -55,8 +55,9 @@ const inventory = async label => {
   results.parts = (log.join('').match(/AGTEST PART/g) || []).length;
   cmd('execute as Tester at @e[type=minecraft:interaction,tag=ag.grave,limit=1] run tp @s ~1.5 ~ ~');
   await sleep(1500);
-  cmd('data modify entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] interaction set value {timestamp:1L}');
-  cmd('data modify entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] interaction.player set from entity Tester UUID');
+  cmd('data modify storage agtest:t x set value {timestamp:1L}');
+  cmd('data modify storage agtest:t x.player set from entity Tester UUID');
+  cmd('data modify entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] interaction set from storage agtest:t x');
   cmd('execute as Tester at @s run function alexs_graves:grave/clicked');
   await sleep(3000);
   results.afterClaim = await inventory('C');

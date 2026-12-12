@@ -35,10 +35,22 @@ jobs:
           v=${{ matrix.mc }}
           url=$(curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r --arg v "$v" '.versions[]|select(.id==$v)|.url')
           jarurl=$(curl -s "$url" | jq -r '.downloads.server.url')
-          mkdir -p server/world/datapacks
-          curl -sL "$jarurl" -o server/server.jar
+          mkdir -p server/world/datapacks server/mods
+          case "$v" in 1.2[0-9]|1.20.*|1.21|1.21.[1-4]) mode=bot;; *) mode=carpet;; esac
+          echo "MODE=$mode" >> "$GITHUB_ENV"
+          if [ "$mode" = carpet ]; then
+            loader=$(curl -s https://meta.fabricmc.net/v2/versions/loader | jq -r '.[0].version')
+            inst=$(curl -s https://meta.fabricmc.net/v2/versions/installer | jq -r '.[0].version')
+            curl -sL "https://meta.fabricmc.net/v2/versions/loader/$v/$loader/$inst/server/jar" -o server/server.jar
+            curl -s "https://api.modrinth.com/v2/project/carpet/version?game_versions=%5B%22$v%22%5D&loaders=%5B%22fabric%22%5D" -H 'User-Agent: AlexGodly/lite-test' | jq -r '.[0].files[0].url' > carpet_url.txt
+            cat carpet_url.txt
+            curl -sL "$(cat carpet_url.txt)" -o server/mods/carpet.jar
+          else
+            curl -sL "$jarurl" -o server/server.jar
+          fi
           echo eula=true > server/eula.txt
           printf 'online-mode=false\nspawn-protection=0\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nspawn-monsters=false\nview-distance=4\nsimulation-distance=4\n' > server/server.properties
           case "$v" in 1.19.4|1.20|1.20.1|1.20.2) p=1.19.4-1.20.2;; 1.17*|1.18*|1.19*) p=1.17-1.19.3;; *) p=1.20.3-26.3;; esac
           cp packs/alexs_graves_vanilla_1.0.0_datapack_$p.zip server/world/datapacks/
-      - run: node run.js server.jar ${{ matrix.mc }}
+      - run: |
+          if [ "$MODE" = carpet ]; then MC=${{ matrix.mc }} node carpet.js server.jar; else node run.js server.jar ${{ matrix.mc }}; fi

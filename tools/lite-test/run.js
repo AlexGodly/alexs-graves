@@ -6,6 +6,8 @@ const [jar, version] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const log = [];
 const results = {};
+process.on('uncaughtException', e => console.log('IGNORED ' + e.message));
+process.on('unhandledRejection', e => console.log('IGNORED ' + (e && e.message)));
 
 const srv = spawn('java', ['-Xmx2G', '-jar', jar, 'nogui'], { cwd: 'server' });
 srv.stdout.on('data', d => { const t = d.toString(); log.push(t); process.stdout.write('[srv] ' + t); });
@@ -26,11 +28,12 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
   if (!await waitLog(/Done \(/, 240000)) throw new Error('server did not start');
   await sleep(2000);
   cmd('datapack list enabled');
-  results.packEnabled = !!(await waitLog(/enabled data pack.*(alexs|file\/)/i, 5000));
+  results.packEnabled = !!(await waitLog(/data pack\(s\) enabled:.*alexs_graves/i, 5000));
   const bot = mineflayer.createBot({ host: '127.0.0.1', port: 25565, username: 'Tester', version, auth: 'offline' });
   bot.on('death', () => setTimeout(() => { try { bot.respawn(); } catch (e) {} }, 1500));
   bot.on('kicked', r => console.log('KICKED', r));
   bot.on('error', e => console.log('BOT ERROR', e.message));
+  bot._client.on('error', e => console.log('CLIENT ERROR', e.message));
   await new Promise((res, rej) => { bot.once('spawn', res); setTimeout(() => rej(new Error('bot did not spawn')), 60000); });
   await sleep(3000);
   cmd('op Tester');

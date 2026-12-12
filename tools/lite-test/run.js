@@ -83,6 +83,15 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
   }
   results.itemsAfterClaim = countItems(bot);
   results.helmet = !!bot.inventory.slots[5];
+  // Ask the server what the player really has (1.20.5+), since the bot can misread newer item data.
+  const checks = [['container.*', 'minecraft:diamond_sword', 'SWORD'], ['container.*', 'minecraft:dirt', 'DIRT'], ['container.*', 'minecraft:golden_apple', 'APPLE'],
+                  ['armor.head', 'minecraft:iron_helmet', 'HELMET'], ['weapon.offhand', 'minecraft:shield', 'SHIELD']];
+  for (const [slot, item, tag] of checks) cmd(`execute if items entity Tester ${slot} ${item} run say AGHAS ${tag}`);
+  cmd('xp query Tester levels');
+  await sleep(2000);
+  const tail = log.join('');
+  results.serverHas = checks.map(c => c[2]).filter(t => tail.includes('AGHAS ' + t));
+  results.levels = (tail.match(/Tester has (\d+) experience levels/g) || []).pop();
   // Probe how this version can hand an item to a player.
   cmd('clear Tester');
   cmd('summon armor_stand ~ ~ ~ {Tags:["probe_a"],Marker:1b,Invisible:1b,NoGravity:1b}');
@@ -95,7 +104,7 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
   await sleep(2500);
   results.probeArmorStand = !!bot.inventory.slots[36 + 5];
   results.probeItemDisplay = !!bot.inventory.slots[36 + 6];
-  results.ok = results.packEnabled && results.itemsBefore > 0 && results.graveEntity && results.itemsAfterClaim >= results.itemsBefore;
+  results.ok = results.packEnabled && results.itemsBefore > 0 && results.graveEntity && (results.itemsAfterClaim >= results.itemsBefore || results.serverHas.length === 5);
   console.log('AGRESULT ' + version + ' ' + JSON.stringify(results));
   const errs = all.split('\n').filter(l => /alexs_graves|Failed to load function|Couldn't load|parse/i.test(l) && /ERROR|WARN|Failed|Couldn't/.test(l));
   if (errs.length) console.log('AGERRORS\n' + errs.slice(0, 40).join('\n'));

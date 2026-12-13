@@ -59,6 +59,14 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
     if (scenario === 'tunnel') cmd('fill 101 -60 94 101 -59 106 minecraft:air');
     await sleep(500);
     cmd('damage Tester 1000 minecraft:in_wall');
+    await sleep(700);
+    cmd('execute as @e[tag=ag.gpart] run say AGEARLY PART');
+    cmd('data get storage alexs_graves:main graves[0].x');
+    cmd('data get storage alexs_graves:main graves[0].y');
+    cmd('data get storage alexs_graves:main graves[0].z');
+    cmd('execute positioned 100 -60 100 run say AGHERE');
+    cmd('execute if block 100 -60 100 minecraft:air run say AGAIR_FEET');
+    cmd('execute if block 100 -59 100 minecraft:air run say AGAIR_HEAD');
   }
   await sleep(6000);
   results.itemsAfterDeath = countItems(bot);

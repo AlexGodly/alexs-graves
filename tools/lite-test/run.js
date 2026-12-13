@@ -36,6 +36,7 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
   bot._client.on('error', e => console.log('CLIENT ERROR', e.message));
   await new Promise((res, rej) => { bot.once('spawn', res); setTimeout(() => rej(new Error('bot did not spawn')), 60000); });
   await sleep(3000);
+  bot.physicsEnabled = false;
   cmd('op Tester');
   cmd('gamemode survival Tester');
   cmd('clear Tester');

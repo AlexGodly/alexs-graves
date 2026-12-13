@@ -65,11 +65,12 @@ const inventory = async label => {
   results.storage = has('AGTEST STORAGE_OK');
   results.parts = (log.join('').match(/AGTEST PART/g) || []).length;
   cmd('execute at @e[type=minecraft:interaction,tag=ag.grave] unless block ~ ~ ~ #alexs_graves:open run say AGTEST BURIED');
-  cmd('execute as @e[type=minecraft:interaction,tag=ag.grave] run tellraw @a {"text":"AGPOS","extra":[{"nbt":"Pos","entity":"@s"}]}');
+  cmd('data get entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] Pos');
   await sleep(1500);
   results.buried = has('AGTEST BURIED');
-  results.gravePos = (log.join('').match(/AGPOS\[[^\]]*\]/) || [''])[0];
-  cmd('execute as Tester at @e[type=minecraft:interaction,tag=ag.grave,limit=1] run tp @s ~1.5 ~ ~');
+  results.gravePos = (log.join('').match(/Interaction has the following entity data: (\[[^\]]*\])/) || [])[1];
+  cmd('gamemode creative Tester');
+  cmd('execute as Tester at @e[type=minecraft:interaction,tag=ag.grave,limit=1] run tp @s ~ ~ ~');
   await sleep(1500);
   cmd('data modify storage agtest:t x set value {timestamp:1L}');
   cmd('data modify storage agtest:t x.player set from entity Tester UUID');

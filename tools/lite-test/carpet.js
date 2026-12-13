@@ -34,10 +34,21 @@ const inventory = async label => {
   cmd('xp add Tester 10 levels');
   await sleep(2000);
   results.before = await inventory('B');
-  cmd('kill Tester');
+  const scenario = process.env.SCENARIO || 'kill';
+  results.scenario = scenario;
+  if (scenario === 'wall') {
+    // Deep underground: solid stone from the bedrock up to y=-20, player stuck inside it.
+    cmd('fill -6 -63 -6 6 -20 6 minecraft:stone');
+    cmd('damage Tester 1000 minecraft:in_wall');
+  } else if (scenario === 'tunnel') {
+    // A mining tunnel: the player is pushed into the tunnel wall and suffocates.
+    cmd('fill -6 -63 -6 6 -20 6 minecraft:stone');
+    cmd('fill 1 -60 -6 1 -59 6 minecraft:air');
+    cmd('damage Tester 1000 minecraft:in_wall');
+  } else cmd('kill Tester');
   await sleep(3000);
   // Carpet removes a fake player when it dies; log it back in, as a real player would respawn.
-  cmd('player Tester spawn at 0 -60 0');
+  cmd('player Tester spawn at 20 -60 20');
   await sleep(3000);
   cmd('scoreboard players get Tester ag.deaths');
   cmd('scoreboard players get #now ag.cfg');
@@ -53,6 +64,11 @@ const inventory = async label => {
   results.graveEntity = has('AGTEST GRAVE_ENTITY_OK');
   results.storage = has('AGTEST STORAGE_OK');
   results.parts = (log.join('').match(/AGTEST PART/g) || []).length;
+  cmd('execute at @e[type=minecraft:interaction,tag=ag.grave] unless block ~ ~ ~ #alexs_graves:open run say AGTEST BURIED');
+  cmd('execute as @e[type=minecraft:interaction,tag=ag.grave] run tellraw @a {"text":"AGPOS","extra":[{"nbt":"Pos","entity":"@s"}]}');
+  await sleep(1500);
+  results.buried = has('AGTEST BURIED');
+  results.gravePos = (log.join('').match(/AGPOS\[[^\]]*\]/) || [''])[0];
   cmd('execute as Tester at @e[type=minecraft:interaction,tag=ag.grave,limit=1] run tp @s ~1.5 ~ ~');
   await sleep(1500);
   cmd('data modify storage agtest:t x set value {timestamp:1L}');

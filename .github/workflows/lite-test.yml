@@ -5,6 +5,9 @@ on:
       versions:
         description: Minecraft versions, space separated
         default: "1.20.1 1.20.4 1.21.1 1.21.4 1.21.8"
+      scenario:
+        description: kill, wall or tunnel
+        default: "kill"
       packv:
         description: Pack version to test
         default: "1.0.0"
@@ -58,4 +61,4 @@ jobs:
           case "$v" in 1.19.4|1.20|1.20.1|1.20.2) p=1.19.4-1.20.2;; 1.17*|1.18*|1.19*) p=1.17-1.19.3;; *) p=1.20.3-26.3;; esac
           cp packs/alexs_graves_vanilla_${PACKV:-1.0.0}_datapack_$p.zip server/world/datapacks/
       - run: |
-          if [ "$MODE" = carpet ]; then MC=${{ matrix.mc }} node carpet.js server.jar; else node run.js server.jar ${{ matrix.mc }}; fi
+          if [ "$MODE" = carpet ]; then SCENARIO=${{ inputs.scenario }} MC=${{ matrix.mc }} node carpet.js server.jar; else node run.js server.jar ${{ matrix.mc }}; fi

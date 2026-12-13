@@ -47,19 +47,35 @@ const countItems = bot => bot.inventory.slots.filter(Boolean).reduce((n, s) => n
   cmd('xp add Tester 10 levels');
   await sleep(2500);
   results.itemsBefore = countItems(bot);
-  cmd('kill Tester');
+  const scenario = process.env.SCENARIO || 'kill';
+  results.scenario = scenario;
+  if (scenario === 'kill') cmd('kill Tester');
+  else {
+    // Away from spawn so the respawn isn't inside the rock.
+    cmd('tp Tester 100 -60 100');
+    await sleep(1500);
+    cmd('fill 94 -63 94 106 -20 106 minecraft:stone');
+    if (scenario === 'tunnel') cmd('fill 101 -60 94 101 -59 106 minecraft:air');
+    await sleep(500);
+    cmd('damage Tester 1000 minecraft:in_wall');
+  }
   await sleep(6000);
   results.itemsAfterDeath = countItems(bot);
   cmd('execute if entity @e[type=minecraft:interaction,tag=ag.grave] run say AGTEST GRAVE_ENTITY_OK');
   cmd('execute if data storage alexs_graves:main graves[0] run say AGTEST STORAGE_OK');
   cmd('data get storage alexs_graves:main graves[0].n');
   cmd('execute as @e[tag=ag.gpart] run say AGTEST PART');
+  cmd('data get entity @e[type=minecraft:interaction,tag=ag.grave,limit=1] Pos');
+  cmd('execute at @e[type=minecraft:interaction,tag=ag.grave] unless block ~ ~ ~ #alexs_graves:open run say AGTEST BURIED');
   await sleep(2000);
   const all = log.join('');
   results.graveEntity = all.includes('AGTEST GRAVE_ENTITY_OK');
   results.storage = all.includes('AGTEST STORAGE_OK');
   results.parts = (all.match(/AGTEST PART/g) || []).length;
+  results.gravePos = (all.match(/Interaction has the following entity data: (\[[^\]]*\])/) || [])[1];
+  results.buried = all.includes('AGTEST BURIED');
   // Walk to the grave and right-click it.
+  cmd('effect give Tester minecraft:resistance 120 255 true');
   cmd('execute as Tester at @e[type=minecraft:interaction,tag=ag.grave,limit=1] run tp @s ~1.5 ~ ~ facing entity @e[type=minecraft:interaction,tag=ag.grave,limit=1]');
   await sleep(2500);
   const g = bot.nearestEntity(e => e.name === 'interaction');

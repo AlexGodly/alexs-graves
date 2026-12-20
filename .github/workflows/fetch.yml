@@ -1,0 +1,26 @@
+name: fetch
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: Modrinth CDN paths after /data/, space separated
+        required: true
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download
+        run: |
+          mkdir out && cd out
+          for p in ${{ inputs.paths }}; do curl -fsSL -o "$(basename "$p")" "https://cdn.modrinth.com/data/$p"; done
+          ls -l
+      - name: Push to the fetched branch
+        run: |
+          cd out
+          git init -q -b fetched
+          git config user.name "Alex Godly"
+          git config user.email "AlexGodly@users.noreply.github.com"
+          git add -A && git commit -qm "Fetched files"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fetched

@@ -30,7 +30,7 @@ rows = [l.strip().split("|") for l in open(os.path.join(here, "files.txt")) if l
 files = {}
 for vid, slug, num, loaders, path in rows:
     name = urllib.request.unquote(path.rsplit("/", 1)[1])
-    want = "datapack" if kind == "vanilla" else "4L"
+    want = "datapack" if kind.startswith("vanilla") else "4L"
     if loaders == want:
         files.setdefault(name, (slug, "https://cdn.modrinth.com/data/" + path))
 
@@ -58,7 +58,7 @@ def server_setup(sdir):
     os.makedirs(sdir + "/mods"); os.makedirs(sdir + "/world/datapacks")
     open(sdir + "/eula.txt", "w").write("eula=true\n")
     open(sdir + "/server.properties", "w").write("online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nview-distance=3\nsimulation-distance=3\nspawn-monsters=false\n")
-    if kind == "vanilla":
+    if kind.startswith("vanilla"):
         man = jget("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
         vurl = next(v["url"] for v in man["versions"] if v["id"] == mc)
         get(jget(vurl)["downloads"]["server"]["url"], sdir + "/server.jar")
@@ -110,8 +110,30 @@ def run(sdir, cmd, commands):
 
 BAD = re.compile(r"(ERROR|Exception|Couldn't (load|parse)|Failed to (load|parse)|Unknown (function|item|block)|Missing|Invalid)", re.I)
 
+def details(log):
+    out = []
+    for l in log.splitlines():
+        t = l.split("] ", 1)[-1] if "] " in l else l
+        if t.startswith(">>>") or t.startswith(">>>>") or "Couldn't parse" in t or "Failed to load" in t or "Unknown" in t:
+            if t not in out:
+                out.append(t)
+    return out[:40]
+
+
 results = {"kind": kind, "mc": mc, "groups": []}
-if kind == "vanilla":
+if kind == "vanilla1":
+    sdir = "srv"
+    cmd = server_setup(sdir)
+    for n in sorted(files):
+        shutil.rmtree(sdir + "/world", ignore_errors=True)
+        os.makedirs(sdir + "/world/datapacks")
+        shutil.copy("dl/" + n, sdir + "/world/datapacks/" + n)
+        started, log = run(sdir, cmd, ["datapack list enabled"])
+        ok = started and ("file/" + n) in log
+        g = {"pack": n, "slug": files[n][0], "started": started, "enabled": ok, "details": [] if ok else details(log)}
+        print("PACK", json.dumps(g), flush=True)
+        results["groups"].append(g)
+elif kind == "vanilla":
     sdir = "srv"
     cmd = server_setup(sdir)
     for n in files:
@@ -144,7 +166,7 @@ else:
         started, log = run(sdir, cmd, ["datapack list enabled"])
         en = " ".join(l for l in log.splitlines() if "enabled" in l)
         bad = sorted(set(l for l in log.splitlines() if BAD.search(l) and not re.search(r"Ambiguity|realms|telemetry|narrator|Failed to (load|query) (realms|properties)", l, re.I)))
-        results["groups"].append({"group": gi, "started": started, "jars": g["jars"], "mods": sorted(g["ids"]), "enabled_line": en[-1500:], "problems": bad[:60]})
+        results["groups"].append({"group": gi, "started": started, "jars": g["jars"], "mods": sorted(g["ids"]), "enabled_line": en[-1500:], "problems": bad[:60], "details": details(log)})
         open(f"log_{gi}.txt", "w").write(log)
-print("COMPAT " + json.dumps(results))
+print("COMPAT " + json.dumps(results)[:20000])
 open("result.json", "w").write(json.dumps(results, indent=1))

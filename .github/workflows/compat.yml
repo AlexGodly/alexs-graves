@@ -27,7 +27,7 @@ jobs:
       - name: Run
         run: |
           t=${{ matrix.t }}; mkdir work && cd work
-          python3 ../tools/compat/compat.py ${t%%:*} ${t#*:} | grep -E "^COMPAT|files|neoforge|forge|retry"
+          python3 ../tools/compat/compat.py ${t%%:*} ${t#*:} | grep -E "^COMPAT|^PACK|files|neoforge|forge|retry"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

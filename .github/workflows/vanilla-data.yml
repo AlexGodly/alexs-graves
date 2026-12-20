@@ -1,0 +1,24 @@
+name: vanilla-data
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        default: "1.21.11 26.1.2 26.2 26.3 26.4 26.4.1"
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out
+          for v in ${{ inputs.versions }}; do
+            url=$(curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r --arg v "$v" '.versions[]|select(.id==$v)|.url')
+            curl -sL "$(curl -s "$url" | jq -r '.downloads.server.url')" -o server.jar
+            rm -rf x && mkdir x && cd x && unzip -qo ../server.jar
+            inner=$(ls META-INF/versions/*/*.jar | head -1)
+            mkdir in && cd in && unzip -qo ../$inner 'data/minecraft/loot_table/entities/*' version.json && cd ../..
+            mkdir -p out/$v && cp -r x/in/data/minecraft/loot_table/entities out/$v/ && cp x/in/version.json out/$v/
+          done
+          git config user.name "Alex Godly"; git config user.email "AlexGodly@users.noreply.github.com"
+          git checkout --orphan vanilla-data && git rm -rfq . && git add out && git commit -qm "vanilla data" && git push -f origin vanilla-data

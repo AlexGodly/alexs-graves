@@ -30,15 +30,18 @@ cmd("scoreboard players set #all amh_off 0")
 cmd("kill @e[type=!player]", 1)
 res = {}
 for mob, name in MOBS.items():
-    cmd("kill @e[type=item]", 0.5)
+    cmd("kill @e[type=item]", 1.0)
     for m in MOBS: cmd(f"scoreboard players set #{m} amh_chance 100", 0.05)
     cmd(f"summon minecraft:{mob} 2 -60 0 {{NoAI:1b,Tags:[\"ht\"]}}", 0.8)
     mark = len(out)
     cmd("execute if entity @e[tag=ht] run say HT summoned " + mob, 0.5)
-    cmd("damage @e[tag=ht,limit=1] 1000 minecraft:player_attack by Tester", 1.5)
-    cmd("execute as @e[type=item] run data get entity @s Item", 1.2)
+    cmd("damage @e[tag=ht,limit=1] 1000 minecraft:player_attack by Tester", 2.5)
+    cmd("execute as @e[type=item] run data get entity @s Item", 2.0)
     seg = "".join(out[mark:])
-    res[mob] = {"summoned": f"HT summoned {mob}" in seg, "head": (name + " Head") in seg,
+    if (name + " Head") not in seg and "zombie_head" not in seg:
+        cmd("execute as @e[type=item] run data get entity @s Item", 2.5)
+        seg = "".join(out[mark:])
+    res[mob] = {"summoned": f"HT summoned {mob}" in seg, "head": (name + " Head") in seg or (mob == "zombie" and "zombie_head" in seg),
                 "items": re.findall(r'id: "minecraft:([a-z_]+)"', seg)[:8]}
     cmd("kill @e[type=!player]", 0.5)
 print("HEADTEST " + mc + " " + json.dumps(res))

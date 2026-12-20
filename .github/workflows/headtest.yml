@@ -1,0 +1,26 @@
+name: headtest
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        default: "26.4.1 26.3 1.21.11"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix=$(echo '${{ inputs.versions }}' | jq -R -c 'split(" ") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - run: mkdir w && cd w && python3 ../tools/compat/headtest.py ${{ matrix.mc }} | grep HEADTEST

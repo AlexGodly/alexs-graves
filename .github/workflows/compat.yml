@@ -5,6 +5,9 @@ on:
       targets:
         description: kind:version pairs
         default: "vanilla:26.4 vanilla:26.4.1 fabric:26.4.1 neoforge:26.4.1 forge:26.4.1 fabric:26.4 neoforge:26.4 forge:26.4"
+      skip:
+        description: slugs to leave out
+        default: ""
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -27,7 +30,7 @@ jobs:
       - name: Run
         run: |
           t=${{ matrix.t }}; mkdir work && cd work
-          python3 ../tools/compat/compat.py ${t%%:*} ${t#*:} | grep -E "^COMPAT|^PACK|files|neoforge|forge|retry"
+          SKIP=${{ inputs.skip }} python3 ../tools/compat/compat.py ${t%%:*} ${t#*:} | grep -E "^COMPAT|^PACK|files|neoforge|forge|retry"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

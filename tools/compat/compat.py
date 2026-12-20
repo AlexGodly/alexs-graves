@@ -31,7 +31,7 @@ files = {}
 for vid, slug, num, loaders, path in rows:
     name = urllib.request.unquote(path.rsplit("/", 1)[1])
     want = "datapack" if kind.startswith("vanilla") else "4L"
-    if loaders == want:
+    if loaders == want and slug not in os.environ.get("SKIP", "").split(","):
         files.setdefault(name, (slug, "https://cdn.modrinth.com/data/" + path))
 
 os.makedirs("dl", exist_ok=True)

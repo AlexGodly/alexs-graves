@@ -1,0 +1,38 @@
+name: compat
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: kind:version pairs
+        default: "vanilla:26.4 vanilla:26.4.1 fabric:26.4.1 neoforge:26.4.1 forge:26.4.1 fabric:26.4 neoforge:26.4 forge:26.4"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix=$(echo '${{ inputs.targets }}' | jq -R -c 'split(" ") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  check:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - name: Run
+        run: |
+          t=${{ matrix.t }}; mkdir work && cd work
+          python3 ../tools/compat/compat.py ${t%%:*} ${t#*:} | grep -E "^COMPAT|files|neoforge|forge|retry"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compat-${{ strategy.job-index }}
+          path: |
+            work/result.json
+            work/log_*.txt
+            work/srv/logs/latest.log

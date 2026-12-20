@@ -34,9 +34,16 @@ for vid, slug, num, loaders, path in rows:
     if loaders == want and slug not in os.environ.get("SKIP", "").split(","):
         files.setdefault(name, (slug, "https://cdn.modrinth.com/data/" + path))
 
+if os.environ.get("LOCAL"):
+    files = {}
+    for n in os.listdir(os.path.join(here, "local")):
+        if (n.endswith(".zip")) == kind.startswith("vanilla"):
+            files[n] = ("local", None)
 os.makedirs("dl", exist_ok=True)
 for name, (slug, url) in files.items():
-    if not os.path.exists("dl/" + name):
+    if url is None:
+        shutil.copy(os.path.join(here, "local", name), "dl/" + name)
+    elif not os.path.exists("dl/" + name):
         get(url, "dl/" + name)
 print(len(files), "files")
 

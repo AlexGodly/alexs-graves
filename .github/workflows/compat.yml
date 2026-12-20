@@ -8,6 +8,9 @@ on:
       skip:
         description: slugs to leave out
         default: ""
+      local:
+        description: set to 1 to test tools/compat/local instead
+        default: ""
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -30,7 +33,7 @@ jobs:
       - name: Run
         run: |
           t=${{ matrix.t }}; mkdir work && cd work
-          SKIP=${{ inputs.skip }} python3 ../tools/compat/compat.py ${t%%:*} ${t#*:} | grep -E "^COMPAT|^PACK|files|neoforge|forge|retry"
+          LOCAL=${{ inputs.local }} SKIP=${{ inputs.skip }} python3 ../tools/compat/compat.py ${t%%:*} ${t#*:} | grep -E "^COMPAT|^PACK|files|neoforge|forge|retry"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

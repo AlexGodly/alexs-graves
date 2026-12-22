@@ -13,6 +13,9 @@
   },
   "K": {
    "item": "minecraft:bone_block"
+  },
+  "B": {
+   "item": "minecraft:bone"
   }
  },
  "result": {

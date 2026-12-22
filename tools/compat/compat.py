@@ -79,7 +79,8 @@ def server_setup(sdir):
         return ["java", "-Xmx3G", "-jar", "server.jar", "nogui"]
     if kind == "neoforge":
         vs = jget("https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge")["versions"]
-        pre = mc + ("." if mc.count(".") == 2 else ".0.")
+        base = mc[2:] if mc.startswith("1.") else mc
+        pre = base + ("." if base.count(".") >= 1 and (mc.startswith("1.") or mc.count(".") == 2) else ".0.")
         nv = [v for v in vs if v.startswith(pre)][-1]
         get(f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{nv}/neoforge-{nv}-installer.jar", sdir + "/installer.jar")
         subprocess.run(["java", "-jar", "installer.jar", "--installServer"], cwd=sdir, stdout=subprocess.DEVNULL, check=True)

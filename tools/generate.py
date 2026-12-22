@@ -123,7 +123,10 @@ def main():
               for size, scale in (('small', 0.7), ('normal', 1.0), ('large', 1.3)):
                   name = k if size == 'normal' else k + '_' + size
                   if size != 'normal':
-                      write(os.path.join(A, 'models', 'block', cat, name + '.json'), m.scaled(scale).to_json())
+                      sm = m.scaled(scale).to_json()
+                      for el in sm['elements']:
+                          assert all(-16 <= a <= 32 for a in el['from'] + el['to']), (name, el['from'], el['to'])
+                      write(os.path.join(A, 'models', 'block', cat, name + '.json'), sm)
                   for f, r in ROT.items():
                       variants['facing=%s,size=%s' % (f, size)] = dict({'model': 'alexs_graves:block/corpse/' + name}, **({'y': r} if r else {}))
               write(os.path.join(A, 'blockstates', k + '.json'), {'variants': variants})

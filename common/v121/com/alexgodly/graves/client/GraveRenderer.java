@@ -76,10 +76,12 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         net.minecraft.client.resources.PlayerSkin skin = Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile());
         net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> model =
                 skin.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
+        float k = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.corpseSize))].scale;
         ps.pushPose();
-        ps.translate(0.5, 0.25, 0.12);
+        ps.translate(0.5, 0.25 * k, 0.12);
         ps.mulPose(Axis.XP.rotationDegrees(90f));
-        ps.scale(-0.95f, -0.95f, 0.95f);
+        // full player size: the model is 2 blocks tall at scale 1
+        ps.scale(-k, -k, k);
         model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1);
         ps.popPose();

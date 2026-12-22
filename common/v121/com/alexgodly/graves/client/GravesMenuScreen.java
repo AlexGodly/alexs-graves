@@ -199,32 +199,34 @@ public class GravesMenuScreen extends Screen {
         h = Math.min(height - 20, 262);
         left = (width - W) / 2;
         top = (height - h) / 2;
-        listTop = top + 72;
+        listTop = top + 70;
         listRows = Math.max(1, (h - 84) / ROW);
         String[] names = m.admin() ? new String[] {"My graves", "History", "Style", "Recipes", "All graves", "Settings"}
                 : new String[] {"My graves", "History", "Grave style", "Recipes"};
-        int tw = (W - 12) / names.length;
+        int tw = (W - 8) / names.length;
         for (int i = 0; i < names.length; i++) {
             final int t = i;
-            Button b = Button.builder(Component.literal(names[i]), x -> {
+            HButton b = HButton.of(left + 4 + i * tw, top + Theme.HEADER + 4, tw - 1, 18, names[i], () -> {
+                if (tab == t) return;
                 tab = t;
                 lastTab = t;
                 scroll = 0;
                 searchFocused = false;
                 rebuildWidgets();
-            }).bounds(left + 6 + i * tw, top + 22, tw - 2, 20).build();
-            b.active = tab != i;
+            }).kind(HButton.Kind.TAB);
+            b.selected = tab == i;
             addRenderableWidget(b);
         }
         if (tab == SETTINGS) {
-            addRenderableWidget(Button.builder(Component.literal("Open settings"),
-                    b -> minecraft.setScreen(new GravesSettingsScreen(this, m.settingsJson(), true)))
-                    .bounds(left + W / 2 - 60, listTop + 20, 120, 20).build());
+            addRenderableWidget(HButton.of(left + W / 2 - 60, listTop + 20, 120, 20, "Open settings",
+                    () -> minecraft.setScreen(new GravesSettingsScreen(this, m.settingsJson(), true))).kind(HButton.Kind.PRIMARY));
             return;
         }
         // search box and filters
-        search = new EditBox(font, left + 8, top + 47, 120, 18, Component.literal("Search"));
-        search.setHint(Component.literal("Search… (Ctrl+F)").withStyle(ChatFormatting.DARK_GRAY));
+        search = new EditBox(font, left + 12, top + 50, 102, 10, Component.literal("Search"));
+        search.setBordered(false);
+        search.setTextColor(Theme.BONE);
+        search.setHint(Component.literal("Search… (Ctrl+F)").withColor(Theme.DIM));
         search.setValue(SEARCH.getOrDefault(tab, ""));
         search.setResponder(s -> {
             if (s.equals(SEARCH.getOrDefault(tab, ""))) return;
@@ -238,29 +240,26 @@ public class GravesMenuScreen extends Screen {
             setFocused(search);
             search.setFocused(true);
         }
-        int fx = left + 134;
+        int fx = left + 124;
         if (tab == MINE || tab == HISTORY || tab == ALL) {
             String[] fl = tab == MINE ? MINE_FILTERS : tab == HISTORY ? HISTORY_FILTERS : ALL_FILTERS;
-            addRenderableWidget(cycle(fx, 96, "Show", fl, filter(), v -> FILTER.put(tab, v)));
+            addRenderableWidget(cycle(fx, 100, "Show", fl, filter(), v -> FILTER.put(tab, v)));
             String[] so = tab == HISTORY ? new String[] {"Newest", "Oldest"} : SORTS;
-            addRenderableWidget(cycle(fx + 100, 98, "Sort", so, Math.min(sort(), so.length - 1), v -> SORT.put(tab, v)));
+            addRenderableWidget(cycle(fx + 104, 104, "Sort", so, Math.min(sort(), so.length - 1), v -> SORT.put(tab, v)));
         } else if (tab == STYLE) {
             String[] th = new String[GraveStyles.THEMES.length + 2];
             for (int i = 0; i < th.length; i++) th[i] = themeFilterName(i);
-            addRenderableWidget(cycle(fx, 120, "Theme", th, filter(), v -> FILTER.put(tab, v)));
+            addRenderableWidget(cycle(fx, 130, "Theme", th, filter(), v -> FILTER.put(tab, v)));
         } else if (tab == RECIPES) {
-            addRenderableWidget(cycle(fx, 70, "", CATEGORIES, filter(), v -> FILTER.put(tab, v)));
+            addRenderableWidget(cycle(fx, 64, "", CATEGORIES, filter(), v -> FILTER.put(tab, v)));
             String[] th = new String[GraveStyles.THEMES.length + 2];
             for (int i = 0; i < th.length; i++) th[i] = themeFilterName(i);
-            addRenderableWidget(cycle(fx + 72, 82, "", th, SORT.getOrDefault(RECIPES, 0), v -> SORT.put(RECIPES, v)));
-            CycleButton<Boolean> cc = CycleButton.onOffBuilder(canCraftOnly).displayOnlyValue()
-                    .create(fx + 156, top + 46, 42, 20, Component.literal("Can craft"), (btn, v) -> {
-                        canCraftOnly = v;
-                        scroll = 0;
-                        rebuildWidgets();
-                    });
-            cc.setTooltip(Tooltip.create(Component.literal("Only show what you can craft right now")));
-            addRenderableWidget(cc);
+            addRenderableWidget(cycle(fx + 66, 76, "", th, SORT.getOrDefault(RECIPES, 0), v -> SORT.put(RECIPES, v)));
+            addRenderableWidget(new HButton.Cycle(fx + 144, top + 46, 56, 18, "", new String[] {"All", "Craftable"}, canCraftOnly ? 1 : 0, v -> {
+                canCraftOnly = v == 1;
+                scroll = 0;
+                rebuildWidgets();
+            }).tip("Show everything, or only what you can craft right now"));
         }
         refresh();
         if (tab == RECIPES) {
@@ -273,45 +272,43 @@ public class GravesMenuScreen extends Screen {
         }
         List<Payloads.Row> rows = shownRows;
         scroll = Math.max(0, Math.min(scroll, rows.size() - listRows));
+        rowTextEnd.clear();
         for (int i = 0; i < listRows && scroll + i < rows.size(); i++) {
             Payloads.Row r = rows.get(scroll + i);
             int y = listTop + i * ROW + 3;
             int x = left + W - 8;
             if (tab == ALL) {
                 x -= 46;
-                addRenderableWidget(Button.builder(Component.literal("Delete").withStyle(ChatFormatting.RED), b -> confirmDelete(r))
-                        .bounds(x, y, 44, 20).build());
+                addRenderableWidget(HButton.of(x, y, 44, 18, "Delete", () -> confirmDelete(r)).kind(HButton.Kind.DANGER));
                 x -= 50;
-                addRenderableWidget(Button.builder(Component.literal("Restore"), b -> send(Payloads.Action.RESTORE, r.id()))
-                        .tooltip(Tooltip.create(Component.literal("Give everything back to the owner (must be online)"))).bounds(x, y, 48, 20).build());
+                addRenderableWidget(HButton.of(x, y, 48, 18, "Restore", () -> send(Payloads.Action.RESTORE, r.id()))
+                        .tip("Give everything back to the owner (must be online)"));
             }
             if (tab == MINE && r.protectedMinutes() > 0) {
                 x -= 40;
-                addRenderableWidget(Button.builder(Component.literal("Open"), b -> send(Payloads.Action.OPEN_TO_ALL, r.id()))
-                        .tooltip(Tooltip.create(Component.literal("Let anyone collect it now"))).bounds(x, y, 38, 20).build());
+                addRenderableWidget(HButton.of(x, y, 38, 18, "Open", () -> send(Payloads.Action.OPEN_TO_ALL, r.id()))
+                        .tip("Let anyone collect it now"));
             }
             if (r.active() && m.canTeleport()) {
                 x -= 30;
-                addRenderableWidget(Button.builder(Component.literal("TP"), b -> {
+                addRenderableWidget(HButton.of(x, y, 28, 18, "TP", () -> {
                     send(Payloads.Action.TELEPORT, r.id());
                     onClose();
-                }).bounds(x, y, 28, 20).build());
+                }).tip("Teleport to this grave"));
             }
             if (r.active()) {
                 x -= 42;
-                addRenderableWidget(Button.builder(Component.literal("Items"), b -> send(Payloads.Action.VIEW, r.id()))
-                        .bounds(x, y, 40, 20).build());
+                addRenderableWidget(HButton.of(x, y, 40, 18, "Items", () -> send(Payloads.Action.VIEW, r.id())).kind(HButton.Kind.PRIMARY));
             }
+            rowTextEnd.add(x - 6);
         }
     }
 
-    private CycleButton<Integer> cycle(int x, int w, String label, String[] names, int value, java.util.function.IntConsumer set) {
-        Integer[] vals = new Integer[names.length];
-        for (int i = 0; i < vals.length; i++) vals[i] = i;
-        CycleButton.Builder<Integer> b = CycleButton.<Integer>builder(v -> Component.literal(names[v])).withValues(vals)
-                .withInitialValue(Math.max(0, Math.min(names.length - 1, value)));
-        if (label.isEmpty()) b = b.displayOnlyValue();
-        return b.create(x, top + 46, w, 20, Component.literal(label), (btn, v) -> {
+    /** Where the text of each shown row has to stop, so it never runs under that row's buttons. */
+    private final List<Integer> rowTextEnd = new ArrayList<>();
+
+    private HButton cycle(int x, int w, String label, String[] names, int value, java.util.function.IntConsumer set) {
+        return new HButton.Cycle(x, top + 46, w, 18, label, names, value, v -> {
             set.accept(v);
             scroll = 0;
             rebuildWidgets();
@@ -373,10 +370,11 @@ public class GravesMenuScreen extends Screen {
             }
         }
         String cur = m.style() == 0 ? "Random" : GraveStyles.NAMES[Math.min(GraveStyles.COUNT, m.style()) - 1];
-        g.drawString(font, Component.literal("Your style: ").withStyle(ChatFormatting.GRAY).append(Component.literal(cur).withStyle(ChatFormatting.GOLD)),
-                left + 8, top + h - 12, 0xFFFFFF);
-        g.drawString(font, Component.literal("Showing " + shownStyles.size() + " of " + GraveStyles.COUNT + " • right-click = ★").withStyle(ChatFormatting.DARK_GRAY),
-                left + W - 8 - font.width("Showing " + shownStyles.size() + " of " + GraveStyles.COUNT + " • right-click = ★"), top + h - 12, 0xFFFFFF);
+        String info = "Showing " + shownStyles.size() + " of " + GraveStyles.COUNT + " · right-click = ★";
+        int iw = font.width(info);
+        g.drawString(font, info, left + W - 8 - iw, top + h - 12, Theme.DIM, false);
+        String yours = Theme.fit(font, "Your style: " + cur, W - 24 - iw);
+        g.drawString(font, yours, left + 8, top + h - 12, Theme.CANDLE, false);
         if (hover >= 0) {
             List<Component> tip = new ArrayList<>();
             if (hover == 0) {
@@ -408,10 +406,12 @@ public class GravesMenuScreen extends Screen {
         scroll = Math.max(0, Math.min(scroll, recipeRowsTotal() - recipeRowsVisible()));
         int px = left + 8 + recipeCols() * RCELL + 10;
         int by = listTop + 104;
-        Button one = Button.builder(Component.literal("Craft"), b -> craft(1)).bounds(px + 6, by, 60, 20)
-                .tooltip(Tooltip.create(Component.literal("Craft one, using items from your inventory"))).build();
-        Button max = Button.builder(Component.literal("Craft all"), b -> craft(64)).bounds(px + 70, by, 70, 20)
-                .tooltip(Tooltip.create(Component.literal("Craft as many as you can (Shift + Craft does the same)"))).build();
+        int pw = left + W - 8 - px;
+        int bw = (pw - 16) / 2;
+        HButton one = HButton.of(px + 6, by, bw, 18, "Craft", () -> craft(1)).kind(HButton.Kind.PRIMARY)
+                .tip("Craft one, using items from your inventory");
+        HButton max = HButton.of(px + 10 + bw, by, bw, 18, "Craft all", () -> craft(64))
+                .tip("Craft as many as you can (Shift + Craft does the same)");
         one.active = max.active = selected != null && canMake > 0;
         addRenderableWidget(one);
         addRenderableWidget(max);
@@ -453,7 +453,7 @@ public class GravesMenuScreen extends Screen {
         Theme.row(g, px, listTop, pw, h - 84, false);
         ItemStack hoverIng = ItemStack.EMPTY;
         if (selected != null) {
-            g.drawString(font, selected.result().getHoverName().copy().withStyle(ChatFormatting.GOLD), px + 6, listTop + 6, 0xFFFFFF);
+            g.drawString(font, Theme.fit(font, selected.result().getHoverName().getString(), pw - 12), px + 6, listTop + 6, Theme.CANDLE, false);
             if (selected.result().getItem() instanceof Themed ti) {
                 g.drawString(font, Component.literal(themeName(ti.theme())).withStyle(ChatFormatting.DARK_PURPLE),
                         px + 6, listTop + 16, 0xFFFFFF);
@@ -580,14 +580,14 @@ public class GravesMenuScreen extends Screen {
     // ---------------------------------------------------------------- drawing
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        super.renderBackground(g, mx, my, pt);
-        Theme.panel(g, left, top, W, h);
+        Theme.backdrop(g, width, height);
+        Theme.panel(g, font, left, top, W, h, Component.literal("☠ Graves"));
+        if (search != null) Theme.field(g, left + 8, top + 46, 110, 18, search.isFocused());
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
-        g.drawString(font, Component.literal("☠ Graves").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), left + 8, top + 8, 0xFFFFFF);
         if (tab == STYLE) {
             renderStyles(g, mx, my);
             return;
@@ -612,15 +612,27 @@ public class GravesMenuScreen extends Screen {
             boolean hover = mx >= left + 4 && mx < left + W - 4 && my >= y && my < y + ROW - 2;
             Theme.row(g, left + 4, y, W - 8, ROW - 2, hover);
             g.renderItem(Theme.head(r.owner()), left + 8, y + 4);
+            int end = i < rowTextEnd.size() ? rowTextEnd.get(i) : left + W - 8;
+            int room = end - (left + 28);
             String title = "#" + r.id() + "  " + r.pos().getX() + " " + r.pos().getY() + " " + r.pos().getZ();
             if (tab == ALL) title = r.owner() + "  " + title;
-            g.drawString(font, Component.literal(title).withStyle(ChatFormatting.YELLOW), left + 28, y + 3, 0xFFFFFF);
-            String sub = Theme.dim(r.dimension()) + " • " + r.stacks() + " stacks • " + r.ageMinutes() + " min ago";
-            Component state;
-            if (!r.active()) state = Component.literal(r.state().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.AQUA);
-            else if (r.protectedMinutes() > 0) state = Component.literal("protected " + r.protectedMinutes() + "m").withStyle(ChatFormatting.GOLD);
-            else state = Component.literal("open").withStyle(ChatFormatting.GREEN);
-            g.drawString(font, Component.literal(sub + " • ").withStyle(ChatFormatting.GRAY).append(state), left + 28, y + 13, 0xFFFFFF);
+            g.drawString(font, Theme.fit(font, title, room), left + 28, y + 3, Theme.BONE, false);
+            String state;
+            int sc;
+            if (!r.active()) {
+                state = r.state().toLowerCase(Locale.ROOT);
+                sc = Theme.SOUL;
+            } else if (r.protectedMinutes() > 0) {
+                state = "protected " + r.protectedMinutes() + "m";
+                sc = Theme.CANDLE;
+            } else {
+                state = "open";
+                sc = Theme.MOSS;
+            }
+            int sw = font.width(state);
+            String sub = Theme.fit(font, Theme.dim(r.dimension()) + " · " + r.stacks() + " stacks · " + r.ageMinutes() + " min ago", room - sw - 8);
+            g.drawString(font, sub, left + 28, y + 13, Theme.ASH, false);
+            g.drawString(font, state, left + 28 + font.width(sub) + 6, y + 13, sc, false);
         }
         String info = "Showing " + rows.size() + " of " + total + (rows.size() > listRows ? "  (scroll)" : "");
         g.drawString(font, Component.literal(info).withStyle(ChatFormatting.DARK_GRAY), left + 8, top + h - 12, 0xFFFFFF);

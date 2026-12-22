@@ -41,7 +41,11 @@ public final class GravesConfig {
     /** Style used when randomStyle is off and the player picked none (a style key, for example "headstone"). */
     public String defaultStyle = "headstone";
     /** Your body (with your skin) lies in front of your grave. */
-    public boolean corpseAtGrave = true;
+    public boolean corpseAtGrave = false;
+    /** Size of that body: 0 small, 1 normal, 2 large (the same size as the large craftable corpses). */
+    public int corpseSize = 2;
+    /** Settings file version, used to update old files. */
+    public int configVersion = 0;
     /** Random placer items (like Random Grave) work in survival. Off: creative only. */
     public boolean randomPlacersInSurvival = false;
     /** Random placers go through every model before repeating one. */
@@ -95,6 +99,12 @@ public final class GravesConfig {
                     GravesConfig c = GSON.fromJson(r, GravesConfig.class);
                     if (c != null) INSTANCE = c;
                 }
+            }
+            if (INSTANCE.configVersion < 2) {
+                // 1.0.0: the body at the grave is off unless you turn it on
+                INSTANCE.corpseAtGrave = false;
+                INSTANCE.corpseSize = 2;
+                INSTANCE.configVersion = 2;
             }
             save();
         } catch (Exception e) {

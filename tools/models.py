@@ -172,7 +172,9 @@ class Model:
         k = limit
         out = Model()
         out.particle = self.particle
-        f = lambda p: (8 + (p[0] - 8) * k, p[1] * k, 8 + (p[2] - 8) * k)
+        k -= 0.002  # leave room for rounding when the model is written
+        cl = lambda v: max(-16.0, min(32.0, v))
+        f = lambda p: (cl(8 + (p[0] - 8) * k), cl(p[1] * k), cl(8 + (p[2] - 8) * k))
         for el in self.elements:
             e = dict(el)
             e['from'], e['to'] = f(el['from']), f(el['to'])

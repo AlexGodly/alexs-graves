@@ -108,6 +108,7 @@ public final class GraveManager {
             be.ownerName = g.ownerName;
             be.profile = new ResolvableProfile(p.getGameProfile());
             be.corpse = GravesConfig.get().corpseAtGrave && !placeBody(level, g.pos, state, p);
+            be.corpseSize = Math.max(0, Math.min(2, GravesConfig.get().corpseSize));
             be.protectedUntil = g.protectedUntil;
             be.sync();
         }
@@ -189,6 +190,7 @@ public final class GraveManager {
         level.setBlock(at, body, 3);
         if (level.getBlockEntity(at) instanceof SkinCorpseBlockEntity be) {
             be.look = GravesConfig.get().goreLevel > 0 ? 1 : 0;
+            be.size = Math.max(0, Math.min(2, GravesConfig.get().corpseSize));
             be.setProfile(new net.minecraft.world.item.component.ResolvableProfile(p.getGameProfile()));
             return true;
         }

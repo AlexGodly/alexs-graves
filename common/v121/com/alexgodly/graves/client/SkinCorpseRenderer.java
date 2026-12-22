@@ -66,9 +66,10 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         switch (block.pose) {
             case 0, 1 -> {
                 boolean up = block.pose == 0;
-                ps.translate(0, 0.25, up ? 0.45 : -0.45);
+                ps.translate(0, 0.25, up ? 0.5 : -0.5);
                 ps.mulPose(Axis.XP.rotationDegrees(up ? 90f : -90f));
-                ps.scale(-0.95f, -0.95f, 0.95f);
+                // full player size, the same as the craftable player corpses
+                ps.scale(-1f, -1f, 1f);
                 model.rightArm.zRot = 0.08f;
                 model.leftArm.zRot = -0.08f;
             }

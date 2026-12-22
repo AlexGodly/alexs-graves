@@ -5,72 +5,81 @@ import java.util.List;
 
 import com.alexgodly.graves.net.Payloads;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** Shows everything inside one grave, laid out like the owner's inventory. Click an item to take it. */
 public class GraveScreen extends Screen {
-    private static final int W = 236, H = 224, S = 18;
+    private static final int W = 232, S = 18;
+    /** Inventory grid left edge and the armor column, relative to the panel. */
+    private static final int GX = 40, AX = 12;
     private final Payloads.View v;
-    private int left, top;
-    private final List<int[]> cells = new ArrayList<>(); // x, y, entry index
-    private int extraRows;
+    private int left, top, h;
+    /** Positions relative to the panel: x, y, entry index. Accessories use row numbers for y. */
+    private final List<int[]> cells = new ArrayList<>();
+    private final List<int[]> accCells = new ArrayList<>();
+    private int accRows, accVisible, accScroll;
+    private int gridY, accY;
 
     public GraveScreen(Payloads.View v) {
         super(Component.literal("Grave of " + v.owner()));
         this.v = v;
     }
 
-    private int[] cellFor(String slot, int[] accCounter) {
-        if (slot.startsWith("inv:")) {
-            int i = Integer.parseInt(slot.substring(4));
-            if (i >= 0 && i <= 8) return new int[] {48 + i * S, 136};
-            if (i >= 9 && i <= 35) return new int[] {48 + ((i - 9) % 9) * S, 76 + ((i - 9) / 9) * S};
-            if (i >= 36 && i <= 39) return new int[] {14, 76 + (39 - i) * S};
-            if (i == 40) return new int[] {14, 154};
-        }
-        int n = accCounter[0]++;
-        return new int[] {48 + (n % 9) * S, 162 + (n / 9) * S};
-    }
-
     @Override
     protected void init() {
         cells.clear();
-        int[] acc = {0};
+        accCells.clear();
+        gridY = Theme.HEADER + 48;
+        int acc = 0;
         for (int i = 0; i < v.items().size(); i++) {
-            int[] c = cellFor(v.slots().get(i), acc);
-            cells.add(new int[] {c[0], c[1], i});
+            String slot = v.slots().get(i);
+            int[] c = null;
+            if (slot.startsWith("inv:")) {
+                int n = Integer.parseInt(slot.substring(4));
+                if (n >= 0 && n <= 8) c = new int[] {GX + n * S, gridY + 3 * S + 4};
+                else if (n >= 9 && n <= 35) c = new int[] {GX + ((n - 9) % 9) * S, gridY + ((n - 9) / 9) * S};
+                else if (n >= 36 && n <= 39) c = new int[] {AX, gridY + (39 - n) * S};
+                else if (n == 40) c = new int[] {AX, gridY + 4 * S + 4};
+            }
+            if (c != null) {
+                cells.add(new int[] {c[0], c[1], i});
+            } else {
+                accCells.add(new int[] {acc % 9, acc / 9, i});
+                acc++;
+            }
         }
-        extraRows = (acc[0] + 8) / 9;
-        int h = H + Math.max(0, extraRows - 1) * S;
+        accRows = (acc + 8) / 9;
+        int base = gridY + 5 * S + 6; // under the hotbar and the offhand slot
+        accY = base + 10;
+        int buttons = 20 + 8;
+        int room = Math.max(1, (height - 16 - accY - buttons) / S);
+        accVisible = Math.min(accRows, room);
+        accScroll = Math.max(0, Math.min(accScroll, accRows - accVisible));
+        h = (accRows > 0 ? accY + accVisible * S + 4 : base) + buttons;
         left = (width - W) / 2;
-        top = (height - h) / 2;
-        int by = top + h - 26;
-        int x = left + 8;
-        if (v.canTake()) {
-            addRenderableWidget(Button.builder(Component.literal("Take all"), b -> send(Payloads.Action.TAKE_ALL, 0))
-                    .bounds(x, by, 70, 20).build());
-            x += 74;
-        }
-        if (v.canTeleport()) {
-            addRenderableWidget(Button.builder(Component.literal("Teleport"), b -> {
-                send(Payloads.Action.TELEPORT, 0);
-                onClose();
-            }).bounds(x, by, 60, 20).build());
-            x += 64;
-        }
+        top = Math.max(4, (height - h) / 2);
+
+        List<HButton> row = new ArrayList<>();
+        if (v.canTake()) row.add(HButton.of(0, 0, 0, 20, "Take all", () -> send(Payloads.Action.TAKE_ALL, 0)).kind(HButton.Kind.PRIMARY));
+        if (v.canTeleport()) row.add(HButton.of(0, 0, 0, 20, "Teleport", () -> {
+            send(Payloads.Action.TELEPORT, 0);
+            onClose();
+        }));
         if ((v.isOwner() || v.admin()) && v.protectedMinutes() > 0) {
-            addRenderableWidget(Button.builder(Component.literal("Open to all"), b -> send(Payloads.Action.OPEN_TO_ALL, 1))
-                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Let anyone collect it now")))
-                    .bounds(x, by, 70, 20).build());
-            x += 74;
+            row.add(HButton.of(0, 0, 0, 20, "Open to all", () -> send(Payloads.Action.OPEN_TO_ALL, 1)).tip("Let anyone collect it now"));
         }
-        addRenderableWidget(Button.builder(Component.literal("Back"), b -> send(Payloads.Action.OPEN_MENU, 0))
-                .bounds(left + W - 58, by, 50, 20).build());
+        row.add(HButton.of(0, 0, 0, 20, "Back", () -> send(Payloads.Action.OPEN_MENU, 0)));
+        int gap = 4, bw = (W - 16 - gap * (row.size() - 1)) / row.size();
+        for (int i = 0; i < row.size(); i++) {
+            HButton b = row.get(i);
+            b.setX(left + 8 + i * (bw + gap));
+            b.setY(top + h - 26);
+            b.setWidth(bw);
+            addRenderableWidget(b);
+        }
     }
 
     private void send(int action, int index) {
@@ -79,50 +88,75 @@ public class GraveScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        super.renderBackground(g, mx, my, pt);
-        int h = H + Math.max(0, extraRows - 1) * S;
-        Theme.panel(g, left, top, W, h);
+        Theme.backdrop(g, width, height);
+        Theme.panel(g, font, left, top, W, h, null);
+    }
+
+    private boolean over(int mx, int my, int x, int y) {
+        return mx >= x && mx < x + S && my >= y && my < y + S;
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
-        int x = left + 10, y = top + 9;
-        g.drawString(font, Component.literal("☠ Grave of " + v.owner()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), x, y, 0xFFFFFF);
-        g.drawString(font, Component.literal("#" + v.id() + "  " + v.pos().getX() + " " + v.pos().getY() + " " + v.pos().getZ()
-                + "  " + Theme.dim(v.dimension())).withStyle(ChatFormatting.GRAY), x, y + 13, 0xFFFFFF);
-        g.drawString(font, Component.literal(v.ageMinutes() + " min ago • " + v.xpLevels() + " levels • " + v.items().size() + " stacks")
-                .withStyle(ChatFormatting.GRAY), x, y + 25, 0xFFFFFF);
-        Component status = v.protectedMinutes() > 0
-                ? Component.literal("Protected for " + v.protectedMinutes() + " more min").withStyle(ChatFormatting.YELLOW)
-                : Component.literal("Open to everyone").withStyle(ChatFormatting.GREEN);
-        g.drawString(font, status, x, y + 37, 0xFFFFFF);
+        // title: owner's head and name
+        g.renderItem(Theme.head(v.owner()), left + 4, top + 2);
+        g.drawString(font, Theme.fit(font, "Grave of " + v.owner(), W - 70), left + 24, top + 6, Theme.BONE, true);
+        String id = "#" + v.id();
+        g.drawString(font, id, left + W - 8 - font.width(id), top + 6, Theme.ASH, false);
+
+        int x = left + 8, y = top + Theme.HEADER + 7;
+        String where = v.pos().getX() + ", " + v.pos().getY() + ", " + v.pos().getZ() + "  ·  " + Theme.dim(v.dimension())
+                + "  ·  " + v.ageMinutes() + " min ago";
+        g.drawString(font, Theme.fit(font, where, W - 16), x, y, Theme.ASH, false);
+        String status = v.protectedMinutes() > 0 ? "Protected for " + v.protectedMinutes() + " more min" : "Open to everyone";
+        g.drawString(font, status, x, y + 10, v.protectedMinutes() > 0 ? Theme.CANDLE : Theme.MOSS, false);
+        String stats = v.xpLevels() + " levels  ·  " + v.items().size() + " stacks";
+        g.drawString(font, stats, left + W - 8 - font.width(stats), y + 10, Theme.ASH, false);
         if (!v.death().isEmpty()) {
-            String d = font.plainSubstrByWidth(v.death(), W - 20);
-            g.drawString(font, Component.literal(d).withStyle(ChatFormatting.DARK_GRAY), x, y + 49, 0xFFFFFF);
+            String d = Theme.fit(font, v.death(), W - 16);
+            g.drawString(font, d, x, y + 20, Theme.BLOOD, false);
+            if (!d.equals(v.death()) && my >= y + 19 && my < y + 29 && mx >= x && mx < left + W - 8) {
+                g.renderTooltip(font, Component.literal(v.death()), mx, my);
+            }
         }
-        g.drawString(font, Component.literal("Armor").withStyle(ChatFormatting.DARK_GRAY), left + 8, top + 66, 0xFFFFFF);
-        g.drawString(font, Component.literal(v.canTake() ? "Click an item to take it" : "Stand at the grave to take items")
-                .withStyle(ChatFormatting.DARK_GRAY), left + 48, top + 66, 0xFFFFFF);
-        // empty slot backgrounds
-        for (int i = 0; i < 9; i++) Theme.slot(g, left + 48 + i * S, top + 136);
-        for (int i = 0; i < 27; i++) Theme.slot(g, left + 48 + (i % 9) * S, top + 76 + (i / 9) * S);
-        for (int i = 0; i < 4; i++) Theme.slot(g, left + 14, top + 76 + i * S);
-        Theme.slot(g, left + 14, top + 154);
-        if (extraRows > 0) {
-            g.drawString(font, Component.literal("Accessories").withStyle(ChatFormatting.DARK_GRAY), left + 48, top + 154, 0xFFFFFF);
-            for (int i = 0; i < extraRows * 9; i++) Theme.slot(g, left + 48 + (i % 9) * S, top + 162 + (i / 9) * S);
+
+        // section titles
+        int ly = top + gridY - 10;
+        Theme.label(g, font, "Armor", left + AX - 2, ly, GX - AX - 2);
+        Theme.label(g, font, v.canTake() ? "Inventory · click to take" : "Inventory · go to the grave to take", left + GX, ly, 9 * S);
+
+        // empty slots
+        for (int i = 0; i < 27; i++) Theme.slot(g, left + GX + (i % 9) * S, top + gridY + (i / 9) * S);
+        for (int i = 0; i < 9; i++) Theme.slot(g, left + GX + i * S, top + gridY + 3 * S + 4);
+        for (int i = 0; i < 4; i++) Theme.slot(g, left + AX, top + gridY + i * S);
+        Theme.slot(g, left + AX, top + gridY + 4 * S + 4);
+        if (accRows > 0) {
+            Theme.label(g, font, "Accessories", left + GX, top + accY - 10, 9 * S);
+            for (int i = 0; i < accVisible * 9; i++) Theme.slot(g, left + GX + (i % 9) * S, top + accY + (i / 9) * S);
+            Theme.scrollbar(g, left + GX + 9 * S + 3, top + accY, accVisible * S, accScroll, accRows - accVisible, accVisible);
         }
+
         ItemStack hovered = ItemStack.EMPTY;
         for (int[] c : cells) {
-            ItemStack s = v.items().get(c[2]);
             int sx = left + c[0], sy = top + c[1];
+            boolean hot = over(mx, my, sx, sy);
+            if (hot) Theme.slot(g, sx, sy, true);
+            ItemStack s = v.items().get(c[2]);
             g.renderItem(s, sx + 1, sy + 1);
             g.renderItemDecorations(font, s, sx + 1, sy + 1);
-            if (mx >= sx && mx < sx + S && my >= sy && my < sy + S) {
-                g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0x80FFFFFF);
-                hovered = s;
-            }
+            if (hot) hovered = s;
+        }
+        for (int[] c : accCells) {
+            int r = c[1] - accScroll;
+            if (r < 0 || r >= accVisible) continue;
+            int sx = left + GX + c[0] * S, sy = top + accY + r * S;
+            boolean hot = over(mx, my, sx, sy);
+            if (hot) Theme.slot(g, sx, sy, true);
+            ItemStack s = v.items().get(c[2]);
+            g.renderItem(s, sx + 1, sy + 1);
+            g.renderItemDecorations(font, s, sx + 1, sy + 1);
+            if (hot) hovered = s;
         }
         if (!hovered.isEmpty()) g.renderTooltip(font, hovered, mx, my);
     }
@@ -131,14 +165,30 @@ public class GraveScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (v.canTake()) {
             for (int[] c : cells) {
-                int sx = left + c[0], sy = top + c[1];
-                if (mx >= sx && mx < sx + S && my >= sy && my < sy + S) {
+                if (over((int) mx, (int) my, left + c[0], top + c[1])) {
+                    send(Payloads.Action.TAKE, c[2]);
+                    return true;
+                }
+            }
+            for (int[] c : accCells) {
+                int r = c[1] - accScroll;
+                if (r >= 0 && r < accVisible && over((int) mx, (int) my, left + GX + c[0] * S, top + accY + r * S)) {
                     send(Payloads.Action.TAKE, c[2]);
                     return true;
                 }
             }
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        int max = accRows - accVisible;
+        if (max > 0) {
+            accScroll = Math.max(0, Math.min(max, accScroll - (int) Math.signum(dy)));
+            return true;
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
     }
 
     @Override

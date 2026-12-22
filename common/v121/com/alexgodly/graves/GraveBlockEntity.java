@@ -23,6 +23,8 @@ public class GraveBlockEntity extends BlockEntity {
     public long protectedUntil;
     /** Draw the owner's body lying in front of the grave. */
     public boolean corpse;
+    /** CorpseSize ordinal of that body. */
+    public int corpseSize = 1;
 
     public GraveBlockEntity(BlockPos pos, BlockState state) {
         super(Graves.GRAVE_BE.get(), pos, state);
@@ -41,6 +43,7 @@ public class GraveBlockEntity extends BlockEntity {
         tag.putString("name", ownerName);
         tag.putLong("protected", protectedUntil);
         tag.putBoolean("corpse", corpse);
+        tag.putInt("csize", corpseSize);
         if (profile != null) {
             ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, profile).result().ifPresent(p -> tag.put("profile", p));
         }
@@ -54,6 +57,7 @@ public class GraveBlockEntity extends BlockEntity {
         ownerName = tag.getString("name");
         protectedUntil = tag.getLong("protected");
         corpse = tag.getBoolean("corpse");
+        corpseSize = tag.contains("csize") ? tag.getInt("csize") : 1;
         if (tag.contains("profile")) {
             profile = ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get("profile")).result().orElse(null);
         }

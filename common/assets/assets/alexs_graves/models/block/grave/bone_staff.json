@@ -5,7 +5,6 @@
   "t0": "minecraft:block/soul_soil",
   "t1": "alexs_graves:block/bone",
   "t2": "alexs_graves:block/wither_skull",
-  "t3": "alexs_graves:block/eyes",
   "particle": "alexs_graves:block/bone"
  },
  "elements": [
@@ -527,72 +526,6 @@
       12
      ],
      "texture": "#t2"
-    }
-   }
-  },
-  {
-   "from": [
-    6.3,
-    18.5,
-    5.9
-   ],
-   "to": [
-    7.3,
-    19.5,
-    5.9
-   ],
-   "rotation": {
-    "angle": -22.5,
-    "axis": "x",
-    "origin": [
-     8,
-     0,
-     9
-    ]
-   },
-   "shade": false,
-   "faces": {
-    "north": {
-     "uv": [
-      7,
-      6,
-      8,
-      7
-     ],
-     "texture": "#t3"
-    }
-   }
-  },
-  {
-   "from": [
-    8.7,
-    18.5,
-    5.9
-   ],
-   "to": [
-    9.7,
-    19.5,
-    5.9
-   ],
-   "rotation": {
-    "angle": -22.5,
-    "axis": "x",
-    "origin": [
-     8,
-     0,
-     9
-    ]
-   },
-   "shade": false,
-   "faces": {
-    "north": {
-     "uv": [
-      7,
-      6,
-      8,
-      7
-     ],
-     "texture": "#t3"
     }
    }
   },

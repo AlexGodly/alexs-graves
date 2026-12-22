@@ -43,46 +43,67 @@ def headstone(m, tex, x1=3, x2=13, y=1, h=11, z1=10, z2=12, steps=2, rot=None):
 
 
 def skull(m, x, y, z, small=False, tex='ag:skull', rot=None, size=None):
-    """A detailed skull facing north: domed cranium with sutures, brow ridges, deep eye sockets, a shaped nose hole,
-    cheekbones, an upper jaw with separate teeth and a lower jaw. Takes a 6x6x6 space (4x4x4 when small)."""
+    """A detailed skull facing north: rounded cranium with sutures, two round eye sockets, a heart-shaped nose hole,
+    cheekbones and arches, upper teeth, a lower jaw with chin, hinges and teeth. Takes a 6x6x6 space (4x4x4 when small)."""
     wither = 'wither' in tex
     bone = 'ag:wither_skull_bone' if wither else 'ag:skull_bone'
     tooth = 'ag:wither_tooth' if wither else 'ag:tooth'
     dark = 'black_concrete' if wither else 'ag:skull_dark'
     k = size / 6 if size else (4 / 6 if small else 1.0)
 
-    def b(x1, y1, z1, x2, y2, z2, t):
-        m.box(x + x1 * k, y + y1 * k, z + z1 * k, x + x2 * k, y + y2 * k, z + z2 * k, t, rot=rot)
+    def b(x1, y1, z1, x2, y2, z2, t, faces='nsewud'):
+        m.box(x + x1 * k, y + y1 * k, z + z1 * k, x + x2 * k, y + y2 * k, z + z2 * k, t, faces=faces, rot=rot)
 
-    b(0.5, 2, 1.5, 5.5, 6, 6, bone)            # back of the cranium
-    b(0, 2.5, 1.6, 6, 5.5, 5.6, bone)          # widest part, over the ears
-    b(1, 6, 2, 5, 6.6, 5.5, bone)              # dome
-    b(0.75, 2.0, 1.2, 5.25, 4.3, 1.6, dark)    # inside of the eye sockets and nose
-    b(0.5, 4.3, 0.6, 5.5, 6, 1.6, bone)        # forehead
-    b(0.6, 4.3, 0.35, 2.7, 4.75, 1.0, bone)    # brow ridges
-    b(3.3, 4.3, 0.35, 5.4, 4.75, 1.0, bone)
-    b(0.3, 2.3, 0.6, 0.85, 4.3, 1.6, bone)     # socket rims
-    b(5.15, 2.3, 0.6, 5.7, 4.3, 1.6, bone)
-    b(2.7, 2.9, 0.6, 3.3, 4.3, 1.5, bone)      # bridge of the nose
-    b(0.85, 2.3, 0.7, 2.4, 2.9, 1.6, bone)     # under the eyes
-    b(3.6, 2.3, 0.7, 5.15, 2.9, 1.6, bone)
-    b(2.4, 2.0, 0.6, 2.6, 2.9, 1.2, bone)      # sides of the nose hole
-    b(3.4, 2.0, 0.6, 3.6, 2.9, 1.2, bone)
-    b(0.85, 2.0, 0.7, 2.4, 2.3, 1.6, bone)
-    b(3.6, 2.0, 0.7, 5.15, 2.3, 1.6, bone)
-    b(0.2, 1.8, 0.9, 2.4, 2.3, 1.8, bone)      # cheekbones
-    b(3.6, 1.8, 0.9, 5.8, 2.3, 1.8, bone)
-    b(-0.1, 1.8, 1.8, 0.5, 2.4, 4, bone)       # cheek arches
-    b(5.5, 1.8, 1.8, 6.1, 2.4, 4, bone)
-    b(1.3, 1.2, 0.6, 4.7, 2.0, 2.5, bone)      # upper jaw
-    b(1, 1.2, 2.5, 5, 2.0, 6, bone)            # base of the skull
-    for i in range(6):                          # upper teeth
-        b(1.45 + i * 0.53, 0.8, 0.55, 1.9 + i * 0.53, 1.25, 0.95, tooth)
-    b(1.4, 0.0, 0.8, 4.6, 0.6, 2.8, bone)      # lower jaw
-    b(1.0, 0.0, 2.4, 1.5, 1.8, 3.6, bone)      # jaw hinges
-    b(4.5, 0.0, 2.4, 5.0, 1.8, 3.6, bone)
-    for i in range(5):                          # lower teeth
-        b(1.7 + i * 0.53, 0.6, 0.85, 2.15 + i * 0.53, 0.95, 1.2, tooth)
+    # cranium, built in rounded layers
+    b(0.35, 2.6, 1.6, 5.65, 5.6, 5.7, bone)
+    b(0.75, 5.6, 1.8, 5.25, 6.2, 5.4, bone)
+    b(1.4, 6.2, 2.3, 4.6, 6.6, 4.9, bone)
+    b(0.9, 2.9, 5.7, 5.1, 5.3, 6.15, bone)       # back of the head
+    b(1.6, 3.3, 6.15, 4.4, 4.9, 6.35, bone)
+    b(0.1, 3.0, 2.2, 0.35, 5.0, 5.2, bone)       # sides over the ears
+    b(5.65, 3.0, 2.2, 5.9, 5.0, 5.2, bone)
+    # forehead and brow
+    b(0.6, 4.25, 0.85, 5.4, 5.75, 1.6, bone)
+    b(1.0, 5.75, 1.15, 5.0, 6.05, 1.8, bone)
+    b(0.65, 4.2, 0.5, 2.55, 4.6, 1.0, bone)      # brow ridges
+    b(3.45, 4.2, 0.5, 5.35, 4.6, 1.0, bone)
+    # eye sockets: dark backs, then rims with rounded corners
+    b(0.85, 2.55, 1.15, 2.55, 4.25, 1.6, dark)
+    b(3.45, 2.55, 1.15, 5.15, 4.25, 1.6, dark)
+    b(0.45, 2.3, 0.7, 0.85, 4.25, 1.6, bone)     # outer rims
+    b(5.15, 2.3, 0.7, 5.55, 4.25, 1.6, bone)
+    b(2.55, 2.3, 0.75, 3.45, 4.25, 1.6, bone)    # bridge of the nose between the eyes
+    for cx in (0.85, 2.15, 3.45, 4.75):          # round the socket corners
+        b(cx, 3.9, 0.9, cx + 0.4, 4.25, 1.6, bone)
+        b(cx, 2.55, 0.9, cx + 0.4, 2.85, 1.6, bone)
+    # cheekbones, arches, mastoids
+    b(0.3, 1.75, 0.75, 2.25, 2.55, 1.9, bone)
+    b(3.75, 1.75, 0.75, 5.7, 2.55, 1.9, bone)
+    b(-0.05, 1.9, 1.9, 0.45, 2.5, 4.1, bone)
+    b(5.55, 1.9, 1.9, 6.05, 2.5, 4.1, bone)
+    b(0.35, 1.5, 4.1, 0.95, 2.6, 4.7, bone)
+    b(5.05, 1.5, 4.1, 5.65, 2.6, 4.7, bone)
+    # nose: a dark hole shaped like an upside-down heart
+    b(2.45, 1.75, 1.0, 3.55, 2.3, 1.6, dark)
+    b(2.7, 2.3, 1.0, 3.3, 2.6, 1.6, dark)
+    b(2.25, 1.75, 0.8, 2.45, 2.55, 1.6, bone)
+    b(3.55, 1.75, 0.8, 3.75, 2.55, 1.6, bone)
+    b(2.95, 1.75, 0.9, 3.05, 2.3, 1.2, bone)     # little ridge in the middle
+    # upper jaw and teeth, with dark gaps between them
+    b(1.25, 1.2, 0.7, 4.75, 1.75, 2.6, bone)
+    b(1.0, 1.2, 2.6, 5.0, 2.6, 5.7, bone)        # underside of the skull
+    b(1.45, 0.62, 0.95, 4.55, 1.2, 1.1, dark)
+    for i in range(8):
+        b(1.5 + i * 0.385, 0.65, 0.6, 1.82 + i * 0.385, 1.2, 1.0, tooth)
+    # lower jaw: chin, sides going back, hinges up to the skull
+    b(1.6, 0.0, 0.7, 4.4, 0.6, 1.5, bone)
+    b(2.4, -0.05, 0.5, 3.6, 0.45, 0.75, bone)    # chin
+    b(1.1, 0.0, 1.0, 1.6, 0.65, 3.5, bone)
+    b(4.4, 0.0, 1.0, 4.9, 0.65, 3.5, bone)
+    b(1.0, 0.0, 3.0, 1.5, 2.0, 3.8, bone)
+    b(4.5, 0.0, 3.0, 5.0, 2.0, 3.8, bone)
+    for i in range(7):
+        b(1.72 + i * 0.385, 0.6, 0.85, 2.04 + i * 0.385, 0.98, 1.2, tooth)
 
 
 def candle(m, x, z, y=0, h=4, color='', lit=True):
@@ -131,24 +152,79 @@ def finger(m, x, y, z, h, tex, rot=None):
 
 
 def hand(m, x, z, y=0, arm=7, skin='ag:zombie_skin', sleeve='ag:rags', lean=None):
-    """An arm reaching out of the ground, palm facing north. x,z is the arm's south-west corner."""
+    """An arm reaching out of the ground, palm facing north, fingers curled like claws. x,z is the arm's south-west corner."""
     r = ('z', lean, (x + 1.5, y, z + 1.5)) if lean else None
-    m.box(x, y, z, x + 3, y + arm, z + 3, skin, rot=r)
-    m.box(x - 0.5, y, z - 0.5, x + 3.5, y + 3, z + 3.5, sleeve, rot=r)
-    top = y + arm
-    m.box(x - 0.5, top, z + 0.5, x + 3.5, top + 3, z + 2.5, skin, rot=r)
-    for i, (dx, h) in enumerate(((-0.5, 2.5), (0.5, 3.5), (1.5, 3.5), (2.5, 3))):
-        m.box(x + dx, top + 3, z + 0.7, x + dx + 1, top + 3 + h, z + 1.7, skin, rot=r)
-    m.box(x + 3.5, top + 0.5, z + 0.8, x + 4.5, top + 2.5, z + 1.8, skin, rot=r)
+    nail = 'ag:tooth'
+
+    def b(x1, y1, z1, x2, y2, z2, t):
+        m.box(x + x1, y + y1, z + z1, x + x2, y + y2, z + z2, t, rot=r)
+
+    # forearm, a little narrower at the wrist, with the wrist bone showing
+    b(0.2, 0, 0.45, 2.8, arm - 1, 2.55, skin)
+    b(0.4, arm - 1, 0.6, 2.6, arm, 2.4, skin)
+    b(2.6, arm - 1.2, 1.2, 2.85, arm - 0.4, 1.8, skin)
+    # torn sleeve with ragged strips
+    b(-0.3, 0, 0.0, 3.3, 2.6, 3.0, sleeve)
+    for sx, sh in ((-0.3, 3.3), (1.2, 3.0), (2.6, 3.6)):
+        b(sx, 2.6, 0.0, sx + 0.7, sh, 0.3, sleeve)
+    b(0.5, 2.6, 2.7, 1.3, 3.2, 3.0, sleeve)
+    # palm and the knuckles on the back of the hand
+    t = arm
+    b(-0.2, t, 0.75, 3.2, t + 2.6, 2.25, skin)
+    for i in range(4):
+        b(-0.15 + i * 0.85, t + 2.1, 2.25, 0.55 + i * 0.85, t + 2.7, 2.5, skin)
+    # fingers: three segments each, bending forward, nails on the tips
+    for i, ln in enumerate((2.4, 2.8, 2.6, 1.9)):
+        fx = -0.15 + i * 0.85
+        seg = ln / 3
+        y0 = t + 2.6
+        b(fx, y0, 0.95, fx + 0.7, y0 + seg, 1.95, skin)
+        b(fx + 0.02, y0 + seg, 0.55, fx + 0.68, y0 + seg * 2, 1.5, skin)
+        b(fx + 0.05, y0 + seg * 2, 0.1, fx + 0.65, y0 + ln, 1.0, skin)
+        b(fx + 0.1, y0 + ln - 0.5, 1.0, fx + 0.6, y0 + ln - 0.05, 1.1, nail)
+        b(fx + 0.1, y0 + seg * 0.4, 1.95, fx + 0.6, y0 + seg * 0.6, 2.05, skin)   # finger joint crease
+    # thumb, sticking out to the side and up
+    b(3.2, t + 0.3, 0.9, 3.9, t + 1.6, 1.9, skin)
+    b(3.6, t + 1.4, 0.7, 4.3, t + 2.4, 1.7, skin)
+    b(3.9, t + 2.3, 0.45, 4.5, t + 3.1, 1.35, skin)
+    b(3.95, t + 2.75, 1.35, 4.45, t + 3.05, 1.45, nail)
 
 
 def bony_hand(m, x, z, y=0, arm=6):
-    m.box(x + 0.5, y, z + 0.5, x + 1.5, y + arm, z + 1.5, 'ag:bone')
-    m.box(x + 1.5, y, z + 0.5, x + 2.5, y + arm, z + 1.5, 'ag:bone')
-    top = y + arm
-    m.box(x, top, z + 0.5, x + 3, top + 2, z + 1.5, 'ag:bone')
-    for dx, h in ((-0.3, 2), (0.7, 3), (1.7, 3), (2.7, 2.5)):
-        m.box(x + dx, top + 2, z + 0.7, x + dx + 0.6, top + 2 + h, z + 1.3, 'ag:bone')
+    """A skeleton arm reaching out of the ground: two forearm bones, wrist bones, knuckle bones and jointed fingers."""
+    t_ = 'ag:bone'
+
+    def b(x1, y1, z1, x2, y2, z2):
+        m.box(x + x1, y + y1, z + z1, x + x2, y + y2, z + z2, t_)
+
+    # radius and ulna, with the knobs at the wrist
+    b(0.4, 0, 0.6, 1.1, arm, 1.3)
+    b(1.6, 0, 0.7, 2.3, arm, 1.4)
+    b(0.25, arm - 0.8, 0.45, 1.25, arm, 1.45)
+    b(1.45, arm - 0.8, 0.55, 2.45, arm, 1.55)
+    b(0.3, 0, 0.5, 2.4, 0.6, 1.6)
+    # wrist bones
+    t = arm
+    b(0.2, t, 0.6, 2.5, t + 0.6, 1.5)
+    b(0.5, t + 0.6, 0.65, 1.3, t + 1.0, 1.45)
+    b(1.4, t + 0.6, 0.65, 2.2, t + 1.0, 1.45)
+    # knuckle bones fanning out, then three jointed bones per finger
+    for i, ln in enumerate((2.2, 2.6, 2.4, 1.8)):
+        fx = -0.25 + i * 0.85
+        b(fx + 0.2, t + 1.0, 0.8, fx + 0.5, t + 2.4, 1.2)
+        b(fx + 0.1, t + 2.3, 0.7, fx + 0.6, t + 2.65, 1.3)          # knuckle
+        seg = ln / 3
+        y0 = t + 2.65
+        b(fx + 0.17, y0, 0.75, fx + 0.53, y0 + seg, 1.15)
+        b(fx + 0.12, y0 + seg - 0.1, 0.6, fx + 0.58, y0 + seg + 0.15, 1.15)   # joint
+        b(fx + 0.17, y0 + seg, 0.4, fx + 0.53, y0 + seg * 2, 0.8)
+        b(fx + 0.12, y0 + seg * 2 - 0.1, 0.25, fx + 0.58, y0 + seg * 2 + 0.15, 0.8)
+        b(fx + 0.2, y0 + seg * 2, 0.05, fx + 0.5, y0 + ln, 0.45)
+    # thumb
+    b(2.4, t + 0.6, 0.8, 2.8, t + 1.6, 1.2)
+    b(2.65, t + 1.5, 0.7, 3.15, t + 1.85, 1.3)
+    b(2.75, t + 1.85, 0.65, 3.1, t + 2.6, 1.05)
+    b(2.95, t + 2.6, 0.45, 3.25, t + 3.2, 0.85)
 
 
 def blood_pool(m, x1, z1, x2, z2, y=0.05):

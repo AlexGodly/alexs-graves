@@ -1,5 +1,7 @@
 """Writes every grave style into the mod: block models, block states, item models, recipes, loot tables,
-language names and the GraveStyles.java table. Run: python3 tools/generate.py"""
+language names and the GraveStyles.java table.
+Needs the vanilla textures (the vanilla-tex workflow puts them on the vanilla-tex branch):
+VANILLA_TEXTURES=<that checkout>/assets/minecraft/textures python3 tools/generate.py"""
 import json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +14,18 @@ D = os.path.join(RES, 'data')
 JAVA = os.path.join(ROOT, 'common', 'v121', 'com', 'alexgodly', 'graves', 'GraveStyles.java')
 ROT = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 THEMES = ['overworld', 'nether', 'end', 'aether', 'bloody', 'horror', 'spooky', 'simple']
+# Built-in resource pack with the classic flat models (the mod's "3D models" setting switches it on when turned off).
+FLAT = os.path.join(RES, 'resourcepacks', 'classic_flat')
+
+
+def write_model(cat, name, m, json_model=None):
+    """Writes a block model in its 3D form; when that differs, the flat original goes into the classic flat pack."""
+    e, changed = models.extrude_model(m)
+    for el in e.elements:
+        assert all(-16 <= a <= 32 for a in el['from'] + el['to']), (name, el['from'], el['to'])
+    write(os.path.join(A, 'models', 'block', cat, name + '.json'), e.to_json())
+    if changed:
+        write(os.path.join(FLAT, 'assets', 'alexs_graves', 'models', 'block', cat, name + '.json'), m.to_json())
 
 
 def write_text(path, text):
@@ -146,8 +160,9 @@ def main():
                     shutil.rmtree(fp)
                 elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json', 'skin_corpse.json', 'random_coffin.json', 'random_decor.json'):
                     os.remove(fp)
-    for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table')):
+    for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table'), FLAT):
         shutil.rmtree(p, ignore_errors=True)
+    write(os.path.join(FLAT, 'pack.mcmeta'), {'pack': {'pack_format': 34, 'description': "Alex's Graves: classic flat models (faster)"}})
 
     lang = json.load(open(os.path.join(A, 'lang', 'en_us.json')))
     lang = {k: v for k, v in lang.items() if not k.startswith('block.alexs_graves.') or k == 'block.alexs_graves.grave'}
@@ -173,16 +188,16 @@ def main():
               for f, (t, uv) in el['faces'].items():
                   assert os.path.exists(models.tex_file(t)) or not os.path.isdir(models.VANILLA) and 'alexs_graves:' not in models.tex_id(t), (k, t)
                   assert all(0 <= v <= 16 for v in uv), (k, t, uv)
-          write(os.path.join(A, 'models', 'block', cat, k + '.json'), m.to_json())
+          write_model(cat, k, m)
           if cat == 'corpse':
               variants = {}
               for size, scale in (('small', 0.7), ('normal', 1.0), ('large', 1.3)):
                   name = k if size == 'normal' else k + '_' + size
                   if size != 'normal':
-                      sm = m.scaled(scale).to_json()
-                      for el in sm['elements']:
+                      sm = m.scaled(scale)
+                      for el in sm.to_json()['elements']:
                           assert all(-16 <= a <= 32 for a in el['from'] + el['to']), (name, el['from'], el['to'])
-                      write(os.path.join(A, 'models', 'block', cat, name + '.json'), sm)
+                      write_model(cat, name, sm)
                   for f, r in ROT.items():
                       variants['facing=%s,size=%s' % (f, size)] = dict({'model': 'alexs_graves:block/corpse/' + name}, **({'y': r} if r else {}))
               write(os.path.join(A, 'blockstates', k + '.json'), {'variants': variants})
@@ -259,7 +274,7 @@ def main():
                 write_text(os.path.join(A, 'geo', name + '.txt'), '\n'.join(lines) + '\n')
                 write(os.path.join(A, 'models', 'block', 'coffin', name + '.json'), {'textures': {'particle': main_t}})
             else:
-                write(os.path.join(A, 'models', 'block', 'coffin', name + '.json'), m.to_json())
+                write_model('coffin', name, m)
             for f, r in ROT.items():
                 variants['facing=%s,open=%s' % (f, 'true' if open_ else 'false')] = dict({'model': 'alexs_graves:block/coffin/' + name}, **({'y': r} if r else {}))
             if not open_:
@@ -327,7 +342,7 @@ def main():
                     assert ti[16:] in known, (k, 'texture not known to work in game', ti)
                 else:
                     assert os.path.exists(models.tex_file(t)), (k, t)
-        write(os.path.join(A, 'models', 'block', 'decor', k + '.json'), m.to_json())
+        write_model('decor', k, m)
         write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
             'facing=' + f: dict({'model': 'alexs_graves:block/decor/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
         b = m.bounds()
@@ -385,7 +400,10 @@ def main():
         mj = sm.to_json() if sm.elements else {'parent': 'minecraft:block/block', 'textures': {'particle': 'alexs_graves:block/skin_tan'}, 'elements': []}
         f1, f2 = SKIN_RECIPES[i]
         for who, k in (('Steve', 'skin_corpse_' + pose), ('Alex', 'alex_corpse_' + pose)):
-            write(os.path.join(A, 'models', 'block', 'corpse', k + '.json'), mj)
+            if sm.elements:
+                write_model('corpse', k, sm)
+            else:
+                write(os.path.join(A, 'models', 'block', 'corpse', k + '.json'), mj)
             write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
                 'facing=' + f: dict({'model': 'alexs_graves:block/corpse/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
             write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:item/generated',

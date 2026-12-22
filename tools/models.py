@@ -346,3 +346,128 @@ def render(model, size=256, yaw=-35, pitch=28, bg=(0, 0, 0, 0), ground=True):
         poly = [(size + p[0] * sc, size * 1.25 - p[1] * sc) for p in pts]
         dr.polygon(poly, fill=c, outline=c)
     return img.resize((size, size), Image.LANCZOS)
+
+
+# ---------------------------------------------------------------------------
+# 3D look: flat pictures (plants, chains, cobwebs, carvings) become thin pixel blocks so they look solid from every side.
+DECALS = ('engrave', 'crack', 'blood_drip', 'eyes', 'black_concrete')
+
+
+def _pixels(t):
+    """Alpha grid of a texture (first frame), or None for animated textures and missing files."""
+    from PIL import Image
+    try:
+        im = Image.open(tex_file(t)).convert('RGBA')
+    except Exception:
+        return None
+    n = im.width
+    frames = [[[im.getpixel((x, f * n + y))[3] > 100 for x in range(n)] for y in range(n)] for f in range(max(1, im.height // n))]
+    if any(fr != frames[0] for fr in frames[1:]):
+        return None  # animated with a changing outline (fire, kelp): keep it flat
+    return n, frames[0]
+
+
+def extrude_model(model, depth=0.5, decal_depth=0.2):
+    """Returns a copy of the model with every upright flat picture turned into pixel strips with thickness.
+    Flat things lying on the ground (blood pools) stay flat."""
+    out = Model()
+    out.particle = model.particle
+    changed = False
+    for el in model.elements:
+        a, b = el['from'], el['to']
+        flat_axis = [i for i in range(3) if abs(a[i] - b[i]) < 1e-6]
+        faces = el['faces']
+        if len(flat_axis) != 1 or flat_axis[0] == 1:
+            out.elements.append(el)
+            continue
+        ax = flat_axis[0]  # 2: picture facing north/south, 0: facing east/west
+        front = ('n', 's') if ax == 2 else ('w', 'e')
+        f0 = front[0] if front[0] in faces else front[1] if front[1] in faces else None
+        if f0 is None:
+            out.elements.append(el)
+            continue
+        t, uv = faces[f0]
+        px = _pixels(t)
+        if px is None:
+            out.elements.append(el)
+            rot = el.get('rot')
+            if ax == 2 and rot and rot[0] == 'y' and rot[1] == 45:
+                # animated plant or flame drawn as an X: add a + so it looks full from every side
+                cx, cz = rot[2][0], rot[2][2]
+                hw = (b[0] - a[0]) / 2
+                out.elements.append({'from': (cx - hw, a[1], cz), 'to': (cx + hw, b[1], cz), 'faces': {'n': faces[f0], 's': faces[f0]},
+                                     'shade': el.get('shade', True)})
+                out.elements.append({'from': (cx, a[1], cz - hw), 'to': (cx, b[1], cz + hw), 'faces': {'e': faces[f0], 'w': faces[f0]},
+                                     'shade': el.get('shade', True)})
+                changed = True
+            continue
+        n, alpha = px
+        decal = any(d in tex_id(t) for d in DECALS)
+        if decal:
+            sign = -1 if f0 in ('n', 'w') else 1   # raise it out of the surface it sits on
+            lo, hi = (a[ax] + sign * decal_depth, a[ax]) if sign < 0 else (a[ax], a[ax] + decal_depth)
+        else:
+            lo, hi = a[ax] - depth / 2, a[ax] + depth / 2
+        u1, v1, u2, v2 = uv
+        k = n / 16.0
+        # the horizontal coordinate along the picture: x for north/south pictures, z for east/west ones
+        h = 0 if ax == 2 else 2
+        c1, c2 = a[h], b[h]
+        # which end of the picture u1 sits at, as seen on face f0 (north and east faces run backwards)
+        rev = f0 in ('n', 'e')
+
+        def pos(u):
+            s = (u - u1) / (u2 - u1) if u2 != u1 else 0
+            return c2 - s * (c2 - c1) if rev else c1 + s * (c2 - c1)
+
+        def ypos(v):
+            s = (v - v1) / (v2 - v1) if v2 != v1 else 0
+            return b[1] - s * (b[1] - a[1])
+
+        umin, umax = min(u1, u2), max(u1, u2)
+        vmin, vmax = min(v1, v2), max(v1, v2)
+        for ty in range(int(vmin * k), int(math.ceil(vmax * k))):
+            va, vb = max(vmin, ty / k), min(vmax, (ty + 1) / k)
+            if vb - va < 1e-4:
+                continue
+            tx = int(umin * k)
+            while tx < int(math.ceil(umax * k)):
+                if not (0 <= ty < n and 0 <= tx < n and alpha[ty][tx]):
+                    tx += 1
+                    continue
+                start = tx
+                while tx < int(math.ceil(umax * k)) and 0 <= tx < n and alpha[ty][tx]:
+                    tx += 1
+                ua, ub = max(umin, start / k), min(umax, tx / k)
+                p1, p2 = sorted((pos(ua), pos(ub)))
+                q1, q2 = sorted((ypos(va), ypos(vb)))
+                if p2 - p1 < 1e-4 or q2 - q1 < 1e-4:
+                    continue
+                # face pictures: front shows the strip, back the same pixels, edges a one-pixel sliver
+                uvf = [ua, va, ub, vb]
+                uvb = [ub, va, ua, vb]
+                edge_lo = [ua, va, min(ua + 1 / k, ub), vb]
+                edge_hi = [max(ub - 1 / k, ua), va, ub, vb]
+                strip = [ua, va, ub, min(va + 1 / k, vb)]
+                fs = {}
+                if ax == 2:
+                    box_a, box_b = (p1, q1, lo), (p2, q2, hi)
+                    fs['n'] = (t, uvf)
+                    fs['s'] = (t, uvb)
+                    fs['w'] = (t, edge_hi if rev else edge_lo)
+                    fs['e'] = (t, edge_lo if rev else edge_hi)
+                else:
+                    box_a, box_b = (lo, q1, p1), (hi, q2, p2)
+                    fs['e'] = (t, uvf)
+                    fs['w'] = (t, uvb)
+                    fs['n'] = (t, edge_hi if not rev else edge_lo)
+                    fs['s'] = (t, edge_lo if not rev else edge_hi)
+                fs['u'] = (t, strip)
+                fs['d'] = (t, strip)
+                new = {'from': box_a, 'to': box_b, 'faces': {f: (tt, [round(v, 4) for v in u]) for f, (tt, u) in fs.items()},
+                       'shade': el.get('shade', True)}
+                if 'rot' in el:
+                    new['rot'] = el['rot']
+                out.elements.append(new)
+                changed = True
+    return out, changed

@@ -228,6 +228,12 @@ public class GravesNeoForge {
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(GRAVE_BE.get(), GraveRenderer::new));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new));
             Graves.openTombstoneEditor = ClientNet::openTombstone;
+            bus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "resourcepacks/classic_flat"),
+                    net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+                    Component.literal("Alex's Graves: Classic Flat Models"),
+                    net.minecraft.server.packs.repository.PackSource.BUILT_IN, false,
+                    net.minecraft.server.packs.repository.Pack.Position.TOP));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(SKIN_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new));
             bus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {

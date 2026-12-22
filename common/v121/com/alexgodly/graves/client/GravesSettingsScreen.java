@@ -34,6 +34,8 @@ public class GravesSettingsScreen extends Screen {
     private static int scroll;
     /** 0 = graves, 1 = coffins. */
     private int page;
+    /** Only changes how this game looks, so it is kept apart from the shared settings. */
+    private static Boolean models3d;
     private static final int W = 330, ROW = 22, COLW = 153;
 
     public GravesSettingsScreen(Screen parent, String json, boolean remote) {
@@ -164,6 +166,10 @@ public class GravesSettingsScreen extends Screen {
         nextRow();
 
         section("Look");
+        if (models3d == null) models3d = !ClientModels.isFlat();
+        toggle(0, "3D models", "On: plants, chains, cobwebs and carvings have depth from every side. Off: the classic flat models, "
+                + "faster on slow computers. Only changes how your game looks.", models3d, v -> models3d = v);
+        nextRow();
         toggle(0, "Random style", "Pick a random grave style each death (players can still choose their own).", c.randomStyle, v -> c.randomStyle = v);
         toggle(1, "Dimension themes", "Random graves match the dimension: Nether styles in the Nether, End styles in the End, sky styles in the Aether.", c.dimensionStyles, v -> c.dimensionStyles = v);
         nextRow();
@@ -222,6 +228,10 @@ public class GravesSettingsScreen extends Screen {
 
     private void save() {
         for (Runnable r : apply) r.run();
+        if (models3d != null) {
+            ClientModels.setFlat(!models3d);
+            models3d = null;
+        }
         if (remote) {
             Payloads.toServer.accept(new Payloads.Action(Payloads.Action.SAVE_SETTINGS, 0, 0, GravesConfig.toJson(c)));
         } else {
@@ -233,6 +243,7 @@ public class GravesSettingsScreen extends Screen {
 
     @Override
     public void onClose() {
+        models3d = null;
         minecraft.setScreen(parent);
     }
 

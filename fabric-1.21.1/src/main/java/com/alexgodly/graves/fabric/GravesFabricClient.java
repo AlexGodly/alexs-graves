@@ -16,6 +16,11 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 public class GravesFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "classic_flat"),
+                net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Graves.MODID).orElseThrow(),
+                net.minecraft.network.chat.Component.literal("Alex's Graves: Classic Flat Models"),
+                net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL);
         BlockEntityRenderers.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
         BlockEntityRenderers.register(Graves.TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new);
         Graves.openTombstoneEditor = com.alexgodly.graves.client.ClientNet::openTombstone;

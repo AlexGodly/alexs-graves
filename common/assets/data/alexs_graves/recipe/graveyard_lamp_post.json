@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "III",
+  "  L",
+  "  I"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_bars"
+  },
+  "L": {
+   "item": "minecraft:lantern"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:graveyard_lamp_post",
+  "count": 1
+ }
+}

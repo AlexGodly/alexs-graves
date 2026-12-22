@@ -117,6 +117,29 @@ public class GravesFabric implements ModInitializer {
                     }
                 })
                 .build());
+        for (int i = 0; i < com.alexgodly.graves.DecorStyles.COUNT; i++) {
+            final int light = com.alexgodly.graves.DecorStyles.LIGHT[i];
+            BlockBehaviour.Properties dp = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F, 3.0F)
+                    .noOcclusion().sound(SoundType.STONE).lightLevel(s -> light);
+            if (!com.alexgodly.graves.DecorStyles.SOLID[i]) dp = dp.noCollission();
+            com.alexgodly.graves.DecorBlock db = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.DecorStyles.KEYS[i]),
+                    new com.alexgodly.graves.DecorBlock(dp, i));
+            Item di = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.DecorStyles.KEYS[i]), new com.alexgodly.graves.DecorItem(db, new Item.Properties()));
+            Graves.DECOR_BLOCKS.add(() -> db);
+            Graves.DECOR_ITEMS.add(() -> di);
+        }
+        Item rdec = Registry.register(BuiltInRegistries.ITEM, id("random_decor"), Graves.newRandomDecor());
+        Graves.RANDOM_DECOR = () -> rdec;
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("decor"), FabricItemGroup.builder()
+                .title(Component.translatable("itemGroup.alexs_graves.decor"))
+                .icon(() -> new ItemStack(Graves.DECOR_ITEMS.get(0).get()))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_DECOR.get());
+                    for (var s : Graves.DECOR_ITEMS) {
+                        if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
+                    }
+                })
+                .build());
         Item rc = Registry.register(BuiltInRegistries.ITEM, id("random_corpse"), Graves.newRandomCorpse());
         Graves.RANDOM_CORPSE = () -> rc;
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("corpses"), FabricItemGroup.builder()

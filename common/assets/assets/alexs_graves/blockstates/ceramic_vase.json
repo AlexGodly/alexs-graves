@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/decor/ceramic_vase"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/decor/ceramic_vase",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/decor/ceramic_vase",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/decor/ceramic_vase",
+   "y": 270
+  }
+ }
+}

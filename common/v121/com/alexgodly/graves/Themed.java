@@ -2,7 +2,7 @@ package com.alexgodly.graves;
 
 /** An item that belongs to a theme (Overworld, Nether, Bloody...) and a category (grave styles, corpses...). */
 public interface Themed {
-    String GRAVE = "grave", CORPSE = "corpse", COFFIN = "coffin";
+    String GRAVE = "grave", CORPSE = "corpse", COFFIN = "coffin", DECOR = "decor";
 
     /** The model's key, for favourites. */
     String key();

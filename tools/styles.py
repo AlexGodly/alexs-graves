@@ -1409,7 +1409,7 @@ def _(m):
     engrave(m, 'cross', 8, 0.5, 1.95, 'ag:engrave')
 
 
-@style('ossuary_wall', 'Ossuary Wall', 'horror', R('SKS|KBK|KKK', {'S': 'skeleton_skull', 'K': 'bone_block'}))
+@style('ossuary_wall', 'Ossuary Wall', 'horror', R('SKS|KBK|KKK', {'S': 'skeleton_skull', 'K': 'bone_block', 'B': 'bone'}))
 def _(m):
     m.box(0, 0, 10, 16, 16, 15, {'side': 'bone_block_side', 'top': 'bone_block_top'})
     for (x, y) in ((1, 1.5), (6, 1.5), (11, 1.5), (3.5, 6.5), (8.5, 6.5), (1, 11.5), (6, 11.5), (11, 11.5)):

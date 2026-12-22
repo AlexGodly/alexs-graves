@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/decor/graveyard_bell"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/decor/graveyard_bell",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/decor/graveyard_bell",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/decor/graveyard_bell",
+   "y": 270
+  }
+ }
+}

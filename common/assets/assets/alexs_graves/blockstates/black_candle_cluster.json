@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/decor/black_candle_cluster"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/decor/black_candle_cluster",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/decor/black_candle_cluster",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/decor/black_candle_cluster",
+   "y": 270
+  }
+ }
+}

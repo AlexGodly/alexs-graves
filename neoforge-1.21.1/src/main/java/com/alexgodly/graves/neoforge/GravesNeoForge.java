@@ -135,6 +135,31 @@ public class GravesNeoForge {
                     }
                 })
                 .build());
+        for (int i = 0; i < com.alexgodly.graves.DecorStyles.COUNT; i++) {
+            final int d = i;
+            DeferredBlock<com.alexgodly.graves.DecorBlock> db = BLOCKS.register(com.alexgodly.graves.DecorStyles.KEYS[i], () -> {
+                BlockBehaviour.Properties dp = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F, 3.0F)
+                        .noOcclusion().sound(SoundType.STONE).lightLevel(s -> com.alexgodly.graves.DecorStyles.LIGHT[d]);
+                if (!com.alexgodly.graves.DecorStyles.SOLID[d]) dp = dp.noCollission();
+                return new com.alexgodly.graves.DecorBlock(dp, d);
+            });
+            DeferredItem<Item> di = ITEMS.register(com.alexgodly.graves.DecorStyles.KEYS[i], () -> new com.alexgodly.graves.DecorItem(db.get(), new Item.Properties()));
+            Graves.DECOR_BLOCKS.add(db::get);
+            Graves.DECOR_ITEMS.add(di::get);
+        }
+        DeferredItem<Item> rdec = ITEMS.register("random_decor", Graves::newRandomDecor);
+        Graves.RANDOM_DECOR = rdec::get;
+        TABS.register("decor", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.alexs_graves.decor"))
+                .icon(() -> new ItemStack(Graves.DECOR_ITEMS.get(0).get()))
+                .withTabsBefore(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "coffins"))
+                .displayItems((params, out) -> {
+                    out.accept(Graves.RANDOM_DECOR.get());
+                    for (var s : Graves.DECOR_ITEMS) {
+                        if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
+                    }
+                })
+                .build());
         DeferredItem<Item> rc = ITEMS.register("random_corpse", Graves::newRandomCorpse);
         Graves.RANDOM_CORPSE = rc::get;
         TABS.register("corpses", () -> CreativeModeTab.builder()

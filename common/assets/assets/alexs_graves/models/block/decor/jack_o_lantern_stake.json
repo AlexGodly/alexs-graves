@@ -1,0 +1,217 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t0": "minecraft:block/spruce_log",
+  "t1": "minecraft:block/jack_o_lantern",
+  "t2": "minecraft:block/pumpkin_side",
+  "t3": "minecraft:block/pumpkin_top",
+  "particle": "minecraft:block/spruce_log"
+ },
+ "elements": [
+  {
+   "from": [
+    7.5,
+    0,
+    7.5
+   ],
+   "to": [
+    8.5,
+    12,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      4,
+      8.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      4,
+      8.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      4,
+      8.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      4,
+      8.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#t0"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    12,
+    4
+   ],
+   "to": [
+    12,
+    19,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4,
+      0,
+      12,
+      7
+     ],
+     "texture": "#t1"
+    },
+    "south": {
+     "uv": [
+      4,
+      0,
+      12,
+      7
+     ],
+     "texture": "#t2"
+    },
+    "east": {
+     "uv": [
+      4,
+      0,
+      12,
+      7
+     ],
+     "texture": "#t2"
+    },
+    "west": {
+     "uv": [
+      4,
+      0,
+      12,
+      7
+     ],
+     "texture": "#t2"
+    },
+    "up": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#t3"
+    },
+    "down": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#t3"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    19,
+    7.5
+   ],
+   "to": [
+    8.5,
+    20.5,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      11.5,
+      8.5,
+      13
+     ],
+     "texture": "#t0"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      11.5,
+      8.5,
+      13
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      11.5,
+      8.5,
+      13
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      11.5,
+      8.5,
+      13
+     ],
+     "texture": "#t0"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#t0"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#t0"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/decor/iron_graveyard_fence"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/decor/iron_graveyard_fence",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/decor/iron_graveyard_fence",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/decor/iron_graveyard_fence",
+   "y": 270
+  }
+ }
+}

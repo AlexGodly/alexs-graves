@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/decor/wither_rose_bed"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/decor/wither_rose_bed",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/decor/wither_rose_bed",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/decor/wither_rose_bed",
+   "y": 270
+  }
+ }
+}

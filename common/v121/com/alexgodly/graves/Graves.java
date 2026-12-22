@@ -34,6 +34,9 @@ public final class Graves {
     public static Supplier<BlockEntityType<SkinCorpseBlockEntity>> SKIN_CORPSE_BE;
     public static final java.util.List<Supplier<Block>> COFFIN_BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> COFFIN_ITEMS = new java.util.ArrayList<>();
+    public static final java.util.List<Supplier<Block>> DECOR_BLOCKS = new java.util.ArrayList<>();
+    public static final java.util.List<Supplier<Item>> DECOR_ITEMS = new java.util.ArrayList<>();
+    public static Supplier<Item> RANDOM_DECOR;
     public static Supplier<BlockEntityType<CoffinBlockEntity>> COFFIN_BE;
     public static Supplier<Item> RANDOM_COFFIN;
     public static Supplier<net.minecraft.world.item.crafting.RecipeSerializer<MaterialCoffinRecipe>> MATERIAL_COFFIN_RECIPE;
@@ -44,6 +47,10 @@ public final class Graves {
 
     public static Item newRandomCoffin() {
         return new RandomPlacerItem(new Item.Properties(), "coffin", "Random Coffin", () -> COFFIN_BLOCKS, CoffinStyles.THEME, CoffinStyles.GORE);
+    }
+
+    public static Item newRandomDecor() {
+        return new RandomPlacerItem(new Item.Properties(), "decor", "Random Decoration", () -> DECOR_BLOCKS, DecorStyles.THEME, DecorStyles.GORE);
     }
 
     public static Item newRandomCorpse() {

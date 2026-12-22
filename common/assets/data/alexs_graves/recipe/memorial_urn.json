@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "P P",
+  "SSS",
+  " S "
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:poppy"
+  },
+  "S": {
+   "item": "minecraft:smooth_stone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:memorial_urn",
+  "count": 1
+ }
+}

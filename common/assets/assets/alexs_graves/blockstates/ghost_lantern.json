@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/decor/ghost_lantern"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/decor/ghost_lantern",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/decor/ghost_lantern",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/decor/ghost_lantern",
+   "y": 270
+  }
+ }
+}

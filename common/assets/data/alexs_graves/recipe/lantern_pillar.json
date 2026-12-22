@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "SLS",
+  "S S",
+  "SSS"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stone_bricks"
+  },
+  "L": {
+   "item": "minecraft:lantern"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:lantern_pillar",
+  "count": 1
+ }
+}

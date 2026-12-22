@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "   ",
+  "SSS",
+  "BSB"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stick"
+  },
+  "B": {
+   "item": "minecraft:oak_planks"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:fallen_cross",
+  "count": 1
+ }
+}

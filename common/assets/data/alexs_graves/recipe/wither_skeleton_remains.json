@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "B B",
+  "BSB",
+  "B B"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "S": {
+   "item": "minecraft:wither_skeleton_skull"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:wither_skeleton_remains",
+  "count": 1
+ }
+}

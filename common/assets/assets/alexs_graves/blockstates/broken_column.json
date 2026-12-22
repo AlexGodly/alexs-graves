@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/decor/broken_column"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/decor/broken_column",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/decor/broken_column",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/decor/broken_column",
+   "y": 270
+  }
+ }
+}

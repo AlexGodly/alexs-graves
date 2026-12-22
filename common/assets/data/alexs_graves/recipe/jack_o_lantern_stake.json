@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " J ",
+  " S ",
+  " S "
+ ],
+ "key": {
+  "J": {
+   "item": "minecraft:jack_o_lantern"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:jack_o_lantern_stake",
+  "count": 1
+ }
+}

@@ -431,6 +431,27 @@ def main():
         '................'],
         {'P': (120, 80, 48, 255), 'G': (240, 196, 60, 255), 'D': (80, 52, 30, 255), 'W': (255, 214, 60, 255)})
     rc.save(os.path.join(os.path.dirname(OUT), 'item', 'random_coffin.png'))
+    rd = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    art(rd, 0, 0, [
+        '..........WWWW..',
+        '..........WWWW..',
+        '..F...F...WW....',
+        '.FFF.FFF..WW....',
+        '..I...I...F.....',
+        '..I...I..FFF..O.',
+        '..I...I...I..OYO',
+        'IIIIIIIIIIIII.Y.',
+        '..I...I...I..CCC',
+        '..I...I...I..CCC',
+        '..I...I...I..CCC',
+        'IIIIIIIIIIIIICCC',
+        '..I...I...I..CCC',
+        '..I...I...I..CCC',
+        '.DDDDDDDDDDDDDDD',
+        '................'],
+        {'I': (44, 44, 50, 255), 'F': (70, 70, 78, 255), 'W': (255, 214, 60, 255), 'D': (88, 62, 40, 255),
+         'C': (232, 226, 206, 255), 'Y': (255, 236, 140, 255), 'O': (255, 160, 40, 255)})
+    rd.save(os.path.join(os.path.dirname(OUT), 'item', 'random_decor.png'))
     for name, im in T.items():
         im.save(os.path.join(OUT, name + '.png'))
     print('textures:', len(T))

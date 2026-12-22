@@ -3,7 +3,7 @@ language names and the GraveStyles.java table. Run: python3 tools/generate.py"""
 import json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import models, styles, textures, corpses, coffins
+import models, styles, textures, corpses, coffins, decor
 
 ROOT = models.ROOT
 RES = os.path.join(ROOT, 'common', 'assets')
@@ -88,7 +88,7 @@ def main():
                 fp = os.path.join(p, f)
                 if os.path.isdir(fp):
                     shutil.rmtree(fp)
-                elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json', 'skin_corpse.json', 'random_coffin.json'):
+                elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json', 'skin_corpse.json', 'random_coffin.json', 'random_decor.json'):
                     os.remove(fp)
     for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table')):
         shutil.rmtree(p, ignore_errors=True)
@@ -148,6 +148,7 @@ def main():
           # recipe
           pattern, ing = s['recipe']
           assert len(pattern) == 3 and all(len(r) == 3 for r in pattern), k
+          assert set(''.join(pattern)) - {' '} <= set(ing), (k, 'pattern uses a key with no item')
           assert any('bone' in v or 'skull' in v for v in ing.values()), k
           sig = json.dumps([pattern, sorted(ing.items())])
           canon = tuple(''.join(ing.get(c, '_') + '|' for c in row) for row in pattern)
@@ -232,6 +233,7 @@ def main():
             continue
         lang['block.alexs_graves.' + k] = s['name']
         pattern, ing = s['recipe']
+        assert set(''.join(pattern)) - {' '} <= set(ing), (k, 'pattern uses a key with no item')
         canon = tuple(''.join(ing.get(c, '_') + '|' for c in row) for row in pattern)
         mirror = tuple(''.join(ing.get(c, '_') + '|' for c in row[::-1]) for row in pattern)
         assert canon not in seen_recipes and mirror not in seen_recipes, (k, seen_recipes.get(canon), seen_recipes.get(mirror))
@@ -247,6 +249,62 @@ def main():
         x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
         crows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'], rows=s['rows'],
                           shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)], sleep=sleep))
+    # ---------------------------------------------------------------- decorations
+    known = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'known_vanilla.txt')).read().split())
+    drows = []
+    for s in decor.DECOR:
+        k = s['key']
+        assert k not in keys, k
+        keys.append(k)
+        assert s['theme'] in THEMES, s['theme']
+        m = models.Model()
+        s['build'](m)
+        m.finalize()
+        for el in m.elements:
+            for a in el['from'] + el['to']:
+                assert -16 <= a <= 32, (k, a)
+            if 'rot' in el:
+                assert el['rot'][1] in (0, 22.5, -22.5, 45, -45), (k, el['rot'])
+            for f, (t, uv) in el['faces'].items():
+                ti = models.tex_id(t)
+                if ti.startswith('minecraft:block/'):
+                    assert ti[16:] in known, (k, 'texture not known to work in game', ti)
+                else:
+                    assert os.path.exists(models.tex_file(t)), (k, t)
+        write(os.path.join(A, 'models', 'block', 'decor', k + '.json'), m.to_json())
+        write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
+            'facing=' + f: dict({'model': 'alexs_graves:block/decor/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
+        b = m.bounds()
+        tall = b[4] > 18
+        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/decor/' + k, 'display': {
+            'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.5 if tall else -1, 0], 'scale': [0.36, 0.36, 0.36] if tall else [0.6, 0.6, 0.6]},
+            'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
+            'fixed': {'scale': [0.5, 0.5, 0.5]},
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.3, 0.3, 0.3]},
+            'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.3, 0.3, 0.3]},
+            'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.3, 0.3, 0.3]}}})
+        lang['block.alexs_graves.' + k] = s['name']
+        pattern, ing = s['recipe']
+        assert len(pattern) == 3 and all(len(r) == 3 for r in pattern), k
+        assert set(''.join(pattern)) - {' '} <= set(ing), (k, 'pattern uses a key with no item')
+        canon = tuple(''.join(ing.get(c, '_') + '|' for c in row) for row in pattern)
+        mirror = tuple(''.join(ing.get(c, '_') + '|' for c in row[::-1]) for row in pattern)
+        assert canon not in seen_recipes and mirror not in seen_recipes, (k, seen_recipes.get(canon), seen_recipes.get(mirror))
+        seen_recipes[canon] = k
+        write(os.path.join(D, 'alexs_graves', 'recipe', k + '.json'), {
+            'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'alexs_graves_decor',
+            'pattern': pattern, 'key': {c: {'item': v} for c, v in ing.items()},
+            'result': {'id': 'alexs_graves:' + k, 'count': 1}})
+        write(os.path.join(D, 'alexs_graves', 'loot_table', 'blocks', k + '.json'), {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'alexs_graves:' + k}],
+                                                  'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+        x1, z1 = max(0, b[0]), max(0, b[2])
+        x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
+        drows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'], solid=s['solid'],
+                          shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
+    lang['itemGroup.alexs_graves.decor'] = "Alex's Graves: Graveyard Decor"
+    lang['item.alexs_graves.random_decor'] = 'Random Decoration'
+    write(os.path.join(A, 'models', 'item', 'random_decor.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_decor'}})
     write(os.path.join(D, 'alexs_graves', 'recipe', 'material_coffin.json'), {'type': 'alexs_graves:material_coffin', 'category': 'misc'})
     lang['tooltip.alexs_graves.material'] = 'Made of %s'
     lang['tooltip.alexs_graves.material_recipe'] = 'Craft with 8 of any wood or stone block around a %s'
@@ -402,6 +460,25 @@ def main():
     with open(JAVA.replace('GraveStyles.java', 'CoffinStyles.java'), 'w') as f:
         f.write('\n'.join(c))
     print('coffins:', len(crows))
+    c = ['package com.alexgodly.graves;', '',
+         '// Generated by tools/generate.py from tools/decor.py. Edit the decorations there, not here.', '',
+         '/** Every graveyard decoration, in saved order. Models: assets/alexs_graves/models/block/decor/<key>.json */',
+         'public final class DecorStyles {',
+         '    public static final int COUNT = %d;' % len(drows),
+         '    public static final String[] KEYS = {%s};' % ', '.join('"%s"' % r['k'] for r in drows),
+         '    public static final String[] NAMES = {%s};' % ', '.join(json.dumps(r['name']) for r in drows),
+         '    public static final int[] THEME = {%s};' % ', '.join(str(r['theme']) for r in drows),
+         '    public static final int[] LIGHT = {%s};' % ', '.join(str(r['light']) for r in drows),
+         '    public static final int[] GORE = {%s};' % ', '.join(str(r['gore']) for r in drows),
+         '    /** false: you walk through it. */',
+         '    public static final boolean[] SOLID = {%s};' % ', '.join('true' if r['solid'] else 'false' for r in drows),
+         '    public static final double[][] SHAPE = {']
+    for r in drows:
+        c.append('        {%s},' % ', '.join('%g' % v for v in r['shape']))
+    c += ['    };', '', '    private DecorStyles() {}', '}', '']
+    with open(JAVA.replace('GraveStyles.java', 'DecorStyles.java'), 'w') as f:
+        f.write('\n'.join(c))
+    print('decorations:', len(drows))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "B B",
+  " C ",
+  "BBB"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "C": {
+   "item": "minecraft:coal"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:wither_bone_pile",
+  "count": 1
+ }
+}

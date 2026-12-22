@@ -1,0 +1,25 @@
+name: vanilla-tex
+on:
+  workflow_dispatch:
+    inputs:
+      mc:
+        default: "1.21.1"
+jobs:
+  tex:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Extract block and item textures
+        run: |
+          set -e
+          url=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "import json,sys;print([v['url'] for v in json.load(sys.stdin)['versions'] if v['id']=='${{ inputs.mc }}'][0])")
+          jar=$(curl -fsSL "$url" | python3 -c "import json,sys;print(json.load(sys.stdin)['downloads']['client']['url'])")
+          curl -fsSL -o client.jar "$jar"
+          mkdir out && cd out
+          unzip -q ../client.jar 'assets/minecraft/textures/block/*' 'assets/minecraft/textures/item/*'
+          git init -q -b vanilla-tex
+          git config user.name "Alex Godly"
+          git config user.email "AlexGodly@users.noreply.github.com"
+          git add -A && git commit -qm "Vanilla textures ${{ inputs.mc }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vanilla-tex

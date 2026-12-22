@@ -76,5 +76,6 @@ public class StyleItem extends BlockItem implements Themed {
         String t = GraveStyles.THEMES[GraveStyles.THEME[style]];
         lines.add(Component.translatable("tooltip.alexs_graves.theme", Character.toUpperCase(t.charAt(0)) + t.substring(1)).withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(Component.translatable("tooltip.alexs_graves.style").withStyle(ChatFormatting.GRAY));
+        if (GraveStyles.TEXT[style].length > 0) lines.add(Component.translatable("tooltip.alexs_graves.engrave").withStyle(ChatFormatting.GRAY));
     }
 }

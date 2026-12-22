@@ -79,6 +79,62 @@ def head_spot(m):
     return best[2], best[0], best[3]
 
 
+def text_plate(m):
+    """Where text can be written on a grave: the biggest clear front (north) face, avoiding carvings.
+    Returns (x1, y1, x2, y2, z, light) in pixels, light = 1 when the stone is dark and needs light text, or None."""
+    solids = [e for e in m.elements if 'rot' not in e and 'n' in e['faces'] and all(e['to'][i] - e['from'][i] > 0.01 for i in range(3))]
+    best = None
+    for el in solids:
+        x1, y1, z1 = el['from']
+        x2, y2, z2 = el['to']
+        w, h = x2 - x1, y2 - y1
+        if w < 5 or h < 5 or y1 > 5 or z2 - z1 > 6 or w / h > 4 or h / w > 4:
+            continue  # only upright, slab-like stones near the ground
+        hidden = 0.0
+        for o in solids:
+            if o is el or o['to'][2] > z1 + 0.01 or o['to'][2] < z1 - 8:
+                continue
+            ox = max(0, min(x2, o['to'][0]) - max(x1, o['from'][0]))
+            oy = max(0, min(y2, o['to'][1]) - max(y1, o['from'][1]))
+            hidden += ox * oy
+        if hidden > 0.3 * w * h:
+            continue
+        cand = (w * h, -z1, el)
+        if best is None or cand[:2] > best[:2]:
+            best = cand
+    if best is None or best[0] < 20:
+        return None
+    el = best[2]
+    x1, y1, z1 = el['from']
+    x2, y2 = el['to'][0], el['to'][1]
+    taken = []
+    for d in m.elements:
+        if abs(d['from'][2] - d['to'][2]) < 1e-6 and 'n' in d['faces'] and z1 - 0.7 <= d['from'][2] <= z1 + 0.01:
+            if d['to'][0] > x1 + 0.5 and d['from'][0] < x2 - 0.5:
+                taken.append((d['from'][1], d['to'][1]))
+    lo, hi = y1 + 0.5, y2 - 0.5
+    gaps, cur = [], lo
+    for a, b in sorted(taken):
+        if a > cur:
+            gaps.append((cur, min(a, hi)))
+        cur = max(cur, b)
+    if cur < hi:
+        gaps.append((cur, hi))
+    gaps = [g for g in gaps if g[1] - g[0] >= 3]
+    gy1, gy2 = max(gaps, key=lambda g: g[1] - g[0]) if gaps else (lo, hi)
+    tex = el['faces']['n'][0]
+    light = 0
+    try:
+        from PIL import Image
+        im = Image.open(models.tex_file(tex)).convert('RGB').crop((0, 0, 16, 16))
+        px = [im.getpixel((x, y)) for y in range(16) for x in range(16)]
+        lum = sum(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in px) / len(px) / 255
+        light = 1 if lum < 0.38 else 0
+    except Exception:
+        pass
+    return (round(x1 + 0.5, 2), round(gy1, 2), round(x2 - 0.5, 2), round(gy2, 2), round(z1, 3), light)
+
+
 def main():
     textures.main()
     # clean old generated files
@@ -167,7 +223,7 @@ def main():
           x2, y2, z2 = min(16, b[3]), min(16, max(b[4], 2)), min(16, b[5])
           hx, hy, hz = s['head'] if isinstance(s['head'], tuple) else (head_spot(m) if cat == 'grave' else (8, 0, 8))
           rows.append(dict(k=k, name=s['name'], theme=THEMES.index(s['theme']), light=s['light'], gore=s['gore'], flies=s.get('flies', False),
-                           head=(hx, hy, hz), label=round(max(1.0, b[4] / 16 + 0.3), 2),
+                           head=(hx, hy, hz), label=round(max(1.0, b[4] / 16 + 0.3), 2), text=text_plate(m) if cat == 'grave' else None,
                            shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
     write(os.path.join(A, 'blockstates', 'grave.json'), {'variants': grave_variants})
     crows = []
@@ -365,6 +421,7 @@ def main():
     write(os.path.join(A, 'models', 'item', 'random_corpse.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_corpse'}})
     lang['itemGroup.alexs_graves'] = "Alex's Graves: Grave Styles"
     lang['tooltip.alexs_graves.style'] = 'Right-click in the air to make this your grave style'
+    lang['tooltip.alexs_graves.engrave'] = 'Placed: right-click with an empty hand to write on it. Dye colours the words, a glow ink sac makes them glow'
     lang['tooltip.alexs_graves.theme'] = 'Theme: %s'
     write(os.path.join(A, 'lang', 'en_us.json'), dict(sorted(lang.items())))
     write(os.path.join(D, 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'),
@@ -393,6 +450,11 @@ def main():
     j.append('    public static final float[][] HEAD = {')
     for r in rows:
         j.append('        {%s, 0.5f},' % farr(r['head']))
+    j.append('    };')
+    j.append('    /** Where players can write on a placed grave style, facing north: x1, y1, x2, y2, z (pixels), light text (1) or dark (0). Empty: no room. */')
+    j.append('    public static final float[][] TEXT = {')
+    for r in rows:
+        j.append('        {%s},' % (farr(r['text']) if r['text'] else ''))
     j.append('    };')
     j.append('    /** Height of the floating name, in blocks. */')
     j.append('    public static final float[] LABEL = {%s};' % farr([r['label'] for r in rows]))

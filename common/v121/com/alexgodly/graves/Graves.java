@@ -37,6 +37,9 @@ public final class Graves {
     public static final java.util.List<Supplier<Block>> DECOR_BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> DECOR_ITEMS = new java.util.ArrayList<>();
     public static Supplier<Item> RANDOM_DECOR;
+    public static Supplier<net.minecraft.world.level.block.entity.BlockEntityType<TombstoneBlockEntity>> TOMBSTONE_BE;
+    /** Opens the text editor for a placed grave style. Set by the client; does nothing on a server. */
+    public static java.util.function.Consumer<net.minecraft.core.BlockPos> openTombstoneEditor = pos -> {};
     public static Supplier<BlockEntityType<CoffinBlockEntity>> COFFIN_BE;
     public static Supplier<Item> RANDOM_COFFIN;
     public static Supplier<net.minecraft.world.item.crafting.RecipeSerializer<MaterialCoffinRecipe>> MATERIAL_COFFIN_RECIPE;

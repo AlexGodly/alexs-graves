@@ -29,4 +29,8 @@ public final class ClientNet {
             }
         }
     }
+
+    public static void openTombstone(net.minecraft.core.BlockPos pos) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new TombstoneScreen(pos));
+    }
 }

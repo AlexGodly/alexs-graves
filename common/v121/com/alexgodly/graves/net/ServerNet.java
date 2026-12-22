@@ -95,6 +95,7 @@ public final class ServerNet {
                 sendMenu(p);
             }
             case Payloads.Action.CRAFT -> craft(p, a.text(), Math.max(1, Math.min(64, a.grave())));
+            case Payloads.Action.EDIT_TEXT -> com.alexgodly.graves.TombstoneBlockEntity.applyEdit(p, a.text());
             case Payloads.Action.SAVE_SETTINGS -> {
                 if (!admin) return;
                 GravesConfig.INSTANCE = GravesConfig.fromJson(a.text());

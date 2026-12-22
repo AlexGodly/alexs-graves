@@ -17,6 +17,8 @@ public class GravesFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockEntityRenderers.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
+        BlockEntityRenderers.register(Graves.TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new);
+        Graves.openTombstoneEditor = com.alexgodly.graves.client.ClientNet::openTombstone;
         BlockRenderLayerMap.INSTANCE.putBlock(Graves.GRAVE_BLOCK.get(), RenderType.cutout());
         Graves.STYLE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         Graves.CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));

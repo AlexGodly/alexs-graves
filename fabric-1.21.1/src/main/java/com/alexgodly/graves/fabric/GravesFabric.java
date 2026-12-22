@@ -55,6 +55,10 @@ public class GravesFabric implements ModInitializer {
             Graves.STYLE_BLOCKS.add(() -> sb);
             Graves.STYLE_ITEMS.add(() -> si);
         }
+        BlockEntityType<com.alexgodly.graves.TombstoneBlockEntity> tbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("tombstone"),
+                BlockEntityType.Builder.of(com.alexgodly.graves.TombstoneBlockEntity::new,
+                        Graves.STYLE_BLOCKS.stream().map(java.util.function.Supplier::get).toArray(Block[]::new)).build(null));
+        Graves.TOMBSTONE_BE = () -> tbe;
         Item rg = Registry.register(BuiltInRegistries.ITEM, id("random_grave"), Graves.newRandomGrave());
         Graves.RANDOM_GRAVE = () -> rg;
         for (int i = 0; i < com.alexgodly.graves.CorpseStyles.COUNT; i++) {

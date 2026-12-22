@@ -315,6 +315,7 @@
  "key.alexs_graves.menu": "Open graves menu",
  "key.categories.alexs_graves": "Alex's Graves",
  "tooltip.alexs_graves.corpse": "Mini corpse. Empty hand: change size. Player head, name tag or sneak + empty hand: switch to the full-size player model with that skin.",
+ "tooltip.alexs_graves.engrave": "Placed: right-click with an empty hand to write on it. Dye colours the words, a glow ink sac makes them glow",
  "tooltip.alexs_graves.material": "Made of %s",
  "tooltip.alexs_graves.material_recipe": "Craft with 8 of any wood or stone block around a %s",
  "tooltip.alexs_graves.skin": "Full-size player model. Empty hand: size. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to the mini corpse.",

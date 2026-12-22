@@ -61,6 +61,7 @@ public class GravesNeoForge {
             () -> BlockEntityType.Builder.of(GraveBlockEntity::new, GRAVE.get()).build(null));
     static final DeferredItem<Item> SEALED = ITEMS.register("sealed_grave", () -> new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity>> SKIN_BE;
+    static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.TombstoneBlockEntity>> TOMBSTONE_BE;
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.CoffinBlockEntity>> COFFIN_BE;
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Graves.MODID);
     static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
@@ -78,6 +79,9 @@ public class GravesNeoForge {
             Graves.STYLE_BLOCKS.add(b::get);
             Graves.STYLE_ITEMS.add(it::get);
         }
+        TOMBSTONE_BE = BES.register("tombstone", () -> BlockEntityType.Builder.of(com.alexgodly.graves.TombstoneBlockEntity::new,
+                Graves.STYLE_BLOCKS.stream().map(java.util.function.Supplier::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+        Graves.TOMBSTONE_BE = TOMBSTONE_BE::get;
         DeferredItem<Item> rg = ITEMS.register("random_grave", Graves::newRandomGrave);
         Graves.RANDOM_GRAVE = rg::get;
         for (int i = 0; i < com.alexgodly.graves.CorpseStyles.COUNT; i++) {
@@ -222,6 +226,8 @@ public class GravesNeoForge {
         static void init(IEventBus bus, ModContainer container) {
             Payloads.toServer = pl -> PacketDistributor.sendToServer(pl);
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(GRAVE_BE.get(), GraveRenderer::new));
+            bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new));
+            Graves.openTombstoneEditor = ClientNet::openTombstone;
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(SKIN_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new));
             bus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {

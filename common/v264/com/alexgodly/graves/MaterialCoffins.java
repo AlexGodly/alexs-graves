@@ -46,7 +46,7 @@ public final class MaterialCoffins {
         if (material != null && !material.isEmpty()) {
             Identifier rl = Identifier.tryParse(material);
             if (rl != null && BuiltInRegistries.BLOCK.containsKey(rl)) {
-                Block b = BuiltInRegistries.BLOCK.get(rl);
+                Block b = BuiltInRegistries.BLOCK.getValue(rl);
                 if (b != Blocks.AIR) return b;
             }
         }

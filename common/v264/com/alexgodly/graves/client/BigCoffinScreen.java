@@ -2,7 +2,7 @@ package com.alexgodly.graves.client;
 
 import com.alexgodly.graves.BigCoffinMenu;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,16 +13,15 @@ public class BigCoffinScreen extends AbstractContainerScreen<BigCoffinMenu> {
             VELVET = 0xFF3A0C10, VELVET_DARK = 0xFF22060A, VELVET_LIGHT = 0xFF5C1820, TEXT = 0xFFE8D8B0;
 
     public BigCoffinScreen(BigCoffinMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        imageWidth = BigCoffinMenu.GRID_X * 2 + BigCoffinMenu.COLS * 18;
-        imageHeight = BigCoffinMenu.INV_Y + 58 + 18 + 8;
+        super(menu, inv, title, BigCoffinMenu.GRID_X * 2 + BigCoffinMenu.COLS * 18, BigCoffinMenu.INV_Y + 58 + 18 + 8);
         titleLabelY = 8;
         inventoryLabelX = BigCoffinMenu.INV_X;
         inventoryLabelY = BigCoffinMenu.INV_Y - 11;
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
         g.fill(x, y, x + w, y + h, GOLD_DARK);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, GOLD);
@@ -38,7 +37,7 @@ public class BigCoffinScreen extends AbstractContainerScreen<BigCoffinMenu> {
         grid(g, x + BigCoffinMenu.INV_X, y + BigCoffinMenu.INV_Y + 58, 9, 1);
     }
 
-    private static void grid(GuiGraphics g, int x, int y, int cols, int rows) {
+    private static void grid(GuiGraphicsExtractor g, int x, int y, int cols, int rows) {
         g.fill(x - 2, y - 2, x + cols * 18, y + rows * 18, GOLD_DARK);
         g.fill(x - 1, y - 1, x + cols * 18 - 1, y + rows * 18 - 1, VELVET_DARK);
         for (int r = 0; r < rows; r++) {
@@ -52,14 +51,9 @@ public class BigCoffinScreen extends AbstractContainerScreen<BigCoffinMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        g.text(font, title, titleLabelX, titleLabelY, TEXT, false);
+        g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
     }
 
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        renderTooltip(g, mx, my);
-    }
 }

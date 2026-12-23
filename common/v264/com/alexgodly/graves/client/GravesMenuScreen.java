@@ -17,7 +17,7 @@ import com.alexgodly.graves.Themed;
 import com.alexgodly.graves.net.Payloads;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -235,7 +235,7 @@ public class GravesMenuScreen extends Screen {
         }
         if (tab == SETTINGS) {
             addRenderableWidget(HButton.of(left + W / 2 - 60, listTop + 20, 120, 20, "Open settings",
-                    () -> minecraft.setScreen(new GravesSettingsScreen(this, m.settingsJson(), true))).kind(HButton.Kind.PRIMARY));
+                    () -> minecraft.setScreenAndShow(new GravesSettingsScreen(this, m.settingsJson(), true))).kind(HButton.Kind.PRIMARY));
             return;
         }
         // search box and filters
@@ -360,7 +360,7 @@ public class GravesMenuScreen extends Screen {
         return i == 0 ? 0 : shownStyles.get(i - 1) + 1;
     }
 
-    private void renderStyles(GuiGraphics g, int mx, int my) {
+    private void renderStyles(GuiGraphicsExtractor g, int mx, int my) {
         int cols = styleCols();
         int x0 = left + (W - cols * CELL) / 2, y0 = listTop + 2;
         int hover = styleAt(mx, my);
@@ -371,16 +371,16 @@ public class GravesMenuScreen extends Screen {
                 int cell = i == 0 ? 0 : shownStyles.get(i - 1) + 1;
                 int x = x0 + c * CELL, y = y0 + r * CELL;
                 Theme.row(g, x, y, CELL - 2, CELL - 2, cell == hover);
-                if (m.style() == cell) g.renderOutline(x - 1, y - 1, CELL, CELL, 0xFFFFC040);
+                if (m.style() == cell) g.outline(x - 1, y - 1, CELL, CELL, 0xFFFFC040);
                 if (cell == 0) {
-                    g.drawCenteredString(font, Component.literal("?").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), x + 10, y + 6, 0xFFFFFF);
+                    g.centeredText(font, Component.literal("?").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), x + 10, y + 6, 0xFFFFFF);
                 } else {
-                    g.renderItem(new ItemStack(Graves.STYLE_ITEMS.get(cell - 1).get()), x + 2, y + 2);
+                    g.item(new ItemStack(Graves.STYLE_ITEMS.get(cell - 1).get()), x + 2, y + 2);
                     if (ClientPrefs.get().favourites.contains(GraveStyles.KEYS[cell - 1])) {
-                        g.pose().pushPose();
-                        g.pose().translate(0, 0, 200);
-                        g.drawString(font, "★", x + 12, y, 0xFFFFD700);
-                        g.pose().popPose();
+                        g.pose().pushMatrix();
+                        g.pose().translate(0, 0);
+                        g.text(font, "★", x + 12, y, 0xFFFFD700);
+                        g.pose().popMatrix();
                     }
                 }
             }
@@ -388,9 +388,9 @@ public class GravesMenuScreen extends Screen {
         String cur = m.style() == 0 ? "Random" : GraveStyles.NAMES[Math.min(GraveStyles.COUNT, m.style()) - 1];
         String info = "Showing " + shownStyles.size() + " of " + GraveStyles.COUNT + " · right-click = ★";
         int iw = font.width(info);
-        g.drawString(font, info, left + W - 8 - iw, top + h - 12, Theme.DIM, false);
+        g.text(font, info, left + W - 8 - iw, top + h - 12, Theme.DIM, false);
         String yours = Theme.fit(font, "Your style: " + cur, W - 24 - iw);
-        g.drawString(font, yours, left + 8, top + h - 12, Theme.CANDLE, false);
+        g.text(font, yours, left + 8, top + h - 12, Theme.CANDLE, false);
         if (hover >= 0) {
             List<Component> tip = new ArrayList<>();
             if (hover == 0) {
@@ -401,7 +401,7 @@ public class GravesMenuScreen extends Screen {
                 tip.add(Component.literal(themeName(GraveStyles.THEME[hover - 1])).withStyle(ChatFormatting.DARK_PURPLE));
                 tip.add(Component.literal("Click: use it • Right-click: favourite").withStyle(ChatFormatting.DARK_GRAY));
             }
-            g.renderComponentTooltip(font, tip, mx, my);
+            g.setComponentTooltipForNextFrame(font, tip, mx, my);
         }
     }
 
@@ -435,7 +435,7 @@ public class GravesMenuScreen extends Screen {
 
     private void craft(int times) {
         if (selected == null) return;
-        if (times == 1 && hasShiftDown()) times = 64;
+        if (times == 1 && minecraft.hasShiftDown()) times = 64;
         Payloads.toServer.accept(new Payloads.Action(Payloads.Action.CRAFT, times, 0, selected.id().toString()));
     }
 
@@ -448,7 +448,7 @@ public class GravesMenuScreen extends Screen {
         return i < shownRecipes.size() ? shownRecipes.get(i) : null;
     }
 
-    private void renderRecipes(GuiGraphics g, int mx, int my) {
+    private void renderRecipes(GuiGraphicsExtractor g, int mx, int my) {
         int x0 = left + 8, y0 = listTop + 2;
         Crafting.Entry hover = recipeAt(mx, my);
         for (int r = 0; r < recipeRowsVisible(); r++) {
@@ -458,26 +458,26 @@ public class GravesMenuScreen extends Screen {
                 Crafting.Entry e = shownRecipes.get(i);
                 int x = x0 + c * RCELL, y = y0 + r * RCELL;
                 Theme.row(g, x, y, RCELL - 2, RCELL - 2, e == hover);
-                if (e == selected) g.renderOutline(x - 1, y - 1, RCELL, RCELL, 0xFFFFC040);
-                g.renderItem(e.result(), x + 1, y + 1);
+                if (e == selected) g.outline(x - 1, y - 1, RCELL, RCELL, 0xFFFFC040);
+                g.item(e.result(), x + 1, y + 1);
                 if (ClientPrefs.get().favourites.contains(favKey(e.result()))) {
-                    g.pose().pushPose();
-                    g.pose().translate(0, 0, 200);
-                    g.drawString(font, "★", x + RCELL - 9, y - 1, 0xFFFFD700);
-                    g.pose().popPose();
+                    g.pose().pushMatrix();
+                    g.pose().translate(0, 0);
+                    g.text(font, "★", x + RCELL - 9, y - 1, 0xFFFFD700);
+                    g.pose().popMatrix();
                 }
             }
         }
-        g.drawString(font, Component.literal(Theme.fit(font, shownRecipes.size() + " of " + recipes.size() + " · right-click: ★", recipeCols() * RCELL)).withStyle(ChatFormatting.DARK_GRAY),
+        g.text(font, Component.literal(Theme.fit(font, shownRecipes.size() + " of " + recipes.size() + " · right-click: ★", recipeCols() * RCELL)).withStyle(ChatFormatting.DARK_GRAY),
                 left + 8, top + h - 12, 0xFFFFFF);
         // recipe panel
         int px = left + 8 + recipeCols() * RCELL + 10, pw = left + W - 8 - px;
         Theme.row(g, px, listTop, pw, h - 84, false);
         ItemStack hoverIng = ItemStack.EMPTY;
         if (selected != null) {
-            g.drawString(font, Theme.fit(font, selected.result().getHoverName().getString(), pw - 12), px + 6, listTop + 6, Theme.CANDLE, false);
+            g.text(font, Theme.fit(font, selected.result().getHoverName().getString(), pw - 12), px + 6, listTop + 6, Theme.CANDLE, false);
             if (selected.result().getItem() instanceof Themed ti) {
-                g.drawString(font, Component.literal(themeName(ti.theme())).withStyle(ChatFormatting.DARK_PURPLE),
+                g.text(font, Component.literal(themeName(ti.theme())).withStyle(ChatFormatting.DARK_PURPLE),
                         px + 6, listTop + 16, 0xFFFFFF);
             }
             int gx = px + 8, gy = listTop + 30;
@@ -491,28 +491,30 @@ public class GravesMenuScreen extends Screen {
                 if (opts.length == 0) continue;
                 ItemStack show = opts[(int) (t % opts.length)];
                 g.fill(sx + 1, sy + 1, sx + 17, sy + 17, have[k] ? 0x3020C020 : 0x50C02020);
-                g.renderItem(show, sx + 1, sy + 1);
+                g.item(show, sx + 1, sy + 1);
                 if (mx >= sx && mx < sx + 18 && my >= sy && my < sy + 18) hoverIng = show;
             }
-            g.drawString(font, "→", gx + 62, gy + 23, 0xFFAAAAAA);
+            g.text(font, "→", gx + 62, gy + 23, 0xFFAAAAAA);
             Theme.slot(g, gx + 76, gy + 19);
-            g.renderItem(selected.result(), gx + 77, gy + 20);
+            g.item(selected.result(), gx + 77, gy + 20);
             Component can = canMake > 0 ? Component.literal("You can make: " + canMake + (canMake >= 64 ? "+" : "")).withStyle(ChatFormatting.GREEN)
                     : Component.literal("Missing ingredients").withStyle(ChatFormatting.RED);
-            g.drawString(font, can, px + 6, listTop + 92, 0xFFFFFF);
+            g.text(font, can, px + 6, listTop + 92, 0xFFFFFF);
         } else {
-            g.drawString(font, Component.literal("Nothing found").withStyle(ChatFormatting.GRAY), px + 6, listTop + 6, 0xFFFFFF);
+            g.text(font, Component.literal("Nothing found").withStyle(ChatFormatting.GRAY), px + 6, listTop + 6, 0xFFFFFF);
         }
         if (!hoverIng.isEmpty()) {
-            g.renderTooltip(font, hoverIng, mx, my);
+            g.setTooltipForNextFrame(font, hoverIng, mx, my);
         } else if (hover != null) {
-            g.renderTooltip(font, hover.result(), mx, my);
+            g.setTooltipForNextFrame(font, hover.result(), mx, my);
         }
     }
 
     // ---------------------------------------------------------------- input
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent ev, boolean dbl) {
+        double mx = ev.x(), my = ev.y();
+        int button = ev.button();
         if (tab == STYLE) {
             int i = styleAt(mx, my);
             if (i > 0 && button == 1) {
@@ -550,7 +552,7 @@ public class GravesMenuScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(ev, dbl);
     }
 
     private void click() {
@@ -558,7 +560,8 @@ public class GravesMenuScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int mods) {
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
+        int key = ev.key(), mods = ev.modifiers();
         if (search != null && key == GLFW.GLFW_KEY_F && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
             setFocused(search);
             search.setFocused(true);
@@ -566,9 +569,9 @@ public class GravesMenuScreen extends Screen {
             return true;
         }
         if (search != null && search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
-            return search.keyPressed(key, scan, mods) || search.canConsumeInput();
+            return search.keyPressed(ev) || search.canConsumeInput();
         }
-        return super.keyPressed(key, scan, mods);
+        return super.keyPressed(ev);
     }
 
     @Override
@@ -582,9 +585,9 @@ public class GravesMenuScreen extends Screen {
     }
 
     private void confirmDelete(Payloads.Row r) {
-        minecraft.setScreen(new ConfirmScreen(ok -> {
+        minecraft.setScreenAndShow(new ConfirmScreen(ok -> {
             if (ok) send(Payloads.Action.DELETE, r.id());
-            minecraft.setScreen(this);
+            minecraft.setScreenAndShow(this);
         }, Component.literal("Delete grave #" + r.id() + "?"),
                 Component.literal("Its " + r.stacks() + " item stacks will be gone for good. This can't be undone.")));
     }
@@ -613,15 +616,17 @@ public class GravesMenuScreen extends Screen {
 
     // ---------------------------------------------------------------- drawing
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, h, Component.literal("☠ Graves"));
         if (search != null) Theme.field(g, left + 8, top + 46, 110, 18, search.isFocused());
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float pt = g.partialTicks();
+        super.extractRenderState(g);
         if (tab == STYLE) {
             renderStyles(g, mx, my);
             return;
@@ -631,13 +636,13 @@ public class GravesMenuScreen extends Screen {
             return;
         }
         if (tab == SETTINGS) {
-            g.drawCenteredString(font, Component.literal("Server settings for graves (admins only)").withStyle(ChatFormatting.GRAY), left + W / 2, listTop + 4, 0xFFFFFF);
+            g.centeredText(font, Component.literal("Server settings for graves (admins only)").withStyle(ChatFormatting.GRAY), left + W / 2, listTop + 4, 0xFFFFFF);
             return;
         }
         List<Payloads.Row> rows = shownRows;
         int total = (tab == HISTORY ? m.history() : tab == ALL ? m.all() : m.mine()).size();
         if (rows.isEmpty()) {
-            g.drawCenteredString(font, Component.literal(total > 0 ? "Nothing matches your search." : tab == HISTORY ? "No deaths yet." : "No graves.")
+            g.centeredText(font, Component.literal(total > 0 ? "Nothing matches your search." : tab == HISTORY ? "No deaths yet." : "No graves.")
                     .withStyle(ChatFormatting.GRAY), left + W / 2, listTop + 20, 0xFFFFFF);
         }
         for (int i = 0; i < listRows && scroll + i < rows.size(); i++) {
@@ -645,12 +650,12 @@ public class GravesMenuScreen extends Screen {
             int y = listTop + i * ROW;
             boolean hover = mx >= left + 4 && mx < left + W - 4 && my >= y && my < y + ROW - 2;
             Theme.row(g, left + 4, y, W - 8, ROW - 2, hover);
-            g.renderItem(Theme.head(r.owner()), left + 8, y + 4);
+            g.item(Theme.head(r.owner()), left + 8, y + 4);
             int end = i < rowTextEnd.size() ? rowTextEnd.get(i) : left + W - 8;
             int room = end - (left + 28);
             String title = "#" + r.id() + "  " + r.pos().getX() + " " + r.pos().getY() + " " + r.pos().getZ();
             if (tab == ALL) title = r.owner() + "  " + title;
-            g.drawString(font, Theme.fit(font, title, room), left + 28, y + 3, Theme.BONE, false);
+            g.text(font, Theme.fit(font, title, room), left + 28, y + 3, Theme.BONE, false);
             String state;
             int sc;
             if (!r.active()) {
@@ -665,11 +670,11 @@ public class GravesMenuScreen extends Screen {
             }
             int sw = font.width(state);
             String sub = Theme.fit(font, Theme.dim(r.dimension()) + " · " + r.stacks() + " stacks · " + r.ageMinutes() + " min ago", room - sw - 8);
-            g.drawString(font, sub, left + 28, y + 13, Theme.ASH, false);
-            g.drawString(font, state, left + 28 + font.width(sub) + 6, y + 13, sc, false);
+            g.text(font, sub, left + 28, y + 13, Theme.ASH, false);
+            g.text(font, state, left + 28 + font.width(sub) + 6, y + 13, sc, false);
         }
         String info = "Showing " + rows.size() + " of " + total + (rows.size() > listRows ? "  (scroll)" : "");
-        g.drawString(font, Component.literal(info).withStyle(ChatFormatting.DARK_GRAY), left + 8, top + h - 12, 0xFFFFFF);
+        g.text(font, Component.literal(info).withStyle(ChatFormatting.DARK_GRAY), left + 8, top + h - 12, 0xFFFFFF);
     }
 
     @Override

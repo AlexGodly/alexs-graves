@@ -171,13 +171,13 @@ public class RandomPlacerItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.literal("Places a random " + category + " model").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.literal("Theme: ").withStyle(ChatFormatting.DARK_GRAY).append(Component.literal(themeName(theme(stack))).withStyle(ChatFormatting.GOLD)));
-        lines.add(Component.literal("Sneak + right-click the air to change the theme").withStyle(ChatFormatting.DARK_GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
+        lines.accept(Component.literal("Places a random " + category + " model").withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.literal("Theme: ").withStyle(ChatFormatting.DARK_GRAY).append(Component.literal(themeName(theme(stack))).withStyle(ChatFormatting.GOLD)));
+        lines.accept(Component.literal("Sneak + right-click the air to change the theme").withStyle(ChatFormatting.DARK_GRAY));
         CompoundTag t = data(stack);
         if (t.contains("total") && t.getInt("placed") > 0) {
-            lines.add(Component.literal(t.getInt("placed") + " / " + t.getInt("total") + " placed this round").withStyle(ChatFormatting.DARK_AQUA));
+            lines.accept(Component.literal(t.getInt("placed") + " / " + t.getInt("total") + " placed this round").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 }

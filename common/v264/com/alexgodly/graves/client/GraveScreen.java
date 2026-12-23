@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.alexgodly.graves.net.Payloads;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -87,7 +87,7 @@ public class GraveScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, h, null);
     }
@@ -97,27 +97,29 @@ public class GraveScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float pt = g.partialTicks();
+        super.extractRenderState(g);
         // title: owner's head and name
-        g.renderItem(Theme.head(v.owner()), left + 4, top + 2);
-        g.drawString(font, Theme.fit(font, "Grave of " + v.owner(), W - 70), left + 24, top + 6, Theme.BONE, true);
+        g.item(Theme.head(v.owner()), left + 4, top + 2);
+        g.text(font, Theme.fit(font, "Grave of " + v.owner(), W - 70), left + 24, top + 6, Theme.BONE, true);
         String id = "#" + v.id();
-        g.drawString(font, id, left + W - 8 - font.width(id), top + 6, Theme.ASH, false);
+        g.text(font, id, left + W - 8 - font.width(id), top + 6, Theme.ASH, false);
 
         int x = left + 8, y = top + Theme.HEADER + 7;
         String where = v.pos().getX() + ", " + v.pos().getY() + ", " + v.pos().getZ() + "  ·  " + Theme.dim(v.dimension())
                 + "  ·  " + v.ageMinutes() + " min ago";
-        g.drawString(font, Theme.fit(font, where, W - 16), x, y, Theme.ASH, false);
+        g.text(font, Theme.fit(font, where, W - 16), x, y, Theme.ASH, false);
         String status = v.protectedMinutes() > 0 ? "Protected for " + v.protectedMinutes() + " more min" : "Open to everyone";
-        g.drawString(font, status, x, y + 10, v.protectedMinutes() > 0 ? Theme.CANDLE : Theme.MOSS, false);
+        g.text(font, status, x, y + 10, v.protectedMinutes() > 0 ? Theme.CANDLE : Theme.MOSS, false);
         String stats = v.xpLevels() + " levels  ·  " + v.items().size() + " stacks";
-        g.drawString(font, stats, left + W - 8 - font.width(stats), y + 10, Theme.ASH, false);
+        g.text(font, stats, left + W - 8 - font.width(stats), y + 10, Theme.ASH, false);
         if (!v.death().isEmpty()) {
             String d = Theme.fit(font, v.death(), W - 16);
-            g.drawString(font, d, x, y + 20, Theme.BLOOD, false);
+            g.text(font, d, x, y + 20, Theme.BLOOD, false);
             if (!d.equals(v.death()) && my >= y + 19 && my < y + 29 && mx >= x && mx < left + W - 8) {
-                g.renderTooltip(font, Component.literal(v.death()), mx, my);
+                g.setTooltipForNextFrame(font, Component.literal(v.death()), mx, my);
             }
         }
 
@@ -143,8 +145,8 @@ public class GraveScreen extends Screen {
             boolean hot = over(mx, my, sx, sy);
             if (hot) Theme.slot(g, sx, sy, true);
             ItemStack s = v.items().get(c[2]);
-            g.renderItem(s, sx + 1, sy + 1);
-            g.renderItemDecorations(font, s, sx + 1, sy + 1);
+            g.item(s, sx + 1, sy + 1);
+            g.itemDecorations(font, s, sx + 1, sy + 1);
             if (hot) hovered = s;
         }
         for (int[] c : accCells) {
@@ -154,15 +156,17 @@ public class GraveScreen extends Screen {
             boolean hot = over(mx, my, sx, sy);
             if (hot) Theme.slot(g, sx, sy, true);
             ItemStack s = v.items().get(c[2]);
-            g.renderItem(s, sx + 1, sy + 1);
-            g.renderItemDecorations(font, s, sx + 1, sy + 1);
+            g.item(s, sx + 1, sy + 1);
+            g.itemDecorations(font, s, sx + 1, sy + 1);
             if (hot) hovered = s;
         }
-        if (!hovered.isEmpty()) g.renderTooltip(font, hovered, mx, my);
+        if (!hovered.isEmpty()) g.setTooltipForNextFrame(font, hovered, mx, my);
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent ev, boolean dbl) {
+        double mx = ev.x(), my = ev.y();
+        int button = ev.button();
         if (v.canTake()) {
             for (int[] c : cells) {
                 if (over((int) mx, (int) my, left + c[0], top + c[1])) {
@@ -178,7 +182,7 @@ public class GraveScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(ev, dbl);
     }
 
     @Override

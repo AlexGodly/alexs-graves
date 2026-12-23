@@ -3,7 +3,7 @@ package com.alexgodly.graves.client;
 import com.alexgodly.graves.CoffinBlock;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,12 +21,12 @@ public final class CoffinRest {
     }
 
     /** Drawn over the game while you rest. */
-    public static void render(GuiGraphics g, float partialTick) {
+    public static void render(GuiGraphicsExtractor g, float partialTick) {
         if (!resting()) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         int w = g.guiWidth(), h = g.guiHeight();
-        boolean day = p.level().isDay();
+        boolean day = p.level().isBrightOutside();
         float t = (p.level().getGameTime() + partialTick) / 20f;
         float beat = (float) Math.pow(Math.max(0, Math.sin(t * 2.4)), 12) * 0.25f;      // a slow heartbeat
         float sink = Math.min(1f, p.getSleepTimer() / 60f);                              // the dark closes in
@@ -48,12 +48,12 @@ public final class CoffinRest {
         String sub = day ? "You will rise at nightfall" : "You will wake at dawn";
         int alpha = (int) (255 * Math.min(1f, p.getSleepTimer() / 25f));
         if (alpha > 8) {
-            g.pose().pushPose();
-            g.pose().translate(w / 2f, h / 4f, 0);
-            g.pose().scale(1.6f, 1.6f, 1f);
-            g.drawString(font, title, -font.width(title) / 2, 0, alpha << 24 | (day ? 0xD23B3B : 0xE6DCC6), true);
-            g.pose().popPose();
-            g.drawString(font, sub, (w - font.width(sub)) / 2, h / 4 + 20, alpha << 24 | 0x9A9086, true);
+            g.pose().pushMatrix();
+            g.pose().translate(w / 2f, h / 4f);
+            g.pose().scale(1.6f, 1.6f);
+            g.text(font, title, -font.width(title) / 2, 0, alpha << 24 | (day ? 0xD23B3B : 0xE6DCC6), true);
+            g.pose().popMatrix();
+            g.text(font, sub, (w - font.width(sub)) / 2, h / 4 + 20, alpha << 24 | 0x9A9086, true);
         }
     }
 

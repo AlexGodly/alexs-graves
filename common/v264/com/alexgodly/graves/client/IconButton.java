@@ -1,6 +1,6 @@
 package com.alexgodly.graves.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -21,16 +21,17 @@ public class IconButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(net.minecraft.client.input.InputWithModifiers input) {
         press.run();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
-        int c = selected ? 0xFFFFC040 : isHoveredOrFocused() ? 0xFFAAAAAA : 0xFF555555;
+    protected void extractContents(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        int c = selected ? 0xFFFFC040 : isHighlighted() ? 0xFFAAAAAA : 0xFF555555;
         g.fill(getX(), getY(), getX() + width, getY() + height, c);
         g.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, selected ? 0xFF3A3020 : 0xFF1F2227);
-        g.renderItem(icon, getX() + 2, getY() + 2);
+        g.item(icon, getX() + 2, getY() + 2);
     }
 
     @Override

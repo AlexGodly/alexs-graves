@@ -28,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -49,7 +49,7 @@ public final class GraveManager {
     public static void onDeath(ServerPlayer p) {
         GravesConfig cfg = GravesConfig.get();
         ServerLevel level = p.level();
-        if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
+        if (!cfg.enabled || level.getGameRules().get(GameRules.KEEP_INVENTORY) || p.isSpectator()) return;
         if (cfg.disabledDimensions.contains(level.dimension().identifier().toString())) return;
         boolean inVoid = p.getY() < level.getMinY()
                 || (p.getLastDamageSource() != null && p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD));
@@ -289,7 +289,7 @@ public final class GraveManager {
             overflow.add(s);
         }
         for (ItemStack s : overflow) {
-            if (!inv.add(s) && !s.isEmpty()) p.drop(s, false, false);
+            p.getInventory().placeItemBackInInventory(s);
         }
         int xp = cfg.exactXp ? g.xpTotal : g.xpVanilla;
         GraveData data = GraveData.get(server);
@@ -323,7 +323,7 @@ public final class GraveManager {
     /** A friend with carry access picks the grave up as a sealed item. */
     public static void carry(MinecraftServer server, GraveRecord g, ServerPlayer friend) {
         ItemStack sealed = SealedGraveItem.create(g);
-        if (!friend.getInventory().add(sealed)) friend.drop(sealed, false, false);
+        friend.getInventory().placeItemBackInInventory(sealed);
         g.state = GraveRecord.State.CARRIED;
         removeBlock(server, g);
         GraveData.get(server).setDirty();
@@ -379,7 +379,7 @@ public final class GraveManager {
         } else if (mode == Mode.OWNER) {
             placed = Compat.restore(p, e.slot(), s);
         }
-        if (!placed && !p.getInventory().add(s) && !s.isEmpty()) p.drop(s, false, false);
+        if (!placed) p.getInventory().placeItemBackInInventory(s);
         GraveData.get(server).setDirty();
         p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.2f);
         if (g.items.isEmpty()) claim(server, g, p, mode);

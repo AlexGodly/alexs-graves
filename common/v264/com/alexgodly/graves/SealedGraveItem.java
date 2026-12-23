@@ -51,9 +51,9 @@ public class SealedGraveItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
         CompoundTag t = data(stack);
-        lines.add(Component.literal("Holds the items of " + t.getString("name") + ".").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.literal("Only they can open it: right-click.").withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.literal("Holds the items of " + t.getString("name") + ".").withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.literal("Only they can open it: right-click.").withStyle(ChatFormatting.GRAY));
     }
 }

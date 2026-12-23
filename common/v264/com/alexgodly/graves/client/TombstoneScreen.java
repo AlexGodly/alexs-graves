@@ -3,7 +3,7 @@ package com.alexgodly.graves.client;
 import com.alexgodly.graves.TombstoneBlockEntity;
 import com.alexgodly.graves.net.Payloads;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -50,7 +50,8 @@ public class TombstoneScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int mods) {
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
+        int key = ev.key(), mods = ev.modifiers();
         if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_UP) {
             int at = -1;
             for (int i = 0; i < boxes.length; i++) if (boxes[i].isFocused()) at = i;
@@ -64,20 +65,22 @@ public class TombstoneScreen extends Screen {
                 return true;
             }
         }
-        return super.keyPressed(key, scan, mods);
+        return super.keyPressed(ev);
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, H, Component.literal("✝ Engrave the stone"));
         for (EditBox e : boxes) Theme.field(g, e.getX() - 6, e.getY() - 5, e.getWidth() + 12, 18, e.isFocused());
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        g.drawString(font, Theme.fit(font, "Dye: colour · Glow ink sac: glow · Ink sac: plain", W - 16), left + 8, top + Theme.HEADER + 5, Theme.DIM, false);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float pt = g.partialTicks();
+        super.extractRenderState(g);
+        g.text(font, Theme.fit(font, "Dye: colour · Glow ink sac: glow · Ink sac: plain", W - 16), left + 8, top + Theme.HEADER + 5, Theme.DIM, false);
     }
 
     @Override

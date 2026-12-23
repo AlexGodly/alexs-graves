@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -48,14 +48,15 @@ public class HButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(net.minecraft.client.input.InputWithModifiers input) {
         press.run();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+    protected void extractContents(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
         int x = getX(), y = getY(), w = width, h = height;
-        boolean hot = active && isHoveredOrFocused();
+        boolean hot = active && isHighlighted();
         if (kind == Kind.TAB) {
             g.fill(x, y, x + w, y + h, selected ? 0xFF2A0C0D : hot ? 0xFF1E1415 : 0xFF120C0D);
             g.fill(x, y + h - 2, x + w, y + h, selected ? Theme.BLOOD : hot ? 0xFF6E1414 : 0xFF2A1C1E);
@@ -75,7 +76,7 @@ public class HButton extends AbstractButton {
                 : selected || hot ? Theme.BONE : 0xFFC8BEAC;
         Component draw = s.equals(c.getString()) ? c : Component.literal(s);
         int tw = font.width(draw);
-        g.drawString(font, draw, x + (w - tw) / 2, y + (h - 8) / 2, color, false);
+        g.text(font, draw, x + (w - tw) / 2, y + (h - 8) / 2, color, false);
     }
 
     @Override
@@ -92,7 +93,7 @@ public class HButton extends AbstractButton {
         private Cycle(int x, int y, int w, int h, String label, String[] names, int[] cur, IntConsumer set) {
             super(x, y, w, h, () -> label.isEmpty() ? Component.literal(names[cur[0]])
                     : Component.literal(label + ": ").append(Component.literal(names[cur[0]])), () -> {
-                cur[0] = Screen.hasShiftDown() ? (cur[0] + names.length - 1) % names.length : (cur[0] + 1) % names.length;
+                cur[0] = net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? (cur[0] + names.length - 1) % names.length : (cur[0] + 1) % names.length;
                 set.accept(cur[0]);
             });
         }
@@ -117,9 +118,10 @@ public class HButton extends AbstractButton {
         private final String label;
 
         @Override
-        protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+        protected void extractContents(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
             int x = getX(), y = getY(), w = width, h = height;
-            boolean hot = active && isHoveredOrFocused();
+            boolean hot = active && isHighlighted();
             g.fill(x, y, x + w, y + h, hot ? 0xFFB02424 : 0xFF3E2C2E);
             g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, hot ? 0xFF3A1416 : 0xFF1C1416, hot ? 0xFF220A0C : 0xFF0E0A0B);
             Font font = Minecraft.getInstance().font;
@@ -130,7 +132,7 @@ public class HButton extends AbstractButton {
             int kx = cur[0] ? sx + sw - 10 : sx + 1;
             g.fill(kx, sy + 1, kx + 9, sy + 9, cur[0] ? Theme.MOSS : 0xFF8E3A3A);
             String s = Theme.fit(font, label, w - sw - 14);
-            g.drawString(font, s, x + 5, y + (h - 8) / 2, hot ? Theme.BONE : 0xFFC8BEAC, false);
+            g.text(font, s, x + 5, y + (h - 8) / 2, hot ? Theme.BONE : 0xFFC8BEAC, false);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.alexgodly.graves;
 
+import net.minecraft.world.item.Item;
 import java.util.List;
 
 import net.minecraft.ChatFormatting;
@@ -16,11 +17,11 @@ public class SkinCorpseItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
         ResolvableProfile p = stack.get(DataComponents.PROFILE);
         if (p != null && p.name().isPresent()) {
-            lines.add(Component.literal("Skin: " + p.name().get()).withStyle(ChatFormatting.GOLD));
+            lines.accept(Component.literal("Skin: " + p.name().get()).withStyle(ChatFormatting.GOLD));
         }
-        lines.add(Component.translatable("tooltip.alexs_graves.skin").withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.translatable("tooltip.alexs_graves.skin").withStyle(ChatFormatting.GRAY));
     }
 }

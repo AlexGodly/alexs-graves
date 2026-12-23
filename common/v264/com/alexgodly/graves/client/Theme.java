@@ -5,7 +5,7 @@ import java.util.Optional;
 import com.mojang.authlib.properties.PropertyMap;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -21,13 +21,13 @@ public final class Theme {
     public static final int HEADER = 20;
 
     /** Darkens the world behind a screen, heavier at the edges. */
-    public static void backdrop(GuiGraphics g, int w, int h) {
+    public static void backdrop(GuiGraphicsExtractor g, int w, int h) {
         g.fillGradient(0, 0, w, h / 2, 0xD0050203, 0xA0080304);
         g.fillGradient(0, h / 2, w, h, 0xA0080304, 0xD0050203);
     }
 
     /** A panel with a blood-red title strip. Content starts at y + HEADER + 4. */
-    public static void panel(GuiGraphics g, Font font, int x, int y, int w, int h, Component title) {
+    public static void panel(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, Component title) {
         g.fill(x - 3, y - 3, x + w + 3, y + h + 3, 0x70000000);
         g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF050404);
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, DARK_BLOOD);
@@ -38,11 +38,11 @@ public final class Theme {
         g.fill(x, y + HEADER, x + w, y + HEADER + 1, 0xFF8E1B1B);
         drips(g, x, y + HEADER + 1, w);
         corners(g, x, y, w, h);
-        if (title != null) g.drawString(font, title, x + 8, y + 6, BONE, true);
+        if (title != null) g.text(font, title, x + 8, y + 6, BONE, true);
     }
 
     /** Short blood drips hanging under the title strip. Same pattern every frame. */
-    private static void drips(GuiGraphics g, int x, int y, int w) {
+    private static void drips(GuiGraphicsExtractor g, int x, int y, int w) {
         for (int i = 6; i < w - 6; i += 7) {
             int hsh = (i * 73856093) ^ (w * 19349663);
             int len = (hsh >>> 3) % 9;
@@ -55,7 +55,7 @@ public final class Theme {
     }
 
     /** Bone-coloured rivets in the corners. */
-    private static void corners(GuiGraphics g, int x, int y, int w, int h) {
+    private static void corners(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         int c = 0xFFB9AE96;
         for (int[] p : new int[][] {{x - 2, y - 2}, {x + w - 1, y - 2}, {x - 2, y + h - 1}, {x + w - 1, y + h - 1}}) {
             g.fill(p[0], p[1], p[0] + 3, p[1] + 3, c);
@@ -64,48 +64,48 @@ public final class Theme {
     }
 
     /** A recessed area inside a panel. */
-    public static void well(GuiGraphics g, int x, int y, int w, int h) {
+    public static void well(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, 0x90050304);
         g.fill(x, y, x + w, y + 1, 0x60000000);
         g.fill(x, y + h - 1, x + w, y + h, 0x20E6DCC6);
     }
 
-    public static void slot(GuiGraphics g, int x, int y) {
+    public static void slot(GuiGraphicsExtractor g, int x, int y) {
         slot(g, x, y, false);
     }
 
-    public static void slot(GuiGraphics g, int x, int y, boolean hover) {
+    public static void slot(GuiGraphicsExtractor g, int x, int y, boolean hover) {
         g.fill(x, y, x + 18, y + 18, 0xFF040303);
         g.fill(x + 1, y + 1, x + 18, y + 18, 0xFF2B2224);
         g.fill(x + 1, y + 1, x + 17, y + 17, hover ? 0xFF3A1416 : 0xFF181214);
-        if (hover) g.renderOutline(x, y, 18, 18, 0xFFB02424);
+        if (hover) g.outline(x, y, 18, 18, 0xFFB02424);
     }
 
-    public static void row(GuiGraphics g, int x, int y, int w, int h, boolean hover) {
+    public static void row(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean hover) {
         g.fill(x, y, x + w, y + h, hover ? 0x90301214 : 0x60160D0F);
         g.fill(x, y + h - 1, x + w, y + h, 0x30000000);
         if (hover) g.fill(x, y, x + 2, y + h, BLOOD);
     }
 
     /** A small section title with a thin line running to the right. */
-    public static void label(GuiGraphics g, Font font, String text, int x, int y, int w) {
+    public static void label(GuiGraphicsExtractor g, Font font, String text, int x, int y, int w) {
         label(g, font, text, x, y, w, ASH);
     }
 
-    public static void label(GuiGraphics g, Font font, String text, int x, int y, int w, int color) {
+    public static void label(GuiGraphicsExtractor g, Font font, String text, int x, int y, int w, int color) {
         text = fit(font, text, w);
-        g.drawString(font, text, x, y, color, false);
+        g.text(font, text, x, y, color, false);
         int tx = x + font.width(text) + 4;
         if (tx < x + w) g.fill(tx, y + 4, x + w, y + 5, 0x40E6DCC6);
     }
 
     /** The frame behind an unbordered text field. */
-    public static void field(GuiGraphics g, int x, int y, int w, int h, boolean focused) {
+    public static void field(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean focused) {
         g.fill(x, y, x + w, y + h, focused ? 0xFF8E1B1B : 0xFF3A2A2C);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF0A0708);
     }
 
-    public static void scrollbar(GuiGraphics g, int x, int y, int h, int pos, int max, int visible) {
+    public static void scrollbar(GuiGraphicsExtractor g, int x, int y, int h, int pos, int max, int visible) {
         if (max <= 0) return;
         g.fill(x, y, x + 3, y + h, 0x60000000);
         int total = max + visible;

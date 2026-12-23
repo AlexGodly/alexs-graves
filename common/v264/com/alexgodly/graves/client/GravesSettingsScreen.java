@@ -8,7 +8,7 @@ import java.util.function.IntConsumer;
 import com.alexgodly.graves.GravesConfig;
 import com.alexgodly.graves.net.Payloads;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -244,7 +244,7 @@ public class GravesSettingsScreen extends Screen {
     @Override
     public void onClose() {
         models3d = null;
-        minecraft.setScreen(parent);
+        minecraft.setScreenAndShow(parent);
     }
 
     @Override
@@ -259,7 +259,7 @@ public class GravesSettingsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, h, Component.literal(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings"));
         Theme.well(g, left + 4, viewTop - 4, W - 8, viewH + 8);
@@ -269,14 +269,16 @@ public class GravesSettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float pt = g.partialTicks();
+        super.extractRenderState(g);
         g.enableScissor(left, viewTop - 3, left + W, viewTop + viewH + 3);
         for (Object[] t : texts) {
             int y = viewTop + (int) t[1] - scroll;
             if (y < viewTop - 10 || y > viewTop + viewH) continue;
             if ((boolean) t[4]) Theme.label(g, font, (String) t[2], (int) t[0], y, (int) t[5], (int) t[3]);
-            else g.drawString(font, Theme.fit(font, (String) t[2], (int) t[5]), (int) t[0], y, (int) t[3], false);
+            else g.text(font, Theme.fit(font, (String) t[2], (int) t[5]), (int) t[0], y, (int) t[3], false);
         }
         g.disableScissor();
         Theme.scrollbar(g, left + W - 8, viewTop, viewH, scroll, Math.max(0, contentH - viewH), viewH);

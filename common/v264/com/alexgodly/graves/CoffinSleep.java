@@ -17,7 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,7 +77,7 @@ public final class CoffinSleep {
             return true;
         }
         if (p.isSleeping() || !p.isAlive()) return true;
-        if (!level.dimensionType().natural() && !cfg.coffinVampire) {
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD && !cfg.coffinVampire) {
             p.sendOverlayMessage(Component.translatable("block.minecraft.bed.no_sleep"));
             return true;
         }
@@ -85,7 +85,6 @@ public final class CoffinSleep {
             p.sendOverlayMessage(Component.translatable("block.minecraft.bed.too_far_away"));
             return true;
         }
-        if (cfg.coffinSetSpawn) p.setRespawnPosition(level.dimension(), pos, p.getYRot(), false, true);
         boolean day = level.isBrightOutside();
         if (cfg.coffinVampire ? !day : day) {
             p.sendOverlayMessage(cfg.coffinVampire
@@ -130,15 +129,16 @@ public final class CoffinSleep {
                 if (inCoffin(p) && p.getSleepTimer() >= 100) resting++;
             }
             if (resting == 0) continue;
-            int pct = level.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+            int pct = level.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
             int need = Math.max(1, (int) Math.ceil(total * pct / 100.0));
             if (resting < need) continue;
-            if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
-                long t = level.getDayTime();
+            if (level.getGameRules().get(GameRules.ADVANCE_TIME)) {
+                var clock = level.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+                long t = level.getOverworldClockTime();
                 long base = t - Math.floorMod(t, 24000L);
                 long target = base + 13000L;
                 if (target <= t) target += 24000L;
-                level.setDayTime(target);
+                level.clockManager().addTicks(clock, (int) (target - t));
             }
             for (ServerPlayer p : level.players()) {
                 if (inCoffin(p)) p.stopSleepInBed(false, true);

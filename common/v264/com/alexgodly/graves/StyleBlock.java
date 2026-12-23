@@ -77,9 +77,10 @@ public class StyleBlock extends HorizontalDirectionalBlock implements EntityBloc
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         boolean changed;
-        if (stack.getItem() instanceof DyeItem dye) {
-            changed = be.color != dye.getDyeColor().getId();
-            if (changed) be.color = dye.getDyeColor().getId();
+        net.minecraft.world.item.DyeColor dyeColor = stack.get(net.minecraft.core.component.DataComponents.DYE);
+        if (dyeColor != null) {
+            changed = be.color != dyeColor.getId();
+            if (changed) be.color = dyeColor.getId();
             if (changed) level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1f, 1f);
         } else if (stack.is(Items.GLOW_INK_SAC)) {
             changed = !be.glow;

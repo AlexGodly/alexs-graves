@@ -23,7 +23,7 @@ import com.alexgodly.graves.client.IconButton;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -34,7 +34,7 @@ import net.minecraft.world.item.Items;
 
 /** Adds a search box and theme filter buttons to the Alex's Graves creative tabs. */
 @Mixin(CreativeModeInventoryScreen.class)
-public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
+public abstract class CreativeScreenMixin extends net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
     @Shadow
     private static CreativeModeTab selectedTab;
     @Shadow
@@ -143,7 +143,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, require = 0)
     private void ag$key(int key, int scan, int mods, CallbackInfoReturnable<Boolean> cir) {
         if (ag$search != null && ag$search.visible && ag$search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
-            ag$search.keyPressed(key, scan, mods);
+            ag$search.keyPressed(ev);
             cir.setReturnValue(true);
         }
     }
@@ -151,7 +151,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
     @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true, require = 0)
     private void ag$char(char c, int mods, CallbackInfoReturnable<Boolean> cir) {
         if (ag$search != null && ag$search.visible && ag$search.isFocused()) {
-            ag$search.charTyped(c, mods);
+            ag$search.charTyped(ev);
             cir.setReturnValue(true);
         }
     }

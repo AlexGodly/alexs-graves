@@ -39,7 +39,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class SkinCorpseBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged", "chained", "slumped"};
-    public static final String[] LOOKS = {"Fresh", "Pale", "Rotting"};
+    public static final String[] LOOKS = {"Fresh", "Pale", "Rotting", "Bloody", "Burnt", "Frozen", "Drowned", "Skeleton", "Wither skeleton",
+            "Prisoner", "Rotting prisoner", "Knight"};
     public static final MapCodec<SkinCorpseBlock> CODEC = simpleCodec(p -> new SkinCorpseBlock(p, 0));
     public final int pose;
     /** Without a player skin it shows Alex (slim arms) instead of Steve. */

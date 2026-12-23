@@ -22,22 +22,40 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 
 /** Draws a player skin corpse: a real player model in a fixed pose. */
 public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEntity> {
-    private static final int[] TINT = {0xFFFFFFFF, 0xFFC8CCD4, 0xFF8FA878};
+    /** Per look (SkinCorpseBlock.LOOKS): skin tint and the picture drawn over it (null: none). Skeletons draw bones instead of the skin. */
+    private static final int[] TINT = {0xFFFFFFFF, 0xFFC8CCD4, 0xFF8FA878, 0xFFFFFFFF, 0xFF5A4A40, 0xFFB8D4EC, 0xFF8FB0A8,
+            0xFFFFFFFF, 0xFF3A3A3E, 0xFFC8CCD4, 0xFF8FA878, 0xFFFFFFFF};
+    private static final String[] OVER = {null, null, "rot", "blood", "char", "frost", "drowned", null, null, "rags", "rags_rot", "armor"};
+    private static final net.minecraft.resources.ResourceLocation BONES = tex("bones");
+
+    private static net.minecraft.resources.ResourceLocation tex(String name) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("alexs_graves", "textures/entity/corpse/" + name + ".png");
+    }
     private static final PlayerSkin STEVE = new PlayerSkin(
             net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png"), null, null, null, PlayerSkin.Model.WIDE, true);
     private static final PlayerSkin ALEX = new PlayerSkin(
             net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png"), null, null, null, PlayerSkin.Model.SLIM, true);
-    private final PlayerModel<LivingEntity> wide, slim;
+    private final PlayerModel<LivingEntity> wide, slim, wideOver, slimOver;
 
     public SkinCorpseRenderer(BlockEntityRendererProvider.Context ctx) {
         wide = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false);
         slim = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        // a hair bigger, so the looks sit on top of the skin without flickering
+        wideOver = new PlayerModel<>(net.minecraft.client.model.geom.builders.LayerDefinition.create(
+                PlayerModel.createMesh(new net.minecraft.client.model.geom.builders.CubeDeformation(0.04f), false), 64, 64).bakeRoot(), false);
+        slimOver = new PlayerModel<>(net.minecraft.client.model.geom.builders.LayerDefinition.create(
+                PlayerModel.createMesh(new net.minecraft.client.model.geom.builders.CubeDeformation(0.04f), true), 64, 64).bakeRoot(), true);
+    }
+
+    private static ModelPart[] parts(PlayerModel<LivingEntity> m) {
+        return new ModelPart[] {m.head, m.hat, m.body, m.jacket, m.rightArm, m.rightSleeve, m.leftArm, m.leftSleeve,
+                m.rightLeg, m.rightPants, m.leftLeg, m.leftPants};
     }
 
     private static void reset(PlayerModel<LivingEntity> m) {
-        for (ModelPart p : new ModelPart[] {m.head, m.hat, m.body, m.jacket, m.rightArm, m.rightSleeve, m.leftArm, m.leftSleeve,
-                m.rightLeg, m.rightPants, m.leftLeg, m.leftPants}) {
+        for (ModelPart p : parts(m)) {
             p.resetPose();
+            p.visible = true;
         }
     }
 
@@ -136,8 +154,29 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             }
         }
         copyLayers(model);
-        model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light, OverlayTexture.NO_OVERLAY,
-                TINT[Math.max(0, Math.min(2, be.look))]);
+        int look = Math.max(0, Math.min(TINT.length - 1, be.look));
+        boolean head = (be.hide & 1) == 0, rArm = (be.hide & 2) == 0, lArm = (be.hide & 4) == 0, legs = (be.hide & 8) == 0;
+        model.head.visible = model.hat.visible = head;
+        model.rightArm.visible = model.rightSleeve.visible = rArm;
+        model.leftArm.visible = model.leftSleeve.visible = lArm;
+        model.rightLeg.visible = model.rightPants.visible = model.leftLeg.visible = model.leftPants.visible = legs;
+        if (look == 7 || look == 8) {
+            // a skeleton: bones only, with gaps between them
+            model.hat.visible = model.jacket.visible = model.rightSleeve.visible = model.leftSleeve.visible = false;
+            model.rightPants.visible = model.leftPants.visible = false;
+            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)), light, OverlayTexture.NO_OVERLAY, TINT[look]);
+        } else {
+            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light, OverlayTexture.NO_OVERLAY, TINT[look]);
+            if (OVER[look] != null) {
+                PlayerModel<LivingEntity> over = model == slim ? slimOver : wideOver;
+                ModelPart[] src = parts(model), dst = parts(over);
+                for (int i = 0; i < src.length; i++) {
+                    dst[i].copyFrom(src[i]);
+                    dst[i].visible = src[i].visible && i % 2 == 0;   // base layer only
+                }
+                over.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(OVER[look]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            }
+        }
         ps.popPose();
     }
 

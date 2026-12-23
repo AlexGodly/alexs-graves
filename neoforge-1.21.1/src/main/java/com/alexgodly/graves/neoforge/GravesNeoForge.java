@@ -228,6 +228,10 @@ public class GravesNeoForge {
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(GRAVE_BE.get(), GraveRenderer::new));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new));
             Graves.openTombstoneEditor = ClientNet::openTombstone;
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Post e) ->
+                    com.alexgodly.graves.client.CoffinRest.render(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) ->
+                    com.alexgodly.graves.client.CoffinRest.afterInit(e.getScreen()));
             bus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "resourcepacks/classic_flat"),
                     net.minecraft.server.packs.PackType.CLIENT_RESOURCES,

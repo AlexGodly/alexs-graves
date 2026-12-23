@@ -82,10 +82,11 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
         if (level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be) {
             be.original = corpse;
             be.size = state.getValue(SIZE).ordinal();
-            be.look = CorpseStyles.KEYS[corpse].contains("rotting") ? 2 : 0;
+            be.look = CorpseStyles.SKIN_LOOK[corpse];
+            be.hide = CorpseStyles.SKIN_HIDE[corpse];
             be.setProfile(p);
         }
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal("Skin changed. Right-click with a bone to undo.")
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("Full-size, with your skin. Rotten flesh changes the look, a bone turns it back.")
                 .withStyle(net.minecraft.ChatFormatting.GRAY), true);
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(), net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
     }

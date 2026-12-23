@@ -455,7 +455,169 @@ def main():
     for name, im in T.items():
         im.save(os.path.join(OUT, name + '.png'))
     print('textures:', len(T))
+    corpse_looks()
 
 
 if __name__ == '__main__':
     main()
+
+
+# ---------------------------------------------------------------------------
+# Looks for the full-size player corpses: drawn over the player's own skin (64x64 skin layout).
+SKIN_PARTS = {  # base layer of each body part: (x, y, w, h, d) = box width, height, depth in the skin layout
+    'head': (0, 0, 8, 8, 8), 'body': (16, 16, 8, 12, 4), 'rarm': (40, 16, 4, 12, 4),
+    'larm': (32, 48, 4, 12, 4), 'rleg': (0, 16, 4, 12, 4), 'lleg': (16, 48, 4, 12, 4)}
+
+
+def part_faces(part):
+    """Rectangles (x, y, w, h) of a part's six faces: top, bottom, right, front, left, back."""
+    x, y, w, h, d = SKIN_PARTS[part]
+    return {'top': (x + d, y, w, d), 'bottom': (x + d + w, y, w, d), 'right': (x, y + d, d, h),
+            'front': (x + d, y + d, w, h), 'left': (x + d + w, y + d, d, h), 'back': (x + 2 * d + w, y + d, w, h)}
+
+
+def skin_overlay(name, seed, paint):
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    r = random.Random(seed)
+    for part in SKIN_PARTS:
+        for face, rect in part_faces(part).items():
+            paint(im, r, part, face, rect)
+    out = os.path.join(os.path.dirname(OUT), 'entity', 'corpse')
+    os.makedirs(out, exist_ok=True)
+    im.save(os.path.join(out, name + '.png'))
+
+
+def _splats(im, r, rect, cols, n, rad=(0.6, 1.8), fill=1.0):
+    x0, y0, w, h = rect
+    for _ in range(n):
+        cx, cy, rr = r.uniform(x0, x0 + w), r.uniform(y0, y0 + h), r.uniform(*rad)
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= rr * rr and r.random() < fill:
+                    im.putpixel((x, y), r.choice(cols))
+
+
+def corpse_looks():
+    blood = [(120, 8, 8, 255), (150, 14, 12, 255), (90, 4, 6, 255), (170, 24, 20, 230)]
+
+    def p_blood(im, r, part, face, rect):
+        _splats(im, r, rect, blood, {'head': 3, 'body': 6}.get(part, 3), (0.7, 2.2))
+        if face in ('front', 'back', 'right', 'left'):
+            x0, y0, w, h = rect
+            for _ in range(2):   # drips running down
+                x = r.randrange(x0, x0 + w)
+                for y in range(y0, y0 + r.randrange(2, h)):
+                    im.putpixel((x, y), blood[y % 3])
+    skin_overlay('blood', 11, p_blood)
+
+    def p_char(im, r, part, face, rect):
+        _splats(im, r, rect, [(28, 22, 20, 255), (40, 30, 26, 255), (18, 14, 12, 255)], 10, (0.8, 2.4), 0.9)
+        _splats(im, r, rect, [(255, 120, 20, 255), (220, 70, 10, 255)], 2, (0.3, 0.7))   # embers
+    skin_overlay('char', 12, p_char)
+
+    def p_frost(im, r, part, face, rect):
+        _splats(im, r, rect, [(220, 240, 255, 230), (190, 225, 250, 200), (255, 255, 255, 240)], 5, (0.6, 1.8), 0.8)
+        if face == 'top':
+            x0, y0, w, h = rect
+            for x in range(x0, x0 + w):
+                im.putpixel((x, y0 + r.randrange(0, max(1, h))), (240, 250, 255, 255))
+    skin_overlay('frost', 13, p_frost)
+
+    def p_drowned(im, r, part, face, rect):
+        _splats(im, r, rect, [(60, 110, 100, 200), (40, 90, 85, 200), (90, 140, 120, 180)], 5, (0.8, 2.0), 0.8)
+        if part in ('body', 'rleg', 'lleg') and face in ('front', 'back'):
+            x0, y0, w, h = rect
+            x = r.randrange(x0, x0 + w)
+            for y in range(y0, y0 + h):
+                im.putpixel((min(x0 + w - 1, max(x0, x + (y % 3 == 0) * r.choice((-1, 1)))), y), (50, 120, 40, 255))   # kelp strand
+    skin_overlay('drowned', 14, p_drowned)
+
+    rot = [(80, 110, 50, 255), (60, 90, 40, 255), (100, 120, 60, 255), (50, 40, 30, 255), (140, 30, 30, 255)]
+
+    def p_rot(im, r, part, face, rect):
+        _splats(im, r, rect, rot, 6, (0.6, 1.9), 0.85)
+    skin_overlay('rot', 15, p_rot)
+
+    cloth = [(96, 76, 52, 255), (84, 66, 44, 255), (110, 88, 60, 255), (70, 54, 36, 255)]
+
+    def rags(im, r, part, face, rect, rotten=False):
+        x0, y0, w, h = rect
+        if part in ('body', 'rleg', 'lleg') or (part in ('rarm', 'larm') and face != 'bottom'):
+            cut = h if part == 'body' else (h * 2 // 3 if part in ('rleg', 'lleg') else 4)
+            if face in ('top',) and part != 'body':
+                cut = h
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    edge = (y - y0) >= cut - r.randrange(0, 3)
+                    if not edge:
+                        im.putpixel((x, y), r.choice(cloth))
+        if rotten:
+            _splats(im, r, rect, rot, 4, (0.6, 1.6), 0.8)
+    skin_overlay('rags', 16, lambda im, r, p, f, rc: rags(im, r, p, f, rc))
+    skin_overlay('rags_rot', 17, lambda im, r, p, f, rc: rags(im, r, p, f, rc, True))
+
+    def p_armor(im, r, part, face, rect):
+        x0, y0, w, h = rect
+        steel, dark, light = (168, 170, 176, 255), (110, 112, 120, 255), (210, 212, 218, 255)
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                if part == 'head' and face == 'front' and y0 + 3 <= y <= y0 + 4 and x0 + 1 <= x <= x0 + w - 2:
+                    im.putpixel((x, y), (20, 20, 24, 255))      # visor slit
+                    continue
+                if part in ('rarm', 'larm') and face != 'top' and y >= y0 + h - 3:
+                    continue                                       # bare hands
+                c = steel
+                if x == x0 or y == y0:
+                    c = light
+                elif x == x0 + w - 1 or y == y0 + h - 1 or (y - y0) % 4 == 3:
+                    c = dark
+                im.putpixel((x, y), c)
+    skin_overlay('armor', 18, p_armor)
+
+    bone, bone_d, dark = (226, 220, 200, 255), (190, 182, 160, 255), (36, 30, 26, 255)
+
+    def p_bones(im, r, part, face, rect):
+        x0, y0, w, h = rect
+        put = lambda x, y, c: im.putpixel((x0 + x, y0 + y), c)
+        if part == 'head':
+            for y in range(h):
+                for x in range(w):
+                    put(x, y, bone if (x + y) % 5 else bone_d)
+            if face == 'front':
+                for x, y in ((1, 2), (2, 2), (1, 3), (2, 3), (5, 2), (6, 2), (5, 3), (6, 3), (1, 4), (6, 4)):
+                    put(x, y, dark)                                 # eye sockets
+                for x, y in ((3, 4), (4, 4), (3, 5), (4, 5)):
+                    put(x, y, dark if (x, y) != (3, 5) and (x, y) != (4, 5) else bone_d)
+                for x in range(1, 7):
+                    put(x, 6, dark if x % 2 else bone)              # teeth
+                for x in range(2, 6):
+                    put(x, 7, dark)
+            return
+        if part == 'body':
+            if face in ('top', 'bottom'):
+                for x in range(w):
+                    for y in range(h):
+                        if x in (3, 4) or (face == 'bottom' and y in (1, 2)):
+                            put(x, y, bone)
+                return
+            for y in range(h):
+                for x in range(w):
+                    spine = face in ('front', 'back') and x in (w // 2 - 1, w // 2)
+                    rib = y in (1, 3, 5, 7) and face in ('front', 'back', 'right', 'left')
+                    pelvis = y >= h - 3 and face in ('front', 'back') and not (y == h - 1 and x in (w // 2 - 1, w // 2))
+                    if spine or rib or pelvis:
+                        put(x, y, bone if not (rib and x % 3 == 0) else bone_d)
+            return
+        # arms and legs: one bone down the middle of each side, knobs at the joints
+        mid = (w // 2 - 1, w // 2) if w >= 4 else (w // 2,)
+        for y in range(h):
+            for x in range(w):
+                joint = y in (0, h // 2, h // 2 - 1, h - 1)
+                if x in mid or (joint and face not in ('top', 'bottom')):
+                    put(x, y, bone if not joint else bone_d)
+        if face in ('top', 'bottom'):
+            for y in range(h):
+                for x in range(w):
+                    if 1 <= x <= w - 2 and 1 <= y <= h - 2:
+                        put(x, y, bone)
+    skin_overlay('bones', 19, p_bones)

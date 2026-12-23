@@ -5,7 +5,7 @@ VANILLA_TEXTURES=<that checkout>/assets/minecraft/textures python3 tools/generat
 import json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import models, styles, textures, corpses, coffins, decor
+import models, styles, textures, corpses, coffins, decor, icons
 
 ROOT = models.ROOT
 RES = os.path.join(ROOT, 'common', 'assets')
@@ -44,8 +44,12 @@ def write(path, obj):
 
 
 def skin_pose(k):
-    if 'skeleton' in k or 'pile' in k:
-        return -1
+    if 'pile' in k or k in ('player_skeleton', 'lying_prisoner_skeleton'):
+        return 0
+    if k == 'wither_prisoner_skeleton':
+        return 4
+    if k in ('prisoner_skeleton', 'sitting_player_skeleton'):
+        return 2
     if 'hanged' in k:
         return 4
     if 'chained' in k:
@@ -62,6 +66,28 @@ def skin_pose(k):
 
 
 SKIN_POSES = ['lying', 'face_down', 'sitting', 'hanging', 'hanged', 'chained', 'slumped']
+# Looks of the full-size player corpses (SkinCorpseBlock.LOOKS has the names, in this order).
+SKIN_LOOKS = ['fresh', 'pale', 'rotting', 'bloody', 'burnt', 'frozen', 'drowned', 'skeleton', 'wither_skeleton', 'prisoner',
+              'rotting_prisoner', 'knight']
+
+
+def skin_look(k):
+    if 'wither' in k and 'skeleton' in k:
+        return 8
+    if 'skeleton' in k:
+        return 7
+    if 'prisoner' in k or 'caged' in k:
+        return 10 if 'rotting' in k else 9
+    for word, look in (('rotting', 2), ('burnt', 4), ('frozen', 5), ('drowned', 6), ('knight', 11), ('peaceful', 1),
+                       ('bloody', 3), ('headless', 3), ('armless', 3), ('legless', 3)):
+        if word in k:
+            return look
+    return 0
+
+
+def skin_hide(k):
+    """Body parts the full-size corpse is missing: 1 head, 2 right arm, 4 left arm, 8 both legs."""
+    return (1 if 'headless' in k else 0) | (6 if 'armless' in k else 0) | (8 if 'legless' in k else 0)
 SKIN_NAMES = ['Lying', 'Face Down', 'Sitting', 'Hanging', 'Hanged', 'Chained', 'Slumped']
 SKIN_RECIPES = [('leather', 'stick'), ('leather', 'string'), ('leather', 'oak_planks'), ('leather', 'chain'), ('leather', 'lead'),
                 ('leather', 'stone_bricks'), ('leather', 'cobblestone')]
@@ -206,7 +232,16 @@ def main():
           else:
               write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
                   'facing=' + f: dict({'model': 'alexs_graves:block/%s/' % cat + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
-          write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/%s/' % cat + k, 'display': {
+          if cat == 'corpse':
+              # a picture of this corpse from its best side, so each one is easy to tell apart in the inventory
+              bb = m.bounds()
+              ic = icons.icon(m, bb[4] - bb[1] > 14)
+              os.makedirs(os.path.join(A, 'textures', 'item', 'corpse'), exist_ok=True)
+              ic.save(os.path.join(A, 'textures', 'item', 'corpse', k + '.png'))
+              write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:item/generated',
+                                                                    'textures': {'layer0': 'alexs_graves:item/corpse/' + k}})
+          else:
+            write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/%s/' % cat + k, 'display': {
               'gui': {'rotation': [30, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.5, 0.5, 0.5] if cat == 'grave' else [0.36, 0.36, 0.36]},
               'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
               'fixed': {'scale': [0.5, 0.5, 0.5]},
@@ -432,7 +467,7 @@ def main():
             'ingredients': [{'item': 'alexs_graves:alex_corpse_' + pose}, {'item': 'minecraft:light_blue_dye'}],
             'result': {'id': 'alexs_graves:skin_corpse_' + pose, 'count': 1}})
     lang['tooltip.alexs_graves.skin'] = 'Full-size player model. Empty hand: size. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to the mini corpse.'
-    lang['tooltip.alexs_graves.corpse'] = 'Mini corpse. Empty hand: change size. Player head, name tag or sneak + empty hand: switch to the full-size player model with that skin.'
+    lang['tooltip.alexs_graves.corpse'] = 'Mini corpse. Empty hand: change size. Player head, name tag or sneak + empty hand: switch to the full-size player model with that skin, keeping its pose and look.'
     write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))
           if os.path.exists(os.path.join(A, 'models', 'item', 'sealed_grave.json')) else {'parent': 'minecraft:item/generated'})
     write(os.path.join(A, 'models', 'item', 'random_grave.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_grave'}})
@@ -509,6 +544,10 @@ def main():
          '    public static final int[] GORE = {%s};' % ', '.join(str(r['gore']) for r in cr),
          '    /** Pose of the player-skin version (SkinCorpseBlock.POSES), -1 = no skin version. */',
          '    public static final int[] SKIN_POSE = {%s};' % ', '.join(str(skin_pose(r['k'])) for r in cr),
+         '    /** Look of the full-size version (SkinCorpseBlock.LOOKS). */',
+         '    public static final int[] SKIN_LOOK = {%s};' % ', '.join(str(skin_look(r['k'])) for r in cr),
+         '    /** Parts the full-size version is missing: 1 head, 2 right arm, 4 left arm, 8 legs. */',
+         '    public static final int[] SKIN_HIDE = {%s};' % ', '.join(str(skin_hide(r['k'])) for r in cr),
          '    /** Rotting corpses give off flies. */',
          '    public static final boolean[] FLIES = {%s};' % ', '.join('true' if r['flies'] else 'false' for r in cr),
          '    public static final double[][] SHAPE = {']

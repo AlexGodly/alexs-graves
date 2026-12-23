@@ -16,8 +16,10 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Holds the skin (a player profile) and the look (fresh, pale, rotting) of a player skin corpse. */
 public class SkinCorpseBlockEntity extends BlockEntity {
     public ResolvableProfile profile;
-    /** 0 fresh, 1 pale, 2 rotting. */
+    /** SkinCorpseBlock.LOOKS: fresh, pale, rotting, bloody, burnt, frozen, drowned, skeleton, wither skeleton, prisoner, rotting prisoner, knight. */
     public int look;
+    /** Missing body parts: 1 head, 2 right arm, 4 left arm, 8 legs. */
+    public int hide;
     /** The craftable corpse this came from (-1 = none), restored with a bone. */
     public int original = -1;
     /** CorpseSize ordinal. */
@@ -47,6 +49,7 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
         super.saveAdditional(tag, reg);
         tag.putInt("look", look);
+        tag.putInt("hide", hide);
         tag.putInt("original", original);
         tag.putInt("size", size);
         if (profile != null) {
@@ -58,6 +61,7 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
         super.loadAdditional(tag, reg);
         look = tag.getInt("look");
+        hide = tag.getInt("hide");
         original = tag.contains("original") ? tag.getInt("original") : -1;
         size = tag.contains("size") ? tag.getInt("size") : 1;
         profile = tag.contains("profile") ? ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get("profile")).result().orElse(null) : null;

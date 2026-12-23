@@ -12,7 +12,11 @@ public final class CorpseStyles {
     public static final int[] LIGHT = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     public static final int[] GORE = {0, 0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 2, 1, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0};
     /** Pose of the player-skin version (SkinCorpseBlock.POSES), -1 = no skin version. */
-    public static final int[] SKIN_POSE = {0, 1, 2, 0, 0, 0, 0, 0, 0, 0, -1, -1, 2, 3, 2, 3, -1, -1, 5, 5, 6, 6, 4, 4, 0, 0, -1, 2, -1, -1, 2, 2, 2, 0, 0, 0, 0, 0, 3, 4, 5, 6};
+    public static final int[] SKIN_POSE = {0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 3, 2, 3, 2, 3, 5, 5, 6, 6, 4, 4, 0, 0, 0, 2, 4, 0, 2, 2, 2, 0, 0, 0, 0, 0, 3, 4, 5, 6};
+    /** Look of the full-size version (SkinCorpseBlock.LOOKS). */
+    public static final int[] SKIN_LOOK = {0, 0, 0, 1, 3, 3, 2, 4, 5, 11, 7, 7, 9, 9, 10, 10, 7, 7, 9, 10, 9, 10, 9, 10, 9, 10, 7, 9, 8, 9, 3, 2, 4, 3, 3, 6, 0, 0, 0, 0, 0, 0};
+    /** Parts the full-size version is missing: 1 head, 2 right arm, 4 left arm, 8 legs. */
+    public static final int[] SKIN_HIDE = {0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 8, 0, 0, 0, 0, 0, 0, 0};
     /** Rotting corpses give off flies. */
     public static final boolean[] FLIES = {false, false, false, false, false, false, true, false, false, false, false, false, false, false, true, true, false, false, false, true, false, true, false, true, false, true, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false};
     public static final double[][] SHAPE = {

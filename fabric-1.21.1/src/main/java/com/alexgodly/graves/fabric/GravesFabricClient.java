@@ -21,6 +21,10 @@ public class GravesFabricClient implements ClientModInitializer {
                 net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Graves.MODID).orElseThrow(),
                 net.minecraft.network.chat.Component.literal("Alex's Graves: Classic Flat Models"),
                 net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL);
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((g, delta) ->
+                com.alexgodly.graves.client.CoffinRest.render(g, delta.getGameTimeDeltaPartialTick(false)));
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) ->
+                com.alexgodly.graves.client.CoffinRest.afterInit(screen));
         BlockEntityRenderers.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
         BlockEntityRenderers.register(Graves.TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new);
         Graves.openTombstoneEditor = com.alexgodly.graves.client.ClientNet::openTombstone;

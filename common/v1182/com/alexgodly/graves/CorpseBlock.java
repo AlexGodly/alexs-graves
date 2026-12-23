@@ -63,7 +63,7 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
             if (!level.isClientSide) {
                 CorpseSize next = state.getValue(SIZE).next();
                 level.setBlock(pos, state.setValue(SIZE, next), 3);
-                player.displayClientMessage(net.minecraft.network.chat.new net.minecraft.network.chat.TextComponent("Size: " + next.label()).withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent("Size: " + next.label()).withStyle(net.minecraft.ChatFormatting.GRAY), true);
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -84,7 +84,7 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
             be.hide = CorpseStyles.SKIN_HIDE[corpse];
             be.setProfile(p);
         }
-        player.displayClientMessage(net.minecraft.network.chat.new net.minecraft.network.chat.TextComponent("Full-size, with your skin. Rotten flesh changes the look, a bone turns it back.")
+        player.displayClientMessage(new net.minecraft.network.chat.TextComponent("Full-size, with your skin. Rotten flesh changes the look, a bone turns it back.")
                 .withStyle(net.minecraft.ChatFormatting.GRAY), true);
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
     }

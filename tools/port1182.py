@@ -13,9 +13,9 @@ SUBS = [
     (r'import net\.minecraft\.core\.UUIDUtil;\n', ''),
     (r'UUIDUtil\.getOrCreatePlayerUUID\(', 'net.minecraft.world.entity.player.Player.createPlayerUUID('),
     # Chat components were classes of their own.
-    (r'Component\.literal\(', 'new net.minecraft.network.chat.TextComponent('),
-    (r'Component\.translatable\(', 'new net.minecraft.network.chat.TranslatableComponent('),
-    (r'Component\.empty\(\)', 'new net.minecraft.network.chat.TextComponent("")'),
+    (r'(?:net\.minecraft\.network\.chat\.)?Component\.literal\(', 'new net.minecraft.network.chat.TextComponent('),
+    (r'(?:net\.minecraft\.network\.chat\.)?Component\.translatable\(', 'new net.minecraft.network.chat.TranslatableComponent('),
+    (r'(?:net\.minecraft\.network\.chat\.)?Component\.empty\(\)', 'new net.minecraft.network.chat.TextComponent("")'),
     (r'import net\.minecraft\.network\.chat\.contents\.TranslatableContents;\n', ''),
     (r'\.getContents\(\) instanceof (?:net\.minecraft\.network\.chat\.contents\.)?TranslatableContents ', ' instanceof net.minecraft.network.chat.TranslatableComponent '),
 ]

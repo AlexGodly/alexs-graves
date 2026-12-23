@@ -1,0 +1,33 @@
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: Builds to publish (space separated, or "all")
+        required: true
+        default: all
+      changelog:
+        description: Changelog
+        required: false
+      version:
+        description: Mod version
+        required: false
+        default: "1.0.0"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: builds
+          path: jars
+      - name: Upload to Modrinth
+        working-directory: jars
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CHANGELOG: ${{ inputs.changelog }}
+          MOD_VERSION: ${{ inputs.version }}
+        run: python3 ../publish/publish.py ${{ inputs.targets }}

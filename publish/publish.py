@@ -38,12 +38,16 @@ def main(targets):
             print(f"skip {number}, already on Modrinth")
             continue
         m = meta[t]
-        jar = f"alexs-graves-{VERSION}+{t}.jar"
+        jar = f"alexs-graves-{VERSION}+{m.get('jar', t)}.jar"
         if not os.path.exists(jar):
             print(f"FAILED {number}: {jar} not on the builds branch")
             failed.append(t)
             continue
         game_versions = [g for g in m["game_versions"] if g in known]
+        if not game_versions:
+            print(f"FAILED {number}: none of {m['game_versions']} are Modrinth game versions yet")
+            failed.append(t)
+            continue
         deps = [{"project_id": CLOTH, "dependency_type": "optional"}]
         if "fabric" in m["loaders"]:
             deps = [{"project_id": FABRIC_API, "dependency_type": "required"},

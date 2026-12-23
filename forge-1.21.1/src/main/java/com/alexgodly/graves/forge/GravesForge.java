@@ -112,7 +112,6 @@ public class GravesForge {
             Graves.ALEX_CORPSE_ITEMS.add(ai::get);
         }
         for (int m = 0; m < com.alexgodly.graves.MobCorpseBlock.MOBS.length; m++) {
-            if (com.alexgodly.graves.MobCorpseBlock.MOBS[m].equals("bogged")) continue;   // no bogged in 1.20.1
             for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
                 final int pose = i, mob = m;
                 String key = com.alexgodly.graves.MobCorpseBlock.MOBS[m] + "_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];

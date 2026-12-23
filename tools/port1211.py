@@ -29,6 +29,8 @@ SUBS = [
     (r'void extractWidgetRenderState\(GuiGraphics g', 'void renderWidget(GuiGraphics g'),
     (r'(\w+)\.extractRenderState\(g, ', r'\1.render(g, '),
     (r'import net\.minecraft\.client\.renderer\.state\.level\.CameraRenderState;', 'import net.minecraft.client.renderer.state.CameraRenderState;'),
+    # The block entity type constructor is public again before 26.1.
+    (r'\bblockEntityType\((\w+)::new, ', r'new BlockEntityType<>(\1::new, '),
     # Messages
     (r'new HoverEvent\.ShowItem\(net\.minecraft\.world\.item\.ItemStackTemplate\.fromNonEmptyStack\((\w+)\)\)', r'new HoverEvent.ShowItem(\1)'),
     # Saved data
@@ -86,6 +88,8 @@ def main():
             for a, b in SUBS:
                 text = re.sub(a, b, text, flags=re.S)
             text = overlay(text)
+            if f == 'Content.java':
+                text = re.sub(r'\n    @SuppressWarnings\("unchecked"\)\n    private static <T extends net\.minecraft\.world\.level\.block\.entity\.BlockEntity> BlockEntityType<T> blockEntityType\(.*?\n    }\n', '\n', text, flags=re.S)
             if f == 'BigCoffinScreen.java':
                 for a, b in BIG_SCREEN:
                     text = re.sub(a, b, text, flags=re.S)

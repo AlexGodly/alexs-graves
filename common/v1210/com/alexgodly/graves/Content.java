@@ -138,16 +138,16 @@ public final class Content {
 
     public static void blockEntities(Reg r) {
         BlockEntityType<GraveBlockEntity> grave = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "grave",
-                blockEntityType(GraveBlockEntity::new, Set.of(Graves.GRAVE_BLOCK.get())));
+                new BlockEntityType<>(GraveBlockEntity::new, Set.of(Graves.GRAVE_BLOCK.get())));
         Graves.GRAVE_BE = () -> grave;
         BlockEntityType<TombstoneBlockEntity> tomb = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "tombstone",
-                blockEntityType(TombstoneBlockEntity::new, blocks(Graves.STYLE_BLOCKS)));
+                new BlockEntityType<>(TombstoneBlockEntity::new, blocks(Graves.STYLE_BLOCKS)));
         Graves.TOMBSTONE_BE = () -> tomb;
         BlockEntityType<SkinCorpseBlockEntity> skin = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "skin_corpse",
-                blockEntityType(SkinCorpseBlockEntity::new, Set.copyOf(SKIN)));
+                new BlockEntityType<>(SkinCorpseBlockEntity::new, Set.copyOf(SKIN)));
         Graves.SKIN_CORPSE_BE = () -> skin;
         BlockEntityType<CoffinBlockEntity> coffin = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "coffin",
-                blockEntityType(CoffinBlockEntity::new, Set.copyOf(COFFINS)));
+                new BlockEntityType<>(CoffinBlockEntity::new, Set.copyOf(COFFINS)));
         Graves.COFFIN_BE = () -> coffin;
     }
 
@@ -237,22 +237,4 @@ public final class Content {
         return blockItem ? p.useBlockDescriptionPrefix() : p;
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> blockEntityType(
-            java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T> make, Set<Block> blocks) {
-        try {
-            Class<?> supplier = Class.forName("net.minecraft.world.level.block.entity.BlockEntityType$BlockEntitySupplier");
-            Object factory = java.lang.reflect.Proxy.newProxyInstance(supplier.getClassLoader(), new Class<?>[]{supplier}, (proxy, method, args) -> {
-                if (method.getName().equals("create")) return make.apply((net.minecraft.core.BlockPos) args[0], (net.minecraft.world.level.block.state.BlockState) args[1]);
-                if (method.getName().equals("hashCode")) return System.identityHashCode(proxy);
-                if (method.getName().equals("equals")) return proxy == args[0];
-                return "BlockEntitySupplier";
-            });
-            var c = BlockEntityType.class.getDeclaredConstructor(supplier, Set.class);
-            c.setAccessible(true);
-            return (BlockEntityType<T>) c.newInstance(factory, blocks);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Could not create block entity type", e);
-        }
-    }
 }

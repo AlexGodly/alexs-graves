@@ -11,7 +11,7 @@ import com.alexgodly.graves.net.Payloads;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -40,7 +40,7 @@ public class GravesFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Menu.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onMenu(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.View.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onView(p)));
         Payloads.toServer = ClientPlayNetworking::send;
-        KeyMappingHelper.registerKeyMapping(ClientNet.MENU_KEY);
+        KeyBindingHelper.registerKeyBinding(ClientNet.MENU_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(c -> ClientNet.tick());
     }
 

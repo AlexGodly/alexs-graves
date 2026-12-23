@@ -11,10 +11,12 @@ base {
 
 sourceSets {
     main {
-        java.srcDir '../common/v261'
+        java.srcDir '../common/v1211'
         resources {
             srcDir '../common/assets'
             srcDir '../common/res26'
+            srcDir '../common/res1219'
+            exclude 'pack.mcmeta'
         }
     }
 }
@@ -41,8 +43,11 @@ dependencies {
 
 processResources {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    def res26 = file('../common/res26')
-    eachFile { if (it.file.path.contains('common/assets') && new File(res26, it.path).exists()) it.exclude() }
+    def res26 = file('../common/res26'), res1219 = file('../common/res1219')
+    eachFile {
+        if (it.file.path.contains('common/assets') && (new File(res26, it.path).exists() || new File(res1219, it.path).exists())) it.exclude()
+        if (it.file.path.contains('common/res26') && new File(res1219, it.path).exists()) it.exclude()
+    }
     inputs.property 'version', project.mod_version
     filesMatching('fabric.mod.json') {
         expand 'version': project.mod_version

@@ -344,6 +344,25 @@ def main():
         if y % 3 == 0:
             st.putpixel((7, y), (40, 30, 24, 255))
             st.putpixel((9, y), (40, 30, 24, 255))
+    gl = noise((206, 164, 84), 12, 796, (0.12, (236, 200, 120)))
+    for y in range(16):
+        if y % 5 == 0:
+            for x in range(16):
+                gl.putpixel((x, y), (176, 136, 64, 255))
+    T['gold_leaf'] = gl
+    def tufted(base, dark, button, seed):
+        im = noise(base, 7, seed)
+        for y in range(16):
+            for x in range(16):
+                d = (x + y) % 8, (x - y) % 8
+                if d[0] == 0 or d[1] == 0:
+                    im.putpixel((x, y), (*dark, 255))
+        for (x, y) in ((0, 0), (8, 0), (4, 4), (12, 4), (0, 8), (8, 8), (4, 12), (12, 12)):
+            im.putpixel((x, y), (*button, 255))
+        return im
+    T['velvet_red'] = tufted((150, 22, 34), (96, 10, 20), (226, 190, 110), 798)
+    T['velvet_black'] = tufted((34, 30, 38), (14, 12, 16), (206, 164, 84), 799)
+    T['black_lacquer'] = noise((24, 22, 26), 5, 797, (0.05, (46, 44, 50)))
     rc = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):

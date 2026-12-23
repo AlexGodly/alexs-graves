@@ -439,49 +439,69 @@ def _(m, o):
 
 
 # ================================================================ premium vintage coffins (every wood, 108 slots)
-# Old-world vampire coffins: polished six-sided body on a silver plinth with claw feet, carved side panels,
-# full-length silver carry bars, a three-tier raised lid with corner caps and a silver crest, crimson velvet inside.
-VINTAGE_SEGS = [(-8, 2, 3, 13), (2, 18, 1, 15), (18, 24, 2.5, 13.5)]
-
-
-def vintage(m, open_, wood, trim, metal='iron_block', accent='gold_block', lining='red_wool'):
+# Classic American caskets like the ones in vampire shows: a straight box with a raised base and a crown molding,
+# a rounded dome lid split in two (the head half opens), long swing-bar handles down both sides, crimson velvet inside.
+def vintage(m, open_, wood, trim, metal='gold_block', lining='ag:velvet_red'):
     m.coffin_kind = 1
-    h0, h = 1.5, 8.5
-    # plinth and claw feet
-    for (z1, z2, x1, x2) in VINTAGE_SEGS:
-        m.box(x1 - 0.5, 0.75, z1 - 0.5, x2 + 0.5, h0, z2 + 0.5, metal)
-    for (x, z) in ((0.5, 2.5), (14.5, 2.5), (2, -7.5), (13, -7.5), (2.5, 22.5), (12.5, 22.5), (0.5, 15.5), (14.5, 15.5)):
-        m.box(x - 0.75, 0, z - 0.75, x + 0.75, 0.75, z + 0.75, accent)
-    # body with carved panels
-    for (z1, z2, x1, x2) in VINTAGE_SEGS:
-        m.box(x1, h0, z1, x2, h, z2, {'side': wood, 'top': lining, 'bottom': wood})
-        m.box(x1 - 0.2, h - 1, z1 - 0.2, x2 + 0.2, h - 0.4, z2 + 0.2, trim)
-        m.box(x1 - 0.2, h0, z1 - 0.2, x2 + 0.2, h0 + 0.6, z2 + 0.2, trim)
-        if z2 - z1 > 8:
-            for xx, face in ((x1 - 0.1, 'w'), (x2 + 0.1, 'e')):
-                m.box(xx, h0 + 1.6, z1 + 1.5, xx, h - 2, z2 - 1.5, trim, faces=face)
-    # pillow (seen when open)
-    m.box(4, h - 0.6, 16.5, 12, h - 0.1, 21, 'white_wool', faces='u')
-    # carry bars on brackets
-    for x, d in ((1 - 0.8, -1), (15 + 0.8, 1)):
-        m.box(min(x, x + d * 0.7), 4, -4, max(x, x + d * 0.7), 4.7, 20, metal)
-        for z in (-3, 7.5, 18.5):
-            m.box(min(x - d * 0.8, x), 3.8, z, max(x - d * 0.8, x), 4.9, z + 1, accent)
-    # three-tier lid
-    rot = ('z', -45, (15.7, h, 8)) if open_ else None
-    for (z1, z2, x1, x2) in VINTAGE_SEGS:
-        m.box(x1 - 0.4, h, z1 - 0.4, x2 + 0.4, h + 1, z2 + 0.4, trim, rot=rot)
-        m.box(x1 + 0.4, h + 1, z1 + 0.4, x2 - 0.4, h + 2.2, z2 - 0.4, wood, rot=rot)
-        m.box(x1 + 1.6, h + 2.2, z1 + 1.4, x2 - 1.6, h + 3, z2 - 1.4, wood, rot=rot)
-    m.box(4.5, h + 3, -5, 11.5, h + 3.2, 21, trim, rot=rot)
-    # corner caps
-    for (x, z) in ((1.5, 2), (14.5, 2), (1.5, 17.5), (14.5, 17.5), (3.5, -7.5), (12.5, -7.5), (3, 23.5), (13, 23.5)):
-        m.box(x - 0.6, h + 0.6, z - 0.6, x + 0.6, h + 1.4, z + 0.6, metal, rot=rot)
-    # silver crest: a cross with a ring, and a nameplate
-    m.box(7.5, h + 3.2, 6, 8.5, h + 3.7, 19, metal, rot=rot)
-    m.box(5, h + 3.2, 14.5, 11, h + 3.7, 15.5, metal, rot=rot)
-    m.box(6.5, h + 3.2, 13.5, 9.5, h + 3.5, 16.5, accent, rot=rot)
-    m.box(6, h + 3.2, -3, 10, h + 3.5, 1, accent, rot=rot)
+    x1, x2, z1, z2 = 1.5, 14.5, -8, 24
+    split = 9
+    h0, h = 2, 9.5
+    # two-step base with brass feet
+    m.box(x1 - 0.8, 0, z1 - 0.8, x2 + 0.8, 1, z2 + 0.8, trim)
+    m.box(x1 - 0.4, 1, z1 - 0.4, x2 + 0.4, h0, z2 + 0.4, wood)
+    for (x, z) in ((x1 - 0.9, z1 - 0.9), (x2 - 0.7, z1 - 0.9), (x1 - 0.9, z2 - 0.7), (x2 - 0.7, z2 - 0.7)):
+        m.box(x, 0, z, x + 1.6, 1.4, z + 1.6, metal)
+    # body with rounded corners
+    m.box(x1, h0, z1 + 1, x2, h, z2 - 1, {'side': wood, 'top': lining, 'bottom': wood})
+    m.box(x1 + 1, h0, z1, x2 - 1, h, z2, {'side': wood, 'top': lining, 'bottom': wood})
+    # raised side and end panels (moulding frames)
+    for xx, f in ((x1 - 0.2, 'w'), (x2 + 0.2, 'e')):
+        for (za, zb) in ((z1 + 2, split - 1), (split + 1, z2 - 2)):
+            m.box(xx, h0 + 1.2, za, xx, h0 + 1.6, zb, trim, faces=f)
+            m.box(xx, h - 2.2, za, xx, h - 1.8, zb, trim, faces=f)
+            m.box(xx, h0 + 1.2, za, xx, h - 1.8, za + 0.4, trim, faces=f)
+            m.box(xx, h0 + 1.2, zb - 0.4, xx, h - 1.8, zb, trim, faces=f)
+    for zz, f in ((z1 - 0.2, 'n'), (z2 + 0.2, 's')):
+        m.box(x1 + 2, h0 + 1.2, zz, x2 - 2, h0 + 1.6, zz, trim, faces=f)
+        m.box(x1 + 2, h - 2.2, zz, x2 - 2, h - 1.8, zz, trim, faces=f)
+    # crown moulding: two bands with a brass pinstripe
+    m.box(x1 - 0.5, h - 1.2, z1 - 0.5, x2 + 0.5, h - 0.4, z2 + 0.5, trim)
+    m.box(x1 - 0.3, h - 0.4, z1 - 0.3, x2 + 0.3, h, z2 + 0.3, wood)
+    m.box(x1 - 0.55, h - 0.9, z1 - 0.55, x2 + 0.55, h - 0.7, z2 + 0.55, metal)
+    # swing bars along the sides and at the ends, on brass arms
+    for x, side in ((x1 - 1.7, -1), (x2 + 1.0, 1)):
+        m.box(x, 5, z1 + 2, x + 0.7, 5.7, z2 - 2, metal)
+        for z in (z1 + 3, (z1 + z2) / 2 - 0.5, z2 - 4):
+            edge = x1 if side < 0 else x2
+            m.box(min(x + 0.35, edge), 4.8, z, max(x + 0.35, edge), 5.9, z + 1, metal)
+            m.box(edge - 0.2 if side > 0 else edge - 0.5, 4.3, z - 0.5, edge + 0.5 if side > 0 else edge + 0.2, 6.4, z + 1.5, metal)
+    for z, side in ((z1 - 1.7, -1), (z2 + 1.0, 1)):
+        m.box(5, 5, z, 11, 5.7, z + 0.7, metal)
+        for x in (5.5, 9.5):
+            edge = z1 if side < 0 else z2
+            m.box(x, 4.8, min(z + 0.35, edge), x + 1, 5.9, max(z + 0.35, edge), metal)
+    # velvet inside: tufted floor, padded rim and a pillow
+    m.box(x1 + 1, h - 1, split + 0.5, x2 - 1, h - 1, z2 - 1, lining, faces='u')
+    m.box(x1 + 0.6, h - 1, split + 0.5, x1 + 1.4, h + 0.2, z2 - 0.6, lining)
+    m.box(x2 - 1.4, h - 1, split + 0.5, x2 - 0.6, h + 0.2, z2 - 0.6, lining)
+    m.box(4, h - 1, 17, 12, h + 0.8, 22, 'white_wool')
+    m.box(4.5, h + 0.8, 17.5, 11.5, h + 1.2, 21.5, 'white_wool')
+
+    def dome(za, zb, rot, head):
+        m.box(x1 - 0.4, h, za, x2 + 0.4, h + 1, zb, {'side': trim, 'top': trim, 'bottom': lining}, rot=rot)
+        m.box(x1 - 0.45, h + 0.4, za, x2 + 0.45, h + 0.6, zb, metal, rot=rot)
+        m.box(x1 + 0.2, h + 1, za + 0.3, x2 - 0.2, h + 2.2, zb - 0.3, wood, rot=rot)
+        m.box(x1 + 1.2, h + 2.2, za + 0.8, x2 - 1.2, h + 3.2, zb - 0.8, wood, rot=rot)
+        m.box(x1 + 2.6, h + 3.2, za + 1.3, x2 - 2.6, h + 3.9, zb - 1.3, wood, rot=rot)
+        m.box(x1 + 4.4, h + 3.9, za + 1.8, x2 - 4.4, h + 4.3, zb - 1.8, wood, rot=rot)
+        for (xx, zz) in ((x1 - 0.5, za), (x2 - 0.5, za), (x1 - 0.5, zb - 1), (x2 - 0.5, zb - 1)):
+            m.box(xx, h + 0.2, zz, xx + 1, h + 1.2, zz + 1, metal, rot=rot)
+        if head:
+            m.box(x1 + 0.4, h - 0.01, za + 0.4, x2 - 0.4, h - 0.01, zb - 0.4, lining, faces='d', rot=rot)
+
+    dome(z1 - 0.4, split, None, False)
+    dome(split, z2 + 0.4, ('z', -45, (x2 + 0.4, h, 8)) if open_ else None, True)
+    m.box(x1 - 0.5, h + 0.3, split - 0.15, x2 + 0.5, h + 1.1, split + 0.15, metal)
 
 
 for _k, _p, _s, _n in WOODS:
@@ -489,3 +509,87 @@ for _k, _p, _s, _n in WOODS:
     coffin('vintage_%s_coffin' % _k, 'Vintage %s Coffin' % _n, _theme, 'vintage',
            R('PGP|PCP|PCP', {'P': _p, 'G': 'gold_block', 'C': 'chest'}))(
         (lambda p, s: (lambda m, o: vintage(m, o, p, s)))(_p, _s))
+
+
+
+# ================================================================ gothic coffins (every wood and black lacquer, 108 slots)
+# A classic six-sided coffin box: thick walls, a gold-leaf inside, and a hinged lid that opens out flat beside it,
+# showing black velvet framed in gold.
+GOTHIC_SEGS = [(-8, 2, 3.5, 12.5), (2, 10, 2.5, 13.5), (10, 19, 1, 15), (19, 24, 2.5, 13.5)]
+
+
+def gothic(m, open_, wood, trim, inside='ag:gold_leaf', velvet='ag:velvet_black', metal='gold_block'):
+    m.coffin_kind = 1
+    h, floor = 7.5, 5
+    segs = GOTHIC_SEGS
+    # stepped plinth following the shape
+    for (z1, z2, x1, x2) in segs:
+        m.box(x1 - 0.5, 0, z1 - (0.5 if z1 == segs[0][0] else 0), x2 + 0.5, 0.8, z2 + (0.5 if z2 == segs[-1][1] else 0), trim)
+        m.box(x1, 0.8, z1, x2, floor, z2, {'side': wood, 'top': inside, 'bottom': wood})
+        # walls: wood outside, gold leaf inside and on top
+        m.box(x1, floor, z1, x1 + 1, h, z2, {'side': wood, 'e': inside, 'top': inside})
+        m.box(x2 - 1, floor, z1, x2, h, z2, {'side': wood, 'w': inside, 'top': inside})
+        # a thin moulding line round the outside
+        m.box(x1 - 0.15, 3, z1, x2 + 0.15, 3.4, z2, trim, faces='ew')
+    m.box(segs[0][2], floor, segs[0][0], segs[0][3], h, segs[0][0] + 1, {'side': wood, 's': inside, 'top': inside})
+    m.box(segs[-1][2], floor, segs[-1][1] - 1, segs[-1][3], h, segs[-1][1], {'side': wood, 'n': inside, 'top': inside})
+    m.box(segs[0][2], 3, segs[0][0] - 0.15, segs[0][3], 3.4, segs[0][0], trim, faces='n')
+    m.box(segs[-1][2], 3, segs[-1][1], segs[-1][3], 3.4, segs[-1][1] + 0.15, trim, faces='s')
+    for a, b in zip(segs, segs[1:]):
+        z = a[1]
+        for (lo, hi) in ((min(a[2], b[2]), max(a[2], b[2]) + 1), (min(a[3], b[3]) - 1, max(a[3], b[3]))):
+            if hi - lo > 1.01:
+                m.box(lo, floor, z - 0.5, hi, h, z + 0.5, {'side': wood, 'top': inside})
+    # gold beading where the floor meets the walls
+    for (z1, z2, x1, x2) in segs:
+        m.box(x1 + 1, floor, z1, x1 + 1.4, floor + 0.4, z2, metal)
+        m.box(x2 - 1.4, floor, z1, x2 - 1, floor + 0.4, z2, metal)
+    # hinges on the right, a latch on the left
+    for (z, x) in ((-3, segs[0][3]), (5, segs[1][3]), (14, segs[2][3])):
+        m.box(x, h - 1.6, z, x + 0.4, h + 0.2, z + 2, metal)
+        m.box(x + 0.4, h - 0.8, z + 0.6, x + 0.7, h + 0.4, z + 1.4, 'iron_block')
+    m.box(segs[2][2] - 0.4, h - 2.2, 13.5, segs[2][2], h + 0.4, 15.5, metal)
+    m.box(segs[2][2] - 0.6, h - 1.4, 14.1, segs[2][2] - 0.4, h - 0.6, 14.9, 'black_concrete', faces='w')
+
+    def lid(dx, flipped):
+        for (z1, z2, x1, x2) in segs:
+            xa, xb = (16 - x2, 16 - x1) if flipped else (x1, x2)
+            xa, xb = xa + dx, xb + dx
+            if flipped:
+                # lying open beside the box, showing its velvet lining in a gold frame
+                m.box(xa, 0, z1, xb, 1.6, z2, {'side': wood, 'top': velvet, 'bottom': wood})
+                m.box(xa, 1.6, z1, xa + 1, 2, z2, inside)
+                m.box(xb - 1, 1.6, z1, xb, 2, z2, inside)
+            else:
+                m.box(xa - 0.3, h, z1, xb + 0.3, h + 1, z2, {'side': trim, 'top': wood, 'bottom': velvet})
+                m.box(xa + 0.3, h + 1, z1 + 0.3, xb - 0.3, h + 2, z2 - 0.3, wood)
+                m.box(xa + 1.3, h + 2, z1 + 0.6, xb - 1.3, h + 2.7, z2 - 0.6, wood)
+        if flipped:
+            for z, zz in ((segs[0][0], segs[0][0] + 1), (segs[-1][1] - 1, segs[-1][1])):
+                seg = segs[0] if z == segs[0][0] else segs[-1]
+                m.box(16 - seg[3] + dx, 1.6, z, 16 - seg[2] + dx, 2, zz, inside)
+            for (z, x) in ((-3, segs[0][3]), (5, segs[1][3]), (14, segs[2][3])):
+                m.box(16 - x + dx - 0.4, 0.4, z, 16 - x + dx, 1.8, z + 2, metal)
+        else:
+            # gold cross with a ring, and studs at every corner of the shape
+            m.box(7.5, h + 2.7, 1, 8.5, h + 3.2, 21, metal)
+            m.box(4.5, h + 2.7, 15, 11.5, h + 3.2, 16, metal)
+            m.box(6.5, h + 2.7, 14, 9.5, h + 3.05, 17, metal)
+            for (z, x) in ((segs[0][0] + 0.5, segs[0][2] + 0.5), (segs[0][0] + 0.5, segs[0][3] - 1.5),
+                           (segs[2][0] + 0.2, segs[2][2] + 0.3), (segs[2][0] + 0.2, segs[2][3] - 1.3),
+                           (segs[-1][1] - 1.5, segs[-1][2] + 0.5), (segs[-1][1] - 1.5, segs[-1][3] - 1.5)):
+                m.box(x, h + 1, z, x + 1, h + 1.5, z + 1, metal)
+
+    if open_:
+        lid(15.5, True)
+    else:
+        lid(0, False)
+
+
+GOTHIC = WOODS + [('black', 'ag:black_lacquer', 'black_concrete', 'Black Lacquer')]
+for _k, _p, _s, _n in GOTHIC:
+    _theme = 'nether' if _k in ('crimson', 'warped') else 'spooky'
+    _main = 'black_dye' if _k == 'black' else _p
+    coffin('gothic_%s_coffin' % _k, 'Gothic %s Coffin' % _n, _theme, 'vintage',
+           R('PNP|PCP|PCP', {'P': _main if _k != 'black' else 'dark_oak_planks', 'N': 'gold_ingot' if _k != 'black' else 'black_dye', 'C': 'chest'}))(
+        (lambda p, s: (lambda m, o: gothic(m, o, p, s)))(_p, _s))

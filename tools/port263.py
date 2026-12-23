@@ -25,6 +25,8 @@ SUBS = [
      r'net.minecraft.world.level.block.SoundType snd = state.getSoundType();\n\1level.playSound(null, pos, snd.getPlaceSound(), SoundSource.BLOCKS, (snd.getVolume() + 1f) / 2f, snd.getPitch() * 0.8f);'),
     (r'getUpdateTag\(net\.minecraft\.core\.HolderGetter\.Provider reg\)', r'getUpdateTag(net.minecraft.core.HolderLookup.Provider reg)'),
     (r', Slot\.Section\.\w+\)\)', r'))'),
+    # Command suggestions were plain lambdas before 26.4.
+    (r'\.suggests\(net\.minecraft\.commands\.synchronization\.SuggestionProviders\.serverOnly\(\(server, ctx, b\) -> \{(.*?)\}\)\)', r'.suggests((ctx, b) -> {\1})'),
 ]
 
 
@@ -37,7 +39,7 @@ def main():
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             text = open(src).read()
             for a, b in SUBS:
-                text = re.sub(a, b, text)
+                text = re.sub(a, b, text, flags=re.S)
             with open(dst, 'w') as fh:
                 fh.write(text)
     print('v263 written')

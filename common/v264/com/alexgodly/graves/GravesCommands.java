@@ -57,11 +57,11 @@ public final class GravesCommands {
                         .then(Commands.argument("player", EntityArgument.player()).executes(GravesCommands::deny))))
                 .then(Commands.literal("style").executes(GravesCommands::styles)
                         .then(Commands.argument("style", StringArgument.word())
-                                .suggests((ctx, b) -> {
+                                .suggests(net.minecraft.commands.synchronization.SuggestionProviders.serverOnly((server, ctx, b) -> {
                                     b.suggest("random");
                                     for (String k : GraveStyles.KEYS) b.suggest(k);
                                     return b.buildFuture();
-                                }).executes(GravesCommands::setStyle)))
+                                })).executes(GravesCommands::setStyle)))
                 .then(Commands.literal("restore").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
                         .then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::restore)))
                 .then(Commands.literal("delete").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))

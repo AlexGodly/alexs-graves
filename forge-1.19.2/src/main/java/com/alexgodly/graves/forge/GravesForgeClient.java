@@ -47,7 +47,7 @@ final class GravesForgeClient {
                     (id, title, req, sup, meta, pos, src, hidden) -> new Pack(id, Component.literal("Alex's Graves: Classic Flat Models"),
                             req, sup, meta, PackType.CLIENT_RESOURCES, pos, src, hidden),
                     Pack.Position.TOP, PackSource.BUILT_IN);
-            if (pack != null) e.addRepositorySource(c -> c.accept(pack));
+            if (pack != null) e.addRepositorySource((c, f) -> c.accept(pack));
         });
         MinecraftForge.EVENT_BUS.addListener((RenderGuiEvent.Post e) -> com.alexgodly.graves.client.CoffinRest.render(new com.alexgodly.graves.client.GuiGraphics(e.getPoseStack()), e.getPartialTick()));
         MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> com.alexgodly.graves.client.CoffinRest.afterInit(e.getScreen()));

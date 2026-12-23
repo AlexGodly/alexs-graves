@@ -1,9 +1,13 @@
 data/alexs_graves/recipes/bamboo_coffin.json
 data/alexs_graves/recipes/cherry_casket.json
 data/alexs_graves/recipes/cherry_coffin.json
+data/alexs_graves/recipes/deep_dark_grave.json
 data/alexs_graves/recipes/gothic_bamboo_coffin.json
 data/alexs_graves/recipes/gothic_cherry_coffin.json
+data/alexs_graves/recipes/gothic_mangrove_coffin.json
+data/alexs_graves/recipes/mangrove_coffin.json
 data/alexs_graves/recipes/torii_shrine.json
 data/alexs_graves/recipes/urn_shrine.json
 data/alexs_graves/recipes/vintage_bamboo_coffin.json
 data/alexs_graves/recipes/vintage_cherry_coffin.json
+data/alexs_graves/recipes/vintage_mangrove_coffin.json

@@ -2,7 +2,7 @@ package com.alexgodly.graves.client;
 
 import com.alexgodly.graves.BigCoffinMenu;
 
-import net.minecraft.client.gui.GuiGraphics;
+import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,7 +22,8 @@ public class BigCoffinScreen extends AbstractContainerScreen<BigCoffinMenu> {
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+    protected void renderBg(com.mojang.blaze3d.vertex.PoseStack ps, float pt, int mx, int my) {
+        GuiGraphics g = new GuiGraphics(ps);
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
         g.fill(x, y, x + w, y + h, GOLD_DARK);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, GOLD);
@@ -52,15 +53,17 @@ public class BigCoffinScreen extends AbstractContainerScreen<BigCoffinMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
+    protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my) {
+        GuiGraphics g = new GuiGraphics(ps);
         g.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
-        super.render(g, mx, my, pt);
+    public void render(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+        GuiGraphics g = new GuiGraphics(ps);
+        renderBackground(ps);
+        super.render(ps, mx, my, pt);
         renderTooltip(g, mx, my);
     }
 }

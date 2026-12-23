@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.alexgodly.graves.net.Payloads;
 
-import net.minecraft.client.gui.GuiGraphics;
+import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -87,7 +87,8 @@ public class GraveScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void renderBackground(com.mojang.blaze3d.vertex.PoseStack ps) {
+        GuiGraphics g = new GuiGraphics(ps);
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, h, null);
     }
@@ -97,9 +98,10 @@ public class GraveScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
-        super.render(g, mx, my, pt);
+    public void render(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+        GuiGraphics g = new GuiGraphics(ps);
+        renderBackground(ps);
+        super.render(ps, mx, my, pt);
         // title: owner's head and name
         g.renderItem(Theme.head(v.owner()), left + 4, top + 2);
         g.drawString(font, Theme.fit(font, "Grave of " + v.owner(), W - 70), left + 24, top + 6, Theme.BONE, true);

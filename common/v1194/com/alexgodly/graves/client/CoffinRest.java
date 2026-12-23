@@ -3,7 +3,7 @@ package com.alexgodly.graves.client;
 import com.alexgodly.graves.CoffinBlock;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.Screen;

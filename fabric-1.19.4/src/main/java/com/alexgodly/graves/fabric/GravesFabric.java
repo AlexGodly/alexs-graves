@@ -29,16 +29,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MaterialColor;
 
 public class GravesFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Graves.init(FabricLoader.getInstance().getConfigDir());
-        Block block = Registry.register(BuiltInRegistries.BLOCK, id("grave"), new GraveBlock(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
-                .pushReaction(PushReaction.BLOCK).sound(SoundType.STONE)
+        Block block = Registry.register(BuiltInRegistries.BLOCK, id("grave"), new GraveBlock(BlockBehaviour.Properties.of(Material.HEAVY_METAL, MaterialColor.STONE)
+                .strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                .sound(SoundType.STONE)
                 .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
         BlockEntityType<GraveBlockEntity> be = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("grave"),
                 BlockEntityType.Builder.of(GraveBlockEntity::new, block).build(null));
@@ -48,8 +48,7 @@ public class GravesFabric implements ModInitializer {
         Graves.SEALED_GRAVE = () -> sealed;
         for (int i = 0; i < GraveStyles.COUNT; i++) {
             final int light = GraveStyles.LIGHT[i];
-            StyleBlock sb = Registry.register(BuiltInRegistries.BLOCK, id(GraveStyles.KEYS[i]), new StyleBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE).strength(1.5F, 6.0F).noOcclusion().sound(SoundType.STONE).lightLevel(s -> light), i));
+            StyleBlock sb = Registry.register(BuiltInRegistries.BLOCK, id(GraveStyles.KEYS[i]), new StyleBlock(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).strength(1.5F, 6.0F).noOcclusion().sound(SoundType.STONE).lightLevel(s -> light), i));
             Item si = Registry.register(BuiltInRegistries.ITEM, id(GraveStyles.KEYS[i]), new StyleItem(sb, new Item.Properties()));
             Graves.STYLE_BLOCKS.add(() -> sb);
             Graves.STYLE_ITEMS.add(() -> si);
@@ -63,7 +62,7 @@ public class GravesFabric implements ModInitializer {
         for (int i = 0; i < com.alexgodly.graves.CorpseStyles.COUNT; i++) {
             final int light = com.alexgodly.graves.CorpseStyles.LIGHT[i];
             com.alexgodly.graves.CorpseBlock cb = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.CorpseStyles.KEYS[i]),
-                    new com.alexgodly.graves.CorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                    new com.alexgodly.graves.CorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOL).lightLevel(s -> light), i));
             Item ci = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.CorpseStyles.KEYS[i]), new com.alexgodly.graves.CorpseItem(cb, new Item.Properties()));
             Graves.CORPSE_BLOCKS.add(() -> cb);
@@ -73,7 +72,7 @@ public class GravesFabric implements ModInitializer {
         for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
             String key = "skin_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
             com.alexgodly.graves.SkinCorpseBlock sb = Registry.register(BuiltInRegistries.BLOCK, id(key),
-                    new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                    new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOL), i));
             Item si = Registry.register(BuiltInRegistries.ITEM, id(key), new com.alexgodly.graves.SkinCorpseItem(sb, new Item.Properties()));
             skinBlocks.add(sb);
@@ -81,7 +80,7 @@ public class GravesFabric implements ModInitializer {
             Graves.SKIN_CORPSE_ITEMS.add(() -> si);
             String akey = "alex_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
             com.alexgodly.graves.SkinCorpseBlock ab = Registry.register(BuiltInRegistries.BLOCK, id(akey),
-                    new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                    new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOL), i, true));
             Item ai = Registry.register(BuiltInRegistries.ITEM, id(akey), new com.alexgodly.graves.SkinCorpseItem(ab, new Item.Properties()));
             skinBlocks.add(ab);
@@ -93,7 +92,7 @@ public class GravesFabric implements ModInitializer {
             for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
                 String key = com.alexgodly.graves.MobCorpseBlock.MOBS[m] + "_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
                 com.alexgodly.graves.MobCorpseBlock mb = Registry.register(BuiltInRegistries.BLOCK, id(key),
-                        new com.alexgodly.graves.MobCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                        new com.alexgodly.graves.MobCorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                                 .noOcclusion().sound(m < 4 ? SoundType.BONE_BLOCK : SoundType.WOOL), i, m));
                 Item mi = Registry.register(BuiltInRegistries.ITEM, id(key), new com.alexgodly.graves.MobCorpseItem(mb, new Item.Properties()));
                 skinBlocks.add(mb);
@@ -111,7 +110,7 @@ public class GravesFabric implements ModInitializer {
         for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
             final int light = com.alexgodly.graves.CoffinStyles.LIGHT[i];
             com.alexgodly.graves.CoffinBlock cb = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.CoffinStyles.KEYS[i]),
-                    new com.alexgodly.graves.CoffinBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F)
+                    new com.alexgodly.graves.CoffinBlock(BlockBehaviour.Properties.of(Material.WOOD, MaterialColor.WOOD).strength(2.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOD).lightLevel(s -> light), i));
             Item ci = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.CoffinStyles.KEYS[i]), new com.alexgodly.graves.CoffinItem(cb, new Item.Properties()));
             coffinBlocks.add(cb);
@@ -138,7 +137,7 @@ public class GravesFabric implements ModInitializer {
                 .build());
         for (int i = 0; i < com.alexgodly.graves.DecorStyles.COUNT; i++) {
             final int light = com.alexgodly.graves.DecorStyles.LIGHT[i];
-            BlockBehaviour.Properties dp = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F, 3.0F)
+            BlockBehaviour.Properties dp = BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).strength(1.0F, 3.0F)
                     .noOcclusion().sound(SoundType.STONE).lightLevel(s -> light);
             if (!com.alexgodly.graves.DecorStyles.SOLID[i]) dp = dp.noCollission();
             com.alexgodly.graves.DecorBlock db = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.DecorStyles.KEYS[i]),

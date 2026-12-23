@@ -3,7 +3,7 @@ package com.alexgodly.graves.client;
 import com.alexgodly.graves.TombstoneBlockEntity;
 import com.alexgodly.graves.net.Payloads;
 
-import net.minecraft.client.gui.GuiGraphics;
+import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -68,16 +68,18 @@ public class TombstoneScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void renderBackground(com.mojang.blaze3d.vertex.PoseStack ps) {
+        GuiGraphics g = new GuiGraphics(ps);
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, H, Component.literal("✝ Engrave the stone"));
         for (EditBox e : boxes) Theme.field(g, e.getX() - 6, e.getY() - 5, e.getWidth() + 12, 18, e.isFocused());
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
-        super.render(g, mx, my, pt);
+    public void render(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+        GuiGraphics g = new GuiGraphics(ps);
+        renderBackground(ps);
+        super.render(ps, mx, my, pt);
         g.drawString(font, Theme.fit(font, "Dye: colour · Glow ink sac: glow · Ink sac: plain", W - 16), left + 8, top + Theme.HEADER + 5, Theme.DIM, false);
     }
 

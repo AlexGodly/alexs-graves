@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -53,7 +53,8 @@ public class HButton extends AbstractButton {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+    protected void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+        GuiGraphics g = new GuiGraphics(ps);
         int x = getX(), y = getY(), w = width, h = height;
         boolean hot = active && isHoveredOrFocused();
         if (kind == Kind.TAB) {
@@ -117,7 +118,8 @@ public class HButton extends AbstractButton {
         private final String label;
 
         @Override
-        protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+        protected void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+            GuiGraphics g = new GuiGraphics(ps);
             int x = getX(), y = getY(), w = width, h = height;
             boolean hot = active && isHoveredOrFocused();
             g.fill(x, y, x + w, y + h, hot ? 0xFFB02424 : 0xFF3E2C2E);

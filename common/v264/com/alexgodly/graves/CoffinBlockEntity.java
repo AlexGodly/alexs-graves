@@ -101,7 +101,7 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider reg) {
         CompoundTag t = new CompoundTag();
         if (!material.isEmpty()) t.putString("material", material);
         return t;

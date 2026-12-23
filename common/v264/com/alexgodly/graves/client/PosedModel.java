@@ -92,11 +92,11 @@ public class PosedModel extends Model<PosedModel.Pose> {
             }
         }
         if (p.baby()) head.xScale = head.yScale = head.zScale = 1.45f;
-        head.visible = (p.hide() & 1) == 0;
-        rightArm.visible = (p.hide() & 2) == 0;
-        leftArm.visible = (p.hide() & 4) == 0;
-        rightLeg.visible = leftLeg.visible = (p.hide() & 8) == 0;
-        body.visible = (p.hide() & 16) == 0;
+        head.setVisible((p.hide() & 1) == 0);
+        rightArm.setVisible((p.hide() & 2) == 0);
+        leftArm.setVisible((p.hide() & 4) == 0);
+        rightLeg.setVisible(leftLeg.visible = (p.hide() & 8) == 0);
+        body.setVisible((p.hide() & 16) == 0);
     }
 
     /** The whole-body placement for each pose (the part angles are in setupAnim). */
@@ -105,7 +105,7 @@ public class PosedModel extends Model<PosedModel.Pose> {
             case 0, 1 -> {
                 boolean up = pose == 0;
                 ps.translate(0, 0.25, up ? 0.5 : -0.5);
-                ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(up ? 90f : -90f));
+                ps.rotate(com.mojang.math.Axis.XP.rotationDegrees(up ? 90f : -90f));
                 ps.scale(-1f, -1f, 1f);
             }
             case 2 -> {
@@ -124,7 +124,7 @@ public class PosedModel extends Model<PosedModel.Pose> {
             }
             case 6 -> {
                 ps.translate(0, 0, 0.2);
-                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(12f));
+                ps.rotate(com.mojang.math.Axis.ZP.rotationDegrees(12f));
                 ps.scale(-0.95f, -0.95f, 0.95f);
                 ps.translate(0, -1.501 + 0.62, 0);
             }

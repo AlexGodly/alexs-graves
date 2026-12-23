@@ -39,7 +39,7 @@ public class GravesFabric implements ModInitializer {
         Graves.init(FabricLoader.getInstance().getConfigDir());
         Block block = Registry.register(BuiltInRegistries.BLOCK, id("grave"), new GraveBlock(bp("grave")
                 .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
-                .pushReaction(PushReaction.BLOCK).sound(BlockSoundSets.STONE)
+                .pushReaction(PushReaction.IMMOVEABLE).sound(BlockSoundSets.STONE)
                 .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
         BlockEntityType<GraveBlockEntity> be = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("grave"),
                 new BlockEntityType<>(GraveBlockEntity::new, java.util.Set.of(block)));

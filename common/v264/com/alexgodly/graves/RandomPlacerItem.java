@@ -24,7 +24,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -56,7 +55,7 @@ public class RandomPlacerItem extends Item {
     /** -1 = every theme. */
     public static int theme(ItemStack s) {
         CompoundTag t = data(s);
-        return t.contains("theme") ? t.getInt("theme") : -1;
+        return t.getIntOr("theme", -1);
     }
 
     private static void edit(ItemStack s, java.util.function.Consumer<CompoundTag> f) {
@@ -136,7 +135,7 @@ public class RandomPlacerItem extends Item {
         int pick;
         int placed, total = all.size();
         if (GravesConfig.get().randomPlacersNoRepeat) {
-            GraveData data = GraveData.get(sp.server);
+            GraveData data = GraveData.get(sp.level().getServer());
             String key = sp.getUUID() + "|" + category + "|" + theme;
             List<Integer> bag = data.bags.computeIfAbsent(key, k -> new ArrayList<>());
             bag.retainAll(all);
@@ -157,8 +156,8 @@ public class RandomPlacerItem extends Item {
             state = state.setValue(HorizontalDirectionalBlock.FACING, place.getHorizontalDirection().getOpposite());
         }
         if (!level.setBlock(pos, state, 11)) return InteractionResult.FAIL;
-        SoundType snd = state.getSoundType();
-        level.playSound(null, pos, snd.getPlaceSound(), SoundSource.BLOCKS, (snd.getVolume() + 1f) / 2f, snd.getPitch() * 0.8f);
+        net.minecraft.world.level.block.sounds.BlockSoundSet snd = state.getSounds(level);
+        snd.placeSound().ifPresent(e -> level.playSound(null, pos, e.value(), SoundSource.BLOCKS, (snd.volume() + 1f) / 2f, snd.pitch() * 0.8f));
         final int fp = placed, ft = total;
         edit(stack, tag -> {
             tag.putInt("placed", fp);
@@ -176,7 +175,7 @@ public class RandomPlacerItem extends Item {
         lines.accept(Component.literal("Theme: ").withStyle(ChatFormatting.DARK_GRAY).append(Component.literal(themeName(theme(stack))).withStyle(ChatFormatting.GOLD)));
         lines.accept(Component.literal("Sneak + right-click the air to change the theme").withStyle(ChatFormatting.DARK_GRAY));
         CompoundTag t = data(stack);
-        if (t.contains("total") && t.getInt("placed") > 0) {
+        if (t.contains("total") && t.getIntOr("placed", 0) > 0) {
             lines.accept(Component.literal(t.getInt("placed") + " / " + t.getInt("total") + " placed this round").withStyle(ChatFormatting.DARK_AQUA));
         }
     }

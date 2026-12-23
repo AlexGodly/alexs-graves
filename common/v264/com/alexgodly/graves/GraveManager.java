@@ -289,7 +289,7 @@ public final class GraveManager {
             overflow.add(s);
         }
         for (ItemStack s : overflow) {
-            p.getInventory().placeItemBackInInventory(s);
+            p.getInventory().placeItemBackInInventory(s, net.minecraft.util.Prediction.SERVER_ONLY);
         }
         int xp = cfg.exactXp ? g.xpTotal : g.xpVanilla;
         GraveData data = GraveData.get(server);
@@ -323,7 +323,7 @@ public final class GraveManager {
     /** A friend with carry access picks the grave up as a sealed item. */
     public static void carry(MinecraftServer server, GraveRecord g, ServerPlayer friend) {
         ItemStack sealed = SealedGraveItem.create(g);
-        friend.getInventory().placeItemBackInInventory(sealed);
+        friend.getInventory().placeItemBackInInventory(sealed, net.minecraft.util.Prediction.SERVER_ONLY);
         g.state = GraveRecord.State.CARRIED;
         removeBlock(server, g);
         GraveData.get(server).setDirty();
@@ -379,7 +379,7 @@ public final class GraveManager {
         } else if (mode == Mode.OWNER) {
             placed = Compat.restore(p, e.slot(), s);
         }
-        if (!placed) p.getInventory().placeItemBackInInventory(s);
+        if (!placed) p.getInventory().placeItemBackInInventory(s, net.minecraft.util.Prediction.SERVER_ONLY);
         GraveData.get(server).setDirty();
         p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.2f);
         if (g.items.isEmpty()) claim(server, g, p, mode);

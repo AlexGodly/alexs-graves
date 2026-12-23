@@ -62,7 +62,7 @@ public class StyleItem extends BlockItem implements Themed {
                 sp.sendSystemMessage(GraveManager.prefix().append(Component.literal("This grave style is turned off on this server.").withStyle(ChatFormatting.RED)));
                 return InteractionResult.FAIL;
             }
-            GraveData data = GraveData.get(sp.server);
+            GraveData data = GraveData.get(sp.level().getServer());
             data.styles.put(sp.getUUID(), style + 1);
             data.setDirty();
             sp.sendSystemMessage(GraveManager.prefix().append(Component.literal("Your grave style is now ").withStyle(ChatFormatting.GRAY))

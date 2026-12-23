@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -106,11 +106,11 @@ public abstract class CreativeScreenMixin extends net.minecraft.client.gui.scree
     private void ag$visibility() {
         boolean ours = ag$ours();
         if (ag$search != null) {
-            ag$search.visible = ours;
+            ag$search.setVisible(ours);
             if (!ours) ag$search.setFocused(false);
         }
         for (int i = 0; i < ag$filters.size(); i++) {
-            ag$filters.get(i).visible = ours;
+            ag$filters.get(i).setVisible(ours);
             ag$filters.get(i).selected = i - 2 == ag$theme;
         }
     }
@@ -141,16 +141,16 @@ public abstract class CreativeScreenMixin extends net.minecraft.client.gui.scree
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, require = 0)
-    private void ag$key(int key, int scan, int mods, CallbackInfoReturnable<Boolean> cir) {
-        if (ag$search != null && ag$search.visible && ag$search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
+    private void ag$key(net.minecraft.client.input.KeyEvent ev, CallbackInfoReturnable<Boolean> cir) {
+        if (ag$search != null && ag$search.isVisible() && ag$search.isFocused() && ev.key() != InputConstants.KEY_ESCAPE) {
             ag$search.keyPressed(ev);
             cir.setReturnValue(true);
         }
     }
 
     @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true, require = 0)
-    private void ag$char(char c, int mods, CallbackInfoReturnable<Boolean> cir) {
-        if (ag$search != null && ag$search.visible && ag$search.isFocused()) {
+    private void ag$char(net.minecraft.client.input.CharacterEvent ev, CallbackInfoReturnable<Boolean> cir) {
+        if (ag$search != null && ag$search.isVisible() && ag$search.isFocused()) {
             ag$search.charTyped(ev);
             cir.setReturnValue(true);
         }

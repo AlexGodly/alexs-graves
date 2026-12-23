@@ -83,7 +83,7 @@ public class GravesSettingsScreen extends Screen {
         EditBox e = new EditBox(font, colX(col) + COLW - 48, 0, 44, 10, Component.literal(label));
         e.setBordered(false);
         e.setTextColor(Theme.BONE);
-        e.setFilter(s -> s.matches("\\d{0,6}"));
+        e.setResponder(s -> { String d = s.replaceAll("\\D", ""); if (d.length() > 6) d = d.substring(0, 6); if (!d.equals(s)) e.setValue(d); });
         e.setValue(Integer.toString(value));
         e.setTooltip(Tooltip.create(Component.literal(tip)));
         add(e, cursor + 5);
@@ -222,7 +222,7 @@ public class GravesSettingsScreen extends Screen {
             AbstractWidget w = items.get(i);
             int y = viewTop + itemY.get(i) - scroll;
             w.setY(y);
-            w.visible = y >= viewTop - 1 && y + w.getHeight() <= viewTop + viewH + 1;
+            w.setVisible(y >= viewTop - 1 && y + w.getHeight() <= viewTop + viewH + 1);
         }
     }
 
@@ -264,7 +264,7 @@ public class GravesSettingsScreen extends Screen {
         Theme.panel(g, font, left, top, W, h, Component.literal(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings"));
         Theme.well(g, left + 4, viewTop - 4, W - 8, viewH + 8);
         for (EditBox e : fields) {
-            if (e.visible) Theme.field(g, e.getX() - 4, e.getY() - 5, e.getWidth() + 8, 18, e.isFocused());
+            if (e.isVisible()) Theme.field(g, e.getX() - 4, e.getY() - 5, e.getWidth() + 8, 18, e.isFocused());
         }
     }
 

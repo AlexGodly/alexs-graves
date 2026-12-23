@@ -33,16 +33,26 @@ public class GravesFabricClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Graves.MODID, "coffin_rest"),
                 g -> CoffinRest.render(g, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> CoffinRest.afterInit(screen));
-        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("grave"), GraveRenderer::new);
-        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("tombstone"), TombstoneRenderer::new);
-        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("skin_corpse"), SkinCorpseRenderer::new);
-        Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("big_coffin"), BigCoffinScreen::new);
+        renderer("grave", GraveRenderer::new);
+        renderer("tombstone", TombstoneRenderer::new);
+        renderer("skin_corpse", SkinCorpseRenderer::new);
+        screen("big_coffin", BigCoffinScreen::new);
         Graves.openTombstoneEditor = ClientNet::openTombstone;
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Menu.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onMenu(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.View.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onView(p)));
         Payloads.toServer = ClientPlayNetworking::send;
         KeyMappingHelper.registerKeyMapping(ClientNet.MENU_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(c -> ClientNet.tick());
+    }
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState>
+            void renderer(String path, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> p) {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id(path), p);
+    }
+
+    private static <T extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<T>>
+            void screen(String path, net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<T, U> c) {
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, id(path), c);
     }
 
     private static Identifier id(String path) {

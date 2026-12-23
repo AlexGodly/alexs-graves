@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import com.alexgodly.graves.Crafting;
 import com.alexgodly.graves.GraveStyles;
@@ -556,19 +556,19 @@ public class GravesMenuScreen extends Screen {
     }
 
     private void click() {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f, 0.25f));
     }
 
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
         int key = ev.key(), mods = ev.modifiers();
-        if (search != null && key == GLFW.GLFW_KEY_F && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
+        if (search != null && key == InputConstants.KEY_F && (mods & InputConstants.MOD_CONTROL) != 0) {
             setFocused(search);
             search.setFocused(true);
             searchFocused = true;
             return true;
         }
-        if (search != null && search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
+        if (search != null && search.isFocused() && key != InputConstants.KEY_ESCAPE) {
             return search.keyPressed(ev) || search.canConsumeInput();
         }
         return super.keyPressed(ev);

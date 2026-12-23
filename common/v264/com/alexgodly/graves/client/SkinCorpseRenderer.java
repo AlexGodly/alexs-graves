@@ -108,7 +108,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     public void submit(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam) {
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(s.yRot));
+        ps.rotate(Axis.YP.rotationDegrees(s.yRot));
         draw(s.mob, s.pose, s.hide, s.look, s.baby, s.slim, s.skin, s.scale, ps, out, s.lightCoords);
         ps.popPose();
     }

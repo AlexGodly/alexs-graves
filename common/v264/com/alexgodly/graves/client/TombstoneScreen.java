@@ -8,7 +8,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Write on a placed grave style: four lines, like a sign. */
 public class TombstoneScreen extends Screen {
@@ -52,15 +52,15 @@ public class TombstoneScreen extends Screen {
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
         int key = ev.key(), mods = ev.modifiers();
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_UP) {
+        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_DOWN || key == InputConstants.KEY_UP) {
             int at = -1;
             for (int i = 0; i < boxes.length; i++) if (boxes[i].isFocused()) at = i;
-            int next = key == GLFW.GLFW_KEY_UP ? at - 1 : at + 1;
+            int next = key == InputConstants.KEY_UP ? at - 1 : at + 1;
             if (at >= 0 && next >= 0 && next < boxes.length) {
                 setFocused(boxes[next]);
                 return true;
             }
-            if (key != GLFW.GLFW_KEY_UP && at == boxes.length - 1 && key != GLFW.GLFW_KEY_DOWN) {
+            if (key != InputConstants.KEY_UP && at == boxes.length - 1 && key != InputConstants.KEY_DOWN) {
                 save();
                 return true;
             }

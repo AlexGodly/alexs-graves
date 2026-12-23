@@ -26,7 +26,7 @@ public class SealedGraveItem extends Item {
         ItemStack s = new ItemStack(Graves.SEALED_GRAVE.get());
         CompoundTag t = new CompoundTag();
         t.putInt("grave", g.id);
-        if (g.owner != null) t.putUUID("owner", g.owner);
+        if (g.owner != null) t.store("owner", net.minecraft.core.UUIDUtil.CODEC, g.owner);
         t.putString("name", g.ownerName);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
         s.set(DataComponents.CUSTOM_NAME, Component.literal("Sealed grave of " + g.ownerName).withStyle(s2 -> s2.withItalic(false).withColor(ChatFormatting.GOLD)));
@@ -43,7 +43,7 @@ public class SealedGraveItem extends Item {
         ItemStack s = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer sp) {
             CompoundTag t = data(s);
-            if (GraveManager.openSealed(sp, t.getInt("grave"), t.hasUUID("owner") ? t.getUUID("owner") : null)) {
+            if (GraveManager.openSealed(sp, t.getIntOr("grave", -1), t.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null))) {
                 s.shrink(1);
             }
         }

@@ -173,7 +173,7 @@ public final class ServerNet {
         int made = 0;
         while (made < times && com.alexgodly.graves.Crafting.craftOnce(e, p.getInventory())) {
             ItemStack out = e.result().copy();
-            if (!p.getInventory().add(out)) p.drop(out, false, false);
+            if (!p.getInventory().add(out)) p.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
             made++;
         }
         p.containerMenu.broadcastChanges();

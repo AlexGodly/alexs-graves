@@ -54,7 +54,7 @@ public class TombstoneBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider reg) {
         return saveWithoutMetadata(reg);
     }
 

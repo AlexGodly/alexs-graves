@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Draws the words on a written grave style, on its flat front face. */
 public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEntity, TombstoneRenderer.State> {
+    private static final int[] TEXT_COLORS = {0xF0F0F0, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52, 0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21};
     public static class State extends BlockEntityRenderState {
         String[] lines = new String[0];
         int style = -1, color;
@@ -52,7 +53,7 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
         s.yRot = -(f.toYRot() + 180f);
         s.lines = be.lines.clone();
         float[] p = GraveStyles.TEXT[sb.style];
-        s.color = be.color >= 0 ? DyeColor.byId(be.color).getTextColor() : (p[5] > 0.5f ? 0xE6DCC6 : 0x2B2622);
+        s.color = be.color >= 0 ? TEXT_COLORS[be.color & 15] : (p[5] > 0.5f ? 0xE6DCC6 : 0x2B2622);
         s.glow = be.glow;
     }
 
@@ -70,10 +71,10 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
         float k = Math.min(Math.min(w * 0.94f / widest, h * 0.94f / (n * 10f)), 0.0125f);
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(s.yRot));
+        ps.rotate(Axis.YP.rotationDegrees(s.yRot));
         ps.translate(-0.5, 0, -0.5);
         ps.translate((p[0] + p[2]) / 32f, (p[1] + p[3]) / 32f, p[4] / 16f - 0.004f);
-        ps.mulPose(Axis.YP.rotationDegrees(180f));
+        ps.rotate(Axis.YP.rotationDegrees(180f));
         ps.scale(k, -k, k);
         int light = s.glow ? 0xF000F0 : s.lightCoords;
         int color = s.glow ? glowColor(s.color) : s.color | 0xFF000000;

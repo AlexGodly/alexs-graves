@@ -89,7 +89,7 @@ public final class MaterialCoffins {
         CustomData d = s.get(DataComponents.CUSTOM_DATA);
         if (d == null) return "";
         CompoundTag t = d.copyTag();
-        return t.getString("material");
+        return t.getStringOr("material", "");
     }
 
     public static ItemStack make(int coffin, Block material) {

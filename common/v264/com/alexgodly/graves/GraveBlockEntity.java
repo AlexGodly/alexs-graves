@@ -62,7 +62,7 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider reg) {
         return saveWithoutMetadata(reg);
     }
 

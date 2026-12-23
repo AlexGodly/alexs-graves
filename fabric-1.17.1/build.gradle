@@ -1,0 +1,73 @@
+plugins {
+    id 'fabric-loom' version '1.10-SNAPSHOT'
+}
+
+version = "${project.mod_version}+fabric-${project.minecraft_version}"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/alexs_graves.accesswidener")
+    mixin {
+        defaultRefmapName = 'alexs-graves-refmap.json'
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDir '../common/v1171'
+        resources {
+            srcDir '../common/assets'
+            srcDir '../common/data120'
+            exclude 'data/alexs_graves/recipe/**', 'data/alexs_graves/loot_table/**', 'data/minecraft/tags/block/**'
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.shedaniel.me/' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+    modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") {
+        transitive = false
+    }
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    filesMatching('assets/alexs_graves/models/**') {
+        filter { it.replace('minecraft:block/oxidized_chiseled_copper', 'minecraft:block/oxidized_cut_copper') }   // 1.21 texture
+    }
+    eachFile { if (it.path == 'resourcepacks/classic_flat/pack.mcmeta' && it.file.path.contains('common/assets')) it.exclude() }
+    doLast { project.copy { from '../common/tex1171'; into destinationDir } }
+    def drop = file('../common/drop1171.txt').readLines().findAll { it } as Set
+    eachFile {
+        if (drop.contains(it.path)) it.exclude()
+    }
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.mod_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 16
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_16
+    targetCompatibility = JavaVersion.VERSION_16
+}

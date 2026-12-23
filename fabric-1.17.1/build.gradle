@@ -53,6 +53,7 @@ processResources {
     }
     eachFile { if (it.path == 'resourcepacks/classic_flat/pack.mcmeta' && it.file.path.contains('common/assets')) it.exclude() }
     doLast { project.copy { from '../common/tex1171'; into destinationDir } }
+    filesMatching('alexs_graves.mixins.json') { filter { it.replace('JAVA_17', 'JAVA_16') } }
     def drop = file('../common/drop1171.txt').readLines().findAll { it } as Set
     eachFile {
         if (drop.contains(it.path)) it.exclude()

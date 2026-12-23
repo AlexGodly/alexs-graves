@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "PGP",
+  "PCP",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:acacia_planks"
+  },
+  "G": {
+   "item": "minecraft:gold_block"
+  },
+  "C": {
+   "item": "minecraft:chest"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:vintage_acacia_coffin",
+  "count": 1
+ }
+}

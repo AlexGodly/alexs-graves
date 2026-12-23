@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " F ",
+  " S ",
+  " S "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:feather"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:crow_post",
+  "count": 1
+ }
+}

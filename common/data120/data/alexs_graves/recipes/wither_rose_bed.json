@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "   ",
+  "WWW",
+  "SSS"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:wither_rose"
+  },
+  "S": {
+   "item": "minecraft:soul_soil"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:wither_rose_bed",
+  "count": 1
+ }
+}

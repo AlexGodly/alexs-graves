@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:amethyst_shard"
+  },
+  "R": {
+   "item": "minecraft:rotten_flesh"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "G": {
+   "item": "minecraft:book"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:warlock_corpse",
+  "count": 1
+ }
+}

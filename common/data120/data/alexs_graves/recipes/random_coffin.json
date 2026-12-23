@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "tag": "minecraft:planks"
+  },
+  {
+   "item": "minecraft:chest"
+  },
+  {
+   "item": "minecraft:rabbit_foot"
+  }
+ ],
+ "result": {
+  "item": "alexs_graves:random_coffin",
+  "count": 1
+ }
+}

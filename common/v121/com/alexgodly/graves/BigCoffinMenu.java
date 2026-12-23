@@ -39,6 +39,10 @@ public class BigCoffinMenu extends AbstractContainerMenu {
         }
     }
 
+    public Container container() {
+        return container;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return container.stillValid(player);

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "S S",
+  "T T",
+  "T T"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:skeleton_skull"
+  },
+  "T": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:skulls_on_pikes",
+  "count": 1
+ }
+}

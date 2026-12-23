@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "   ",
+  "C C",
+  "CBC"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:cobblestone"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:headstone_rubble",
+  "count": 1
+ }
+}

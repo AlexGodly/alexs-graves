@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "I I",
+  "ICI",
+  "BBB"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_bars"
+  },
+  "C": {
+   "item": "minecraft:coal_block"
+  },
+  "B": {
+   "item": "minecraft:polished_blackstone"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:fire_brazier",
+  "count": 1
+ }
+}

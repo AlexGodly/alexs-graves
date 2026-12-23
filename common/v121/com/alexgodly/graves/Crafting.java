@@ -77,9 +77,14 @@ public final class Crafting {
     }
 
     private static Entry toEntry(RecipeHolder<CraftingRecipe> h, HolderLookup.Provider reg) {
-        if (!(h.value() instanceof ShapedRecipe r)) return null;
         List<Ingredient> grid = new ArrayList<>();
         for (int i = 0; i < 9; i++) grid.add(Ingredient.EMPTY);
+        if (h.value() instanceof net.minecraft.world.item.crafting.ShapelessRecipe sl) {
+            NonNullList<Ingredient> ing = sl.getIngredients();
+            for (int i = 0; i < Math.min(9, ing.size()); i++) grid.set(i, ing.get(i));
+            return new Entry(h.id(), grid, sl.getResultItem(reg).copy());
+        }
+        if (!(h.value() instanceof ShapedRecipe r)) return null;
         NonNullList<Ingredient> ing = r.getIngredients();
         for (int y = 0; y < r.getHeight(); y++) {
             for (int x = 0; x < r.getWidth(); x++) {

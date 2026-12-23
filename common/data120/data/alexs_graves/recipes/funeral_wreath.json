@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "LPL",
+  "LSL",
+  "LLL"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:azalea_leaves"
+  },
+  "P": {
+   "item": "minecraft:poppy"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:funeral_wreath",
+  "count": 1
+ }
+}

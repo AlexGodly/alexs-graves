@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "  M",
+  " MM",
+  "BMM"
+ ],
+ "key": {
+  "M": {
+   "item": "minecraft:polished_deepslate"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:deepslate_slanted_headstone",
+  "count": 1
+ }
+}

@@ -49,7 +49,8 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
 
         @Override
         protected boolean isOwnContainer(Player player) {
-            return player.containerMenu instanceof ChestMenu m && m.getContainer() == CoffinBlockEntity.this;
+            return player.containerMenu instanceof ChestMenu m && m.getContainer() == CoffinBlockEntity.this
+                    || player.containerMenu instanceof BigCoffinMenu b && b.container() == CoffinBlockEntity.this;
         }
     };
 
@@ -60,7 +61,7 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     private int rows() {
-        return Math.max(1, Math.min(6, items.size() / 9));
+        return Math.max(1, items.size() / 9);
     }
 
     private void setOpen(BlockState state, boolean open) {
@@ -152,7 +153,7 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
             case 5 -> MenuType.GENERIC_9x5;
             default -> MenuType.GENERIC_9x6;
         };
-        return new ChestMenu(type, id, inv, this, rows());
+        return new ChestMenu(type, id, inv, this, Math.min(6, rows()));
     }
 
     @Override

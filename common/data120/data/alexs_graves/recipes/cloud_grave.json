@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "FLF",
+  "CBC",
+  "CCC"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:feather"
+  },
+  "L": {
+   "item": "minecraft:birch_log"
+  },
+  "C": {
+   "item": "minecraft:white_wool"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:cloud_grave",
+  "count": 1
+ }
+}

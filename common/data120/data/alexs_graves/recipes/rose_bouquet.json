@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "PPP",
+  " S ",
+  "   "
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:poppy"
+  },
+  "S": {
+   "item": "minecraft:string"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:rose_bouquet",
+  "count": 1
+ }
+}

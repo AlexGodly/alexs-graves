@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "  M",
+  " MM",
+  "BMM"
+ ],
+ "key": {
+  "M": {
+   "item": "minecraft:oak_planks"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:wooden_slanted_headstone",
+  "count": 1
+ }
+}

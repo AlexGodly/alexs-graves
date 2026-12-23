@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_alex_corpse",
+ "ingredients": [
+  {
+   "item": "alexs_graves:skin_corpse_chained"
+  },
+  {
+   "item": "minecraft:orange_dye"
+  }
+ ],
+ "result": {
+  "item": "alexs_graves:alex_corpse_chained",
+  "count": 1
+ }
+}

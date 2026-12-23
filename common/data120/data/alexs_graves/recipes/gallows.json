@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "LLL",
+  "LR ",
+  " LB"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:dark_oak_log"
+  },
+  "R": {
+   "item": "minecraft:lead"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:gallows",
+  "count": 1
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " S ",
+  "SSS",
+  "PSP"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stone_bricks"
+  },
+  "P": {
+   "item": "minecraft:polished_andesite"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:tall_celtic_cross",
+  "count": 1
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "SES",
+  "DBD",
+  "DDD"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:sculk"
+  },
+  "E": {
+   "item": "minecraft:echo_shard"
+  },
+  "D": {
+   "item": "minecraft:deepslate_tiles"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:deep_dark_grave",
+  "count": 1
+ }
+}

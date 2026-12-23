@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_mob_corpse",
+ "ingredients": [
+  {
+   "item": "alexs_graves:skin_corpse_hanged"
+  },
+  {
+   "item": "minecraft:arrow"
+  }
+ ],
+ "result": {
+  "item": "alexs_graves:skeleton_corpse_hanged",
+  "count": 1
+ }
+}

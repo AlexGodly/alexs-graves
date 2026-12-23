@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " C ",
+  " S ",
+  "   "
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:chain"
+  },
+  "S": {
+   "item": "minecraft:soul_lantern"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:ghost_lantern",
+  "count": 1
+ }
+}

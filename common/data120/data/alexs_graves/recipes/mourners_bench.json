@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "   ",
+  "SSS",
+  "P P"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:smooth_stone_slab"
+  },
+  "P": {
+   "item": "minecraft:polished_andesite"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:mourners_bench",
+  "count": 1
+ }
+}

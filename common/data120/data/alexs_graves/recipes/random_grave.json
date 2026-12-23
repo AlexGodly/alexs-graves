@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "minecraft:cobblestone"
+  },
+  {
+   "item": "minecraft:bone"
+  },
+  {
+   "item": "minecraft:rabbit_foot"
+  }
+ ],
+ "result": {
+  "item": "alexs_graves:random_grave",
+  "count": 1
+ }
+}

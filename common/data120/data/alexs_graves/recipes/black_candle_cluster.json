@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "CCC",
+  "CWC",
+  "   "
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:black_candle"
+  },
+  "W": {
+   "item": "minecraft:black_wool"
+  }
+ },
+ "result": {
+  "item": "alexs_graves:black_candle_cluster",
+  "count": 1
+ }
+}

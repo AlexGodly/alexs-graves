@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_mob_corpse",
+ "ingredients": [
+  {
+   "item": "alexs_graves:skin_corpse_slumped"
+  },
+  {
+   "item": "minecraft:sand"
+  }
+ ],
+ "result": {
+  "item": "alexs_graves:husk_corpse_slumped",
+  "count": 1
+ }
+}

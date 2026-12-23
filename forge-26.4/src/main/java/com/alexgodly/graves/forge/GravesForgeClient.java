@@ -32,7 +32,6 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.registries.RegisterEvent;
@@ -59,7 +58,7 @@ final class GravesForgeClient {
         ScreenEvent.Init.Post.BUS.addListener(e -> CoffinRest.afterInit(e.getScreen()));
         AddPackFindersEvent.BUS.addListener(e -> {
             if (e.getPackType() != PackType.CLIENT_RESOURCES) return;
-            var path = ModList.get().getModFileById(Graves.MODID).getFile().findResource("resourcepacks/classic_flat");
+            var path = context.getContainer().getModInfo().getOwningFile().getFile().findResource("resourcepacks/classic_flat");
             PackLocationInfo info = new PackLocationInfo("alexs_graves:classic_flat", Component.literal("Alex's Graves: Classic Flat Models"),
                     PackSource.BUILT_IN, Optional.empty());
             Pack pack = Pack.readMetaAndCreate(info, new PathPackResources.PathResourcesSupplier(path), PackType.CLIENT_RESOURCES,

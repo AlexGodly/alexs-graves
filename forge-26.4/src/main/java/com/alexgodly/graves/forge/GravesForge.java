@@ -22,12 +22,12 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.PayloadChannel;
+import net.minecraftforge.network.Channel;
 import net.minecraftforge.registries.RegisterEvent;
 
 @Mod(Graves.MODID)
 public final class GravesForge {
-    static final PayloadChannel<CustomPacketPayload> CHANNEL = ChannelBuilder.named(Content.id("main"))
+    static final Channel<CustomPacketPayload> CHANNEL = ChannelBuilder.named(Content.id("main"))
             .networkProtocolVersion(1)
             .optional()
             .payloadChannel()

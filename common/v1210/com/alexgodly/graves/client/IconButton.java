@@ -26,7 +26,7 @@ public class IconButton extends AbstractButton {
     }
 
     @Override
-    protected void renderContents(GuiGraphics g, int mx, int my, float pt) {
+    protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         int c = selected ? 0xFFFFC040 : isHovered() ? 0xFFAAAAAA : 0xFF555555;
         g.fill(getX(), getY(), getX() + width, getY() + height, c);
         g.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, selected ? 0xFF3A3020 : 0xFF1F2227);

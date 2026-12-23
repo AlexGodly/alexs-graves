@@ -161,7 +161,7 @@ public final class GravesCommands {
         GraveRecord g = grave(c);
         if (g == null) return 0;
         ServerPlayer p = c.getSource().getPlayerOrException();
-        if (!isOwner(c.getSource(), g) && !c.getSource().hasPermissions(2)) {
+        if (!isOwner(c.getSource(), g) && !c.getSource().hasPermission(2)) {
             c.getSource().sendFailure(Component.literal("You can only look inside your own graves."));
             return 0;
         }
@@ -173,7 +173,7 @@ public final class GravesCommands {
         GraveRecord g = grave(c);
         if (g == null) return 0;
         ServerPlayer p = c.getSource().getPlayerOrException();
-        boolean ok = c.getSource().hasPermissions(2) || (GravesConfig.get().playersCanTeleport && isOwner(c.getSource(), g));
+        boolean ok = c.getSource().hasPermission(2) || (GravesConfig.get().playersCanTeleport && isOwner(c.getSource(), g));
         if (!ok) {
             c.getSource().sendFailure(Component.literal("You don't have permission to teleport to graves. Only admins can do that."));
             return 0;
@@ -188,7 +188,7 @@ public final class GravesCommands {
     private static int openToAll(CommandContext<CommandSourceStack> c) {
         GraveRecord g = grave(c);
         if (g == null || !g.isActive()) return 0;
-        if (!isOwner(c.getSource(), g) && !c.getSource().hasPermissions(2)) return 0;
+        if (!isOwner(c.getSource(), g) && !c.getSource().hasPermission(2)) return 0;
         g.protectedUntil = 0;
         ServerLevel level = GraveManager.level(c.getSource().getServer(), g.dimension);
         if (level != null && level.isLoaded(g.pos) && level.getBlockEntity(g.pos) instanceof GraveBlockEntity be) {
@@ -202,7 +202,7 @@ public final class GravesCommands {
 
     private static int revoke(CommandContext<CommandSourceStack> c) {
         GraveRecord g = grave(c);
-        if (g == null || (!isOwner(c.getSource(), g) && !c.getSource().hasPermissions(2))) return 0;
+        if (g == null || (!isOwner(c.getSource(), g) && !c.getSource().hasPermission(2))) return 0;
         g.carry.clear();
         g.loot.clear();
         data(c).setDirty();

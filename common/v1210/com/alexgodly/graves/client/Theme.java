@@ -78,7 +78,7 @@ public final class Theme {
         g.fill(x, y, x + 18, y + 18, 0xFF040303);
         g.fill(x + 1, y + 1, x + 18, y + 18, 0xFF2B2224);
         g.fill(x + 1, y + 1, x + 17, y + 17, hover ? 0xFF3A1416 : 0xFF181214);
-        if (hover) g.renderOutline(x, y, 18, 18, 0xFFB02424);
+        if (hover) Theme.outline(g, x, y, 18, 18, 0xFFB02424);
     }
 
     public static void row(GuiGraphics g, int x, int y, int w, int h, boolean hover) {
@@ -131,5 +131,12 @@ public final class Theme {
         ItemStack s = new ItemStack(Items.PLAYER_HEAD);
         s.set(DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createUnresolved(name));
         return s;
+    }
+
+    public static void outline(net.minecraft.client.gui.GuiGraphics g, int x, int y, int w, int h, int color) {
+        g.fill(x, y, x + w, y + 1, color);
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        g.fill(x, y + 1, x + 1, y + h - 1, color);
+        g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
     }
 }

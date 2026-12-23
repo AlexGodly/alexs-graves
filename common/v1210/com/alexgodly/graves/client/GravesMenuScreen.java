@@ -371,7 +371,7 @@ public class GravesMenuScreen extends Screen {
                 int cell = i == 0 ? 0 : shownStyles.get(i - 1) + 1;
                 int x = x0 + c * CELL, y = y0 + r * CELL;
                 Theme.row(g, x, y, CELL - 2, CELL - 2, cell == hover);
-                if (m.style() == cell) g.renderOutline(x - 1, y - 1, CELL, CELL, 0xFFFFC040);
+                if (m.style() == cell) Theme.outline(g, x - 1, y - 1, CELL, CELL, 0xFFFFC040);
                 if (cell == 0) {
                     g.drawCenteredString(font, Component.literal("?").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), x + 10, y + 6, 0xFFFFFF);
                 } else {
@@ -458,7 +458,7 @@ public class GravesMenuScreen extends Screen {
                 Crafting.Entry e = shownRecipes.get(i);
                 int x = x0 + c * RCELL, y = y0 + r * RCELL;
                 Theme.row(g, x, y, RCELL - 2, RCELL - 2, e == hover);
-                if (e == selected) g.renderOutline(x - 1, y - 1, RCELL, RCELL, 0xFFFFC040);
+                if (e == selected) Theme.outline(g, x - 1, y - 1, RCELL, RCELL, 0xFFFFC040);
                 g.renderItem(e.result(), x + 1, y + 1);
                 if (ClientPrefs.get().favourites.contains(favKey(e.result()))) {
                     g.pose().pushMatrix();

@@ -53,7 +53,7 @@ public class HButton extends AbstractButton {
     }
 
     @Override
-    protected void renderContents(GuiGraphics g, int mx, int my, float pt) {
+    protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         int x = getX(), y = getY(), w = width, h = height;
         boolean hot = active && isHovered();
         if (kind == Kind.TAB) {
@@ -117,7 +117,7 @@ public class HButton extends AbstractButton {
         private final String label;
 
         @Override
-        protected void renderContents(GuiGraphics g, int mx, int my, float pt) {
+        protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int x = getX(), y = getY(), w = width, h = height;
             boolean hot = active && isHovered();
             g.fill(x, y, x + w, y + h, hot ? 0xFFB02424 : 0xFF3E2C2E);

@@ -5,7 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Coffins made of any wood or stone block, vanilla or modded. They draw themselves with that block's textures. */
 public final class MaterialCoffins {
-    private static final TagKey<Block> ORES = TagKey.create(net.minecraft.core.Registry.BLOCK_REGISTRY, new ResourceLocation("c", "ores"));
+    private static final ResourceLocation ORES = new ResourceLocation("c", "ores");
 
     private MaterialCoffins() {}
 
@@ -57,7 +56,7 @@ public final class MaterialCoffins {
         ResourceLocation id = net.minecraft.core.Registry.BLOCK.getKey(b);
         if (id.getNamespace().equals(Graves.MODID) || c.materialCoffinBlacklist.contains(id.toString())) return false;
         BlockState s = b.defaultBlockState();
-        if (s.getRenderShape() != RenderShape.MODEL || !s.canOcclude() || s.is(ORES)) return false;
+        if (s.getRenderShape() != RenderShape.MODEL || !s.canOcclude() || (net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES) instanceof net.minecraft.tags.Tag<Block> ores && s.is(ores))) return false;
         if (!s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) return false;
         return s.is(BlockTags.MINEABLE_WITH_AXE) || s.is(BlockTags.MINEABLE_WITH_PICKAXE);
     }

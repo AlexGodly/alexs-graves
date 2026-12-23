@@ -10,10 +10,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraftforge.client.ConfigGuiHandler;
+import net.minecraftforge.fmlclient.ConfigGuiHandler;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
-import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.TickEvent;
@@ -38,7 +38,7 @@ final class GravesForgeClient {
         bus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 {
                     net.minecraft.client.gui.screens.MenuScreens.register(GravesForge.BIG_COFFIN.get(), com.alexgodly.graves.client.BigCoffinScreen::new);
-                    net.minecraftforge.client.ClientRegistry.registerKeyBinding(ClientNet.MENU_KEY);
+                    net.minecraftforge.fmlclient.registry.ClientRegistry.registerKeyBinding(ClientNet.MENU_KEY);
                 }));
         bus.addListener((AddPackFindersEvent e) -> {
             if (e.getPackType() != PackType.CLIENT_RESOURCES) return;
@@ -54,7 +54,7 @@ final class GravesForgeClient {
             if (e.getType() == RenderGameOverlayEvent.ElementType.ALL)
                 com.alexgodly.graves.client.CoffinRest.render(new com.alexgodly.graves.client.GuiGraphics(e.getMatrixStack()), e.getPartialTicks());
         });
-        MinecraftForge.EVENT_BUS.addListener((ScreenEvent.InitScreenEvent.Post e) -> com.alexgodly.graves.client.CoffinRest.afterInit(e.getScreen()));
+        MinecraftForge.EVENT_BUS.addListener((GuiScreenEvent.InitGuiEvent.Post e) -> com.alexgodly.graves.client.CoffinRest.afterInit(e.getGui()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END) ClientNet.tick();
         });

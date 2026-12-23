@@ -9,6 +9,12 @@ on:
         description: Class names (dots), space separated
         required: false
         default: ""
+      flags:
+        required: false
+        default: "-protected"
+      lines:
+        required: false
+        default: "200"
       grep:
         description: Regex of class names to list (searches nested jars too)
         required: false
@@ -39,4 +45,4 @@ jobs:
           GREP='${{ inputs.grep }}'
           if [ -n "$GREP" ]; then for j in $(cat /tmp/jars.txt); do unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -E '\.class$' | grep -E "$GREP" | sed "s|^|$(basename $j): |"; done | head -300; fi
           CLASSES='${{ inputs.classes }}'
-          for c in $CLASSES; do echo "=== $c"; javap -protected -cp "$CP" "$c" 2>&1 | head -${{ inputs.lines || 200 }}; done
+          for c in $CLASSES; do echo "=== $c"; javap ${{ inputs.flags || '-protected' }} -cp "$CP" "$c" 2>&1 | head -${{ inputs.lines || 200 }}; done

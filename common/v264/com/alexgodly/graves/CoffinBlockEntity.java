@@ -33,13 +33,13 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
         @Override
         protected void onOpen(Level level, BlockPos pos, BlockState state) {
-            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6f, 0.7f + level.random.nextFloat() * 0.1f);
+            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6f, 0.7f + level.getRandom().nextFloat() * 0.1f);
             setOpen(state, true);
         }
 
         @Override
         protected void onClose(Level level, BlockPos pos, BlockState state) {
-            level.playSound(null, pos, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.6f, 0.7f + level.random.nextFloat() * 0.1f);
+            level.playSound(null, pos, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.6f, 0.7f + level.getRandom().nextFloat() * 0.1f);
             setOpen(state, false);
         }
 
@@ -69,25 +69,25 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
-        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, reg);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
+        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items);
         if (!material.isEmpty()) tag.putString("material", material);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, reg);
-        material = tag.getString("material");
+        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items);
+        material = tag.getStringOr("material", "");
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput input) {
+    protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter input) {
         super.applyImplicitComponents(input);
         CustomData d = input.get(DataComponents.CUSTOM_DATA);
-        if (d != null && d.contains("material")) material = d.copyTag().getString("material");
+        if (d != null) material = d.copyTag().getStringOr("material", "");
     }
 
     @Override
@@ -157,13 +157,13 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void startOpen(Player player) {
-        if (!remove && !player.isSpectator()) openers.incrementOpeners(player, getLevel(), getBlockPos(), getBlockState());
+    public void startOpen(net.minecraft.world.entity.ContainerUser player) {
+        if (!remove && !player.getLivingEntity().isSpectator()) openers.incrementOpeners(player.getLivingEntity(), getLevel(), getBlockPos(), getBlockState(), player.getContainerInteractionRange());
     }
 
     @Override
-    public void stopOpen(Player player) {
-        if (!remove && !player.isSpectator()) openers.decrementOpeners(player, getLevel(), getBlockPos(), getBlockState());
+    public void stopOpen(net.minecraft.world.entity.ContainerUser player) {
+        if (!remove && !player.getLivingEntity().isSpectator()) openers.decrementOpeners(player.getLivingEntity(), getLevel(), getBlockPos(), getBlockState());
     }
 
     public void recheckOpen() {

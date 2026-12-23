@@ -56,10 +56,10 @@ public final class GraveRecord {
     public CompoundTag save(HolderLookup.Provider reg, boolean withItems) {
         CompoundTag t = new CompoundTag();
         t.putInt("id", id);
-        if (owner != null) t.putUUID("owner", owner);
+        if (owner != null) t.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         t.putString("name", ownerName);
         t.putString("dim", dimension);
-        t.put("pos", NbtUtils.writeBlockPos(pos));
+        t.putIntArray("pos", new int[] {pos.getX(), pos.getY(), pos.getZ()});
         t.putLong("created", created);
         t.putLong("protected", protectedUntil);
         t.putLong("expires", expiresAt);
@@ -77,7 +77,7 @@ public final class GraveRecord {
                 if (e.stack().isEmpty()) continue;
                 CompoundTag it = new CompoundTag();
                 it.putString("slot", e.slot());
-                it.put("item", e.stack().save(reg));
+                ItemStack.CODEC.encodeStart(reg.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), e.stack()).result().ifPresent(v -> it.put("item", v));
                 list.add(it);
             }
             t.put("items", list);
@@ -89,33 +89,34 @@ public final class GraveRecord {
 
     public static GraveRecord load(CompoundTag t, HolderLookup.Provider reg) {
         GraveRecord g = new GraveRecord();
-        g.id = t.getInt("id");
-        if (t.hasUUID("owner")) g.owner = t.getUUID("owner");
-        g.ownerName = t.getString("name");
-        g.dimension = t.getString("dim");
-        g.pos = NbtUtils.readBlockPos(t, "pos").orElse(BlockPos.ZERO);
-        g.created = t.getLong("created");
-        g.protectedUntil = t.getLong("protected");
-        g.expiresAt = t.getLong("expires");
-        g.xpLevel = t.getInt("xpLevel");
-        g.xpProgress = t.getFloat("xpProgress");
-        g.xpTotal = t.getInt("xpTotal");
-        g.xpVanilla = t.getInt("xpVanilla");
-        g.style = t.getInt("style");
-        g.deathMessage = t.getString("death");
+        g.id = t.getIntOr("id", 0);
+        g.owner = t.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        g.ownerName = t.getStringOr("name", "");
+        g.dimension = t.getStringOr("dim", "");
+        int[] p = t.getIntArray("pos").orElse(new int[0]);
+        g.pos = p.length == 3 ? new BlockPos(p[0], p[1], p[2]) : BlockPos.ZERO;
+        g.created = t.getLongOr("created", 0L);
+        g.protectedUntil = t.getLongOr("protected", 0L);
+        g.expiresAt = t.getLongOr("expires", 0L);
+        g.xpLevel = t.getIntOr("xpLevel", 0);
+        g.xpProgress = t.getFloatOr("xpProgress", 0f);
+        g.xpTotal = t.getIntOr("xpTotal", 0);
+        g.xpVanilla = t.getIntOr("xpVanilla", 0);
+        g.style = t.getIntOr("style", 0);
+        g.deathMessage = t.getStringOr("death", "");
         try {
-            g.state = State.valueOf(t.getString("state"));
+            g.state = State.valueOf(t.getStringOr("state", ""));
         } catch (IllegalArgumentException e) {
             g.state = State.WAITING;
         }
-        ListTag list = t.getList("items", Tag.TAG_COMPOUND);
+        ListTag list = t.getListOrEmpty("items");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag it = list.getCompound(i);
-            ItemStack s = ItemStack.parseOptional(reg, it.getCompound("item"));
-            if (!s.isEmpty()) g.items.add(new Entry(it.getString("slot"), s));
+            CompoundTag it = list.getCompoundOrEmpty(i);
+            ItemStack s = it.get("item") == null ? ItemStack.EMPTY : ItemStack.OPTIONAL_CODEC.parse(reg.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), it.get("item")).result().orElse(ItemStack.EMPTY);
+            if (!s.isEmpty()) g.items.add(new Entry(it.getStringOr("slot", ""), s));
         }
-        readUuids(t.getList("carry", Tag.TAG_STRING), g.carry);
-        readUuids(t.getList("loot", Tag.TAG_STRING), g.loot);
+        readUuids(t.getListOrEmpty("carry"), g.carry);
+        readUuids(t.getListOrEmpty("loot"), g.loot);
         return g;
     }
 
@@ -128,7 +129,7 @@ public final class GraveRecord {
     private static void readUuids(ListTag l, Set<UUID> out) {
         for (int i = 0; i < l.size(); i++) {
             try {
-                out.add(UUID.fromString(l.getString(i)));
+                out.add(UUID.fromString(l.getStringOr(i, "")));
             } catch (IllegalArgumentException ignored) {
             }
         }

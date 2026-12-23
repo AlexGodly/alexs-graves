@@ -25,5 +25,8 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew dependencies --configuration compileClasspath -q > /dev/null 2>&1 || true
-          CP=$(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -E "minecraft|fabric-api|fabric-[a-z-]*-v[0-9]|neoforge|forge" | tr '\n' ':')
-          for c in ${{ inputs.classes }}; do echo "=== $c"; javap -public -cp "$CP" "$c" 2>&1 | head -150; done
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -F "$MC" | grep -v sources > /tmp/jars.txt
+          echo "jars:"; cat /tmp/jars.txt | head -20
+          CP=$(tr '\n' ':' < /tmp/jars.txt)
+          for c in ${{ inputs.classes }}; do echo "=== $c"; javap -public -cp "$CP" "$c" 2>&1 | head -${{ inputs.lines || 200 }}; done

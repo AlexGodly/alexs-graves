@@ -46,29 +46,29 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("look", look);
         tag.putInt("hide", hide);
         tag.putInt("original", original);
         tag.putInt("size", size);
         if (profile != null) {
-            ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, profile).result().ifPresent(p -> tag.put("profile", p));
+            tag.store("profile", ResolvableProfile.CODEC, profile);
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
-        look = tag.getInt("look");
-        hide = tag.getInt("hide");
-        original = tag.contains("original") ? tag.getInt("original") : -1;
-        size = tag.contains("size") ? tag.getInt("size") : 1;
-        profile = tag.contains("profile") ? ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get("profile")).result().orElse(null) : null;
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        look = tag.getIntOr("look", 0);
+        hide = tag.getIntOr("hide", 0);
+        original = tag.getIntOr("original", -1);
+        size = tag.getIntOr("size", 1);
+        profile = tag.read("profile", ResolvableProfile.CODEC).orElse(null);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput input) {
+    protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter input) {
         super.applyImplicitComponents(input);
         ResolvableProfile p = input.get(DataComponents.PROFILE);
         if (p != null) this.profile = p;

@@ -36,31 +36,29 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("grave", graveId);
-        if (owner != null) tag.putUUID("owner", owner);
+        if (owner != null) tag.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         tag.putString("name", ownerName);
         tag.putLong("protected", protectedUntil);
         tag.putBoolean("corpse", corpse);
         tag.putInt("csize", corpseSize);
         if (profile != null) {
-            ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, profile).result().ifPresent(p -> tag.put("profile", p));
+            tag.store("profile", ResolvableProfile.CODEC, profile);
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
-        graveId = tag.getInt("grave");
-        if (tag.hasUUID("owner")) owner = tag.getUUID("owner");
-        ownerName = tag.getString("name");
-        protectedUntil = tag.getLong("protected");
-        corpse = tag.getBoolean("corpse");
-        corpseSize = tag.contains("csize") ? tag.getInt("csize") : 1;
-        if (tag.contains("profile")) {
-            profile = ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get("profile")).result().orElse(null);
-        }
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        graveId = tag.getIntOr("grave", 0);
+        owner = tag.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        ownerName = tag.getStringOr("name", "");
+        protectedUntil = tag.getLongOr("protected", 0L);
+        corpse = tag.getBooleanOr("corpse", false);
+        corpseSize = tag.getIntOr("csize", 1);
+        profile = tag.read("profile", ResolvableProfile.CODEC).orElse(null);
     }
 
     @Override

@@ -38,19 +38,19 @@ public class TombstoneBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
         for (int i = 0; i < LINES; i++) tag.putString("line" + i, lines[i]);
         tag.putInt("color", color);
         tag.putBoolean("glow", glow);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
-        for (int i = 0; i < LINES; i++) lines[i] = tag.getString("line" + i);
-        color = tag.contains("color") ? tag.getInt("color") : -1;
-        glow = tag.getBoolean("glow");
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        for (int i = 0; i < LINES; i++) lines[i] = tag.getStringOr("line" + i, "");
+        color = tag.getIntOr("color", -1);
+        glow = tag.getBooleanOr("glow", false);
     }
 
     @Override

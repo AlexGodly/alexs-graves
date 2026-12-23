@@ -8,7 +8,7 @@ OUT = os.path.join(ROOT, 'common', 'v1165')
 SUBS = [    (r'import org\.slf4j\.Logger;', 'import org.apache.logging.log4j.Logger;'),
     (r'import org\.slf4j\.LoggerFactory;', 'import org.apache.logging.log4j.LogManager;'),
     (r'LoggerFactory\.getLogger\(', 'LogManager.getLogger('),
-    (r'(\w+)\.getMinBuildHeight\(\)', '0'),
+    (r'(?:\w+\.)*\w+\.getMinBuildHeight\(\)', '0'),
     (r'(\w+)\.getInventory\(\)', r'\1.inventory'),
     (r'(\w+)\.getYRot\(\)', r'\1.yRot'),
     (r'(\w+)\.getXRot\(\)', r'\1.xRot'),

@@ -141,7 +141,7 @@ public final class GraveManager {
     public static void trackSafeGround(MinecraftServer server) {
         if (server.getTickCount() % 10 != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.isOnGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.0) {
+            if (p.isOnGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= 0) {
                 LAST_SAFE.put(p.getUUID(), Map.entry(p.level.dimension().location().toString(), p.blockPosition()));
             }
         }

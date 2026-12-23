@@ -63,6 +63,10 @@ public class GravesNeoForge {
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity>> SKIN_BE;
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.TombstoneBlockEntity>> TOMBSTONE_BE;
     static DeferredHolder<BlockEntityType<?>, BlockEntityType<com.alexgodly.graves.CoffinBlockEntity>> COFFIN_BE;
+    static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Graves.MODID);
+    static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<com.alexgodly.graves.BigCoffinMenu>> BIG_COFFIN =
+            MENUS.register("big_coffin", () -> new net.minecraft.world.inventory.MenuType<>(com.alexgodly.graves.BigCoffinMenu::new,
+                    net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Graves.MODID);
     static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, Graves.MODID);
@@ -218,12 +222,14 @@ public class GravesNeoForge {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BES.register(bus);
+        MENUS.register(bus);
         TABS.register(bus);
         SERIALIZERS.register(bus);
         Graves.MATERIAL_COFFIN_RECIPE = MATERIAL_COFFIN::get;
         Graves.GRAVE_BLOCK = GRAVE::get;
         Graves.GRAVE_BE = GRAVE_BE::get;
         Graves.SKIN_CORPSE_BE = SKIN_BE::get;
+        Graves.BIG_COFFIN_MENU = BIG_COFFIN::get;
         Graves.COFFIN_BE = COFFIN_BE::get;
         Graves.SEALED_GRAVE = SEALED::get;
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GravesCommands.register(e.getDispatcher()));
@@ -303,6 +309,7 @@ public class GravesNeoForge {
                 for (var mi : Graves.MOB_CORPSE_ITEMS) e.registerItem(mobExt, mi.get());
             });
             bus.addListener((RegisterKeyMappingsEvent e) -> e.register(ClientNet.MENU_KEY));
+            bus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) -> e.register(BIG_COFFIN.get(), com.alexgodly.graves.client.BigCoffinScreen::new));
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientNet.tick());
             container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> GravesSettingsScreen.local(parent));
         }

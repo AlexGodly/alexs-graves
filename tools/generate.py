@@ -348,7 +348,7 @@ def main():
             if not open_:
                 closed = m
                 b = m.bounds()
-                sleep = getattr(m, 'coffin_kind', 0) if s['size'] in ('normal', 'large') else 0
+                sleep = getattr(m, 'coffin_kind', 0) if s['size'] in ('normal', 'large', 'vintage') else 0
                 sleep = 0 if sleep == 3 else sleep
         write(os.path.join(A, 'blockstates', k + '.json'), {'variants': variants})
         write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:builtin/entity' if s.get('material') else 'alexs_graves:block/coffin/' + k,
@@ -515,6 +515,23 @@ def main():
                 'ingredients': [{'item': 'alexs_graves:skin_corpse_' + pose}, {'item': 'minecraft:' + extra}],
                 'result': {'id': 'alexs_graves:' + k, 'count': 1}})
             keys.append(k)
+    # Baby versions: any Steve, Alex or baby-capable mob corpse with an egg.
+    baby_keys = ['skin_corpse_' + p for p in SKIN_POSES] + ['alex_corpse_' + p for p in SKIN_POSES] + \
+                ['%s_corpse_%s' % (mob, p) for mob, _, _ in MOBS[4:] for p in SKIN_POSES]
+    for k in baby_keys:
+        write(os.path.join(D, 'alexs_graves', 'recipe', k + '_baby.json'), {
+            'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'alexs_graves_baby_corpse',
+            'ingredients': [{'item': 'alexs_graves:' + k}, {'item': 'minecraft:egg'}],
+            'result': {'id': 'alexs_graves:' + k, 'count': 1, 'components': {
+                'minecraft:block_state': {'baby': 'true'},
+                'minecraft:item_name': json.dumps(['Baby ', {'translate': 'block.alexs_graves.' + k}])}}})
+    # The random pickers: a rabbit's foot for luck, plus what they pick from.
+    for k, ing in (('random_grave', ['minecraft:cobblestone', 'minecraft:bone']), ('random_corpse', ['minecraft:rotten_flesh', 'minecraft:bone']),
+                   ('random_coffin', ['#minecraft:planks', 'minecraft:chest']), ('random_decor', ['minecraft:torch', 'minecraft:bone'])):
+        write(os.path.join(D, 'alexs_graves', 'recipe', k + '.json'), {
+            'type': 'minecraft:crafting_shapeless', 'category': 'building',
+            'ingredients': [{'tag': i[1:]} if i.startswith('#') else {'item': i} for i in ing + ['minecraft:rabbit_foot']],
+            'result': {'id': 'alexs_graves:' + k, 'count': 1}})
     lang['tooltip.alexs_graves.mob_corpse'] = 'The real mob model. Empty hand: size. Egg: baby or grown-up.'
     lang['tooltip.alexs_graves.skin'] = 'Real player model. Empty hand: size. Egg: baby or grown-up. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to the mini corpse.'
     lang['tooltip.alexs_graves.corpse'] = 'Mini corpse. Empty hand: change size. Player head, name tag or sneak + empty hand: switch to the full-size player model with that skin, keeping its pose and look.'

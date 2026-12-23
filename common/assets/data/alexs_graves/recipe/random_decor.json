@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "minecraft:torch"
+  },
+  {
+   "item": "minecraft:bone"
+  },
+  {
+   "item": "minecraft:rabbit_foot"
+  }
+ ],
+ "result": {
+  "id": "alexs_graves:random_decor",
+  "count": 1
+ }
+}

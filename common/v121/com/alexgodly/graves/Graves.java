@@ -34,6 +34,7 @@ public final class Graves {
     public static final java.util.List<Supplier<Item>> MOB_CORPSE_ITEMS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> ALEX_CORPSE_ITEMS = new java.util.ArrayList<>();
     public static Supplier<BlockEntityType<SkinCorpseBlockEntity>> SKIN_CORPSE_BE;
+    public static Supplier<net.minecraft.world.inventory.MenuType<BigCoffinMenu>> BIG_COFFIN_MENU;
     public static final java.util.List<Supplier<Block>> COFFIN_BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Item>> COFFIN_ITEMS = new java.util.ArrayList<>();
     public static final java.util.List<Supplier<Block>> DECOR_BLOCKS = new java.util.ArrayList<>();

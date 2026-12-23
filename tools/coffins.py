@@ -6,7 +6,7 @@ from models import Model
 from styles import R, skull, candle, chain, plant, blood_pool, halo, wings, engrave
 
 COFFINS = []
-ROWS = {'small': 1, 'urn': 2, 'normal': 3, 'large': 6}
+ROWS = {'small': 1, 'urn': 2, 'normal': 3, 'large': 6, 'vintage': 12}
 
 
 def coffin(key, name, theme, size, recipe, gore=0, light=0):
@@ -435,3 +435,57 @@ def _(m, o):
 @material('material_standing_coffin', 'Standing Coffin', 'normal', 'wood', 'ladder')
 def _(m, o):
     upright(m, o, MAT_MAIN['wood'], MAT_TRIM['wood'])
+
+
+
+# ================================================================ premium vintage coffins (every wood, 108 slots)
+# Old-world vampire coffins: polished six-sided body on a silver plinth with claw feet, carved side panels,
+# full-length silver carry bars, a three-tier raised lid with corner caps and a silver crest, crimson velvet inside.
+VINTAGE_SEGS = [(-8, 2, 3, 13), (2, 18, 1, 15), (18, 24, 2.5, 13.5)]
+
+
+def vintage(m, open_, wood, trim, metal='iron_block', accent='gold_block', lining='red_wool'):
+    m.coffin_kind = 1
+    h0, h = 1.5, 8.5
+    # plinth and claw feet
+    for (z1, z2, x1, x2) in VINTAGE_SEGS:
+        m.box(x1 - 0.5, 0.75, z1 - 0.5, x2 + 0.5, h0, z2 + 0.5, metal)
+    for (x, z) in ((0.5, 2.5), (14.5, 2.5), (2, -7.5), (13, -7.5), (2.5, 22.5), (12.5, 22.5), (0.5, 15.5), (14.5, 15.5)):
+        m.box(x - 0.75, 0, z - 0.75, x + 0.75, 0.75, z + 0.75, accent)
+    # body with carved panels
+    for (z1, z2, x1, x2) in VINTAGE_SEGS:
+        m.box(x1, h0, z1, x2, h, z2, {'side': wood, 'top': lining, 'bottom': wood})
+        m.box(x1 - 0.2, h - 1, z1 - 0.2, x2 + 0.2, h - 0.4, z2 + 0.2, trim)
+        m.box(x1 - 0.2, h0, z1 - 0.2, x2 + 0.2, h0 + 0.6, z2 + 0.2, trim)
+        if z2 - z1 > 8:
+            for xx, face in ((x1 - 0.1, 'w'), (x2 + 0.1, 'e')):
+                m.box(xx, h0 + 1.6, z1 + 1.5, xx, h - 2, z2 - 1.5, trim, faces=face)
+    # pillow (seen when open)
+    m.box(4, h - 0.6, 16.5, 12, h - 0.1, 21, 'white_wool', faces='u')
+    # carry bars on brackets
+    for x, d in ((1 - 0.8, -1), (15 + 0.8, 1)):
+        m.box(min(x, x + d * 0.7), 4, -4, max(x, x + d * 0.7), 4.7, 20, metal)
+        for z in (-3, 7.5, 18.5):
+            m.box(min(x - d * 0.8, x), 3.8, z, max(x - d * 0.8, x), 4.9, z + 1, accent)
+    # three-tier lid
+    rot = ('z', -45, (15.7, h, 8)) if open_ else None
+    for (z1, z2, x1, x2) in VINTAGE_SEGS:
+        m.box(x1 - 0.4, h, z1 - 0.4, x2 + 0.4, h + 1, z2 + 0.4, trim, rot=rot)
+        m.box(x1 + 0.4, h + 1, z1 + 0.4, x2 - 0.4, h + 2.2, z2 - 0.4, wood, rot=rot)
+        m.box(x1 + 1.6, h + 2.2, z1 + 1.4, x2 - 1.6, h + 3, z2 - 1.4, wood, rot=rot)
+    m.box(4.5, h + 3, -5, 11.5, h + 3.2, 21, trim, rot=rot)
+    # corner caps
+    for (x, z) in ((1.5, 2), (14.5, 2), (1.5, 17.5), (14.5, 17.5), (3.5, -7.5), (12.5, -7.5), (3, 23.5), (13, 23.5)):
+        m.box(x - 0.6, h + 0.6, z - 0.6, x + 0.6, h + 1.4, z + 0.6, metal, rot=rot)
+    # silver crest: a cross with a ring, and a nameplate
+    m.box(7.5, h + 3.2, 6, 8.5, h + 3.7, 19, metal, rot=rot)
+    m.box(5, h + 3.2, 14.5, 11, h + 3.7, 15.5, metal, rot=rot)
+    m.box(6.5, h + 3.2, 13.5, 9.5, h + 3.5, 16.5, accent, rot=rot)
+    m.box(6, h + 3.2, -3, 10, h + 3.5, 1, accent, rot=rot)
+
+
+for _k, _p, _s, _n in WOODS:
+    _theme = 'nether' if _k in ('crimson', 'warped') else 'spooky'
+    coffin('vintage_%s_coffin' % _k, 'Vintage %s Coffin' % _n, _theme, 'vintage',
+           R('PGP|PCP|PCP', {'P': _p, 'G': 'gold_block', 'C': 'chest'}))(
+        (lambda p, s: (lambda m, o: vintage(m, o, p, s)))(_p, _s))

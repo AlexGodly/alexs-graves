@@ -143,6 +143,7 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
 
     @Override
     protected AbstractContainerMenu createMenu(int id, Inventory inv) {
+        if (rows() > 6) return new BigCoffinMenu(id, inv, this);
         MenuType<?> type = switch (rows()) {
             case 1 -> MenuType.GENERIC_9x1;
             case 2 -> MenuType.GENERIC_9x2;

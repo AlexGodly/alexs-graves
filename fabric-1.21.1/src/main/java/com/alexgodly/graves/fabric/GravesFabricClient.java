@@ -36,6 +36,7 @@ public class GravesFabricClient implements ClientModInitializer {
         Graves.SKIN_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         Graves.ALEX_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         BlockEntityRenderers.register(Graves.SKIN_CORPSE_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(Graves.BIG_COFFIN_MENU.get(), com.alexgodly.graves.client.BigCoffinScreen::new);
         Graves.MOB_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         for (var mi : Graves.MOB_CORPSE_ITEMS) {
             net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(mi.get(),

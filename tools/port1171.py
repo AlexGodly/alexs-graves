@@ -13,6 +13,7 @@ SUBS = [
     (r's\.is\(ORES\)',
      'java.util.Optional.ofNullable(net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES)).map(s::is).orElse(false)'),
     (r'JsonParser\.parseString\(', 'new JsonParser().parse('),
+    (r'JsonParser\.parseString\(', 'new JsonParser().parse('),
     # Forge 1.17 can't ship MixinExtras, so plain Redirects.
     (r'import com\.llamalad7\.mixinextras\.injector\.wrapoperation\.Operation;\n', ''),
     (r'import com\.llamalad7\.mixinextras\.injector\.wrapoperation\.WrapOperation;', 'import org.spongepowered.asm.mixin.injection.Redirect;'),
@@ -26,6 +27,10 @@ SUBS = [
      'public ClientboundBlockEntityDataPacket getUpdatePacket() {\n        return new ClientboundBlockEntityDataPacket(worldPosition, 127, getUpdateTag());\n    }\n\n'
      '    /** Forge calls this; Fabric gets it from a client mixin. */\n'
      '    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {\n        load(pkt.getTag());\n    }'),
+]
+
+
+FORGE_PLAYER = [
 ]
 
 
@@ -60,6 +65,14 @@ def main():
             text = saves(text)
             with open(dst, 'w') as fh:
                 fh.write(text)
+    # Forge 1.17 can't ship MixinExtras, so it gets a plain Redirect copy of PlayerMixin.
+    # (Fabric keeps WrapOperation: Fabric API redirects the same call.)
+    text = open(os.path.join(OUT, 'com/alexgodly/graves/mixin/PlayerMixin.java')).read()
+    for a, b in FORGE_PLAYER:
+        text = re.sub(a, b, text, flags=re.S)
+    dst = os.path.join(ROOT, 'forge-1.17.1/src/main/java/com/alexgodly/graves/mixin/PlayerMixin.java')
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    open(dst, 'w').write(text)
     print('v1171 written')
 
 

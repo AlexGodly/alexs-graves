@@ -33,10 +33,12 @@ public final class Profile {
         return profile.getId() != null && !profile.getProperties().isEmpty();
     }
 
-    public CompletableFuture<Profile> resolve() {
-        CompletableFuture<Profile> f = new CompletableFuture<>();
-        SkullBlockEntity.fetchGameProfile(profile.getName()).thenAccept(p -> f.complete(new Profile(p.orElse(profile))));
-        return f;
+    public CompletableFuture<Profile> resolve(net.minecraft.server.MinecraftServer server) {
+        if (server.getProfileCache() == null) return CompletableFuture.completedFuture(this);
+        return server.getProfileCache().getAsync(profile.getName()).thenApplyAsync(o -> o.map(gp -> {
+            var r = server.getSessionService().fetchProfile(gp.getId(), true);
+            return new Profile(r != null ? r.profile() : gp);
+        }).orElse(this), net.minecraft.Util.backgroundExecutor());
     }
 
     public CompoundTag save() {

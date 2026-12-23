@@ -15,8 +15,14 @@ SUBS = [
     # Saved data factory
     (r'\.computeIfAbsent\(t -> load\(t, null\), GraveData::new, Graves\.MODID\)', '.computeIfAbsent(new SavedData.Factory<>(GraveData::new, t -> load(t, null), null), Graves.MODID)'),
     # Profiles are fetched by name.
-    (r'SkullBlockEntity\.updateGameprofile\(profile, p -> f\.complete\(new Profile\(p\)\)\);',
-     'SkullBlockEntity.fetchGameProfile(profile.getName()).thenAccept(p -> f.complete(new Profile(p.orElse(profile))));'),
+    (r'public CompletableFuture<Profile> resolve\(\) \{\n\s*CompletableFuture<Profile> f = new CompletableFuture<>\(\);\n\s*SkullBlockEntity\.updateGameprofile\(profile, p -> f\.complete\(new Profile\(p\)\)\);\n\s*return f;',
+     'public CompletableFuture<Profile> resolve(net.minecraft.server.MinecraftServer server) {\n'
+     '        if (server.getProfileCache() == null) return CompletableFuture.completedFuture(this);\n'
+     '        return server.getProfileCache().getAsync(profile.getName()).thenApplyAsync(o -> o.map(gp -> {\n'
+     '            var r = server.getSessionService().fetchProfile(gp.getId(), true);\n'
+     '            return new Profile(r != null ? r.profile() : gp);\n'
+     '        }).orElse(this), net.minecraft.Util.backgroundExecutor());'),
+    (r'p\.resolve\(\)\.thenAcceptAsync\(', 'p.resolve(level.getServer()).thenAcceptAsync('),
     # Recipes come in holders with their id.
     (r'for \(CraftingRecipe h : rm\.getAllRecipesFor\(RecipeType\.CRAFTING\)\) \{\n(\s*)if \(!h\.getId\(\)\.getNamespace\(\)\.equals\(Graves\.MODID\)\) continue;\n(\s*)Entry e = toEntry\(h, reg\);',
      r'for (var holder : rm.getAllRecipesFor(RecipeType.CRAFTING)) {\n\1CraftingRecipe h = holder.value();\n\1if (!holder.id().getNamespace().equals(Graves.MODID)) continue;\n\2Entry e = toEntry(holder.id(), h, reg);'),

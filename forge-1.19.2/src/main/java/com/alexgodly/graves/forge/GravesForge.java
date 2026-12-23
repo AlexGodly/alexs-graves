@@ -145,7 +145,7 @@ public class GravesForge {
         new CreativeModeTab("alexs_graves.coffins") {
             @Override
             public ItemStack makeIcon() {
-                return new ItemStack(Graves.COFFIN_ITEMS.get(0).get();
+                return new ItemStack(Graves.COFFIN_ITEMS.get(0).get());
             }
 
             @Override
@@ -174,7 +174,7 @@ public class GravesForge {
         new CreativeModeTab("alexs_graves.decor") {
             @Override
             public ItemStack makeIcon() {
-                return new ItemStack(Graves.DECOR_ITEMS.get(0).get();
+                return new ItemStack(Graves.DECOR_ITEMS.get(0).get());
             }
 
             @Override
@@ -191,7 +191,7 @@ public class GravesForge {
         new CreativeModeTab("alexs_graves.corpses") {
             @Override
             public ItemStack makeIcon() {
-                return new ItemStack(Graves.CORPSE_ITEMS.get(0).get();
+                return new ItemStack(Graves.CORPSE_ITEMS.get(0).get());
             }
 
             @Override
@@ -217,7 +217,7 @@ public class GravesForge {
         new CreativeModeTab("alexs_graves") {
             @Override
             public ItemStack makeIcon() {
-                return new ItemStack(Graves.STYLE_ITEMS.get(1).get();
+                return new ItemStack(Graves.STYLE_ITEMS.get(1).get());
             }
 
             @Override

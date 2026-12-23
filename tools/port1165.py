@@ -137,6 +137,23 @@ final class Poses {
     }
 }
 ''')
+    # Forge 1.16.5 compiles against MCP class names and has no MixinExtras.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('port1171', os.path.join(ROOT, 'tools/port1171.py'))
+    p1171 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(p1171)
+    text = open(os.path.join(OUT, 'com/alexgodly/graves/mixin/PlayerMixin.java')).read()
+    for a, b in p1171.FORGE_PLAYER:
+        text = re.sub(a, b, text, flags=re.S)
+    moj = os.path.join(ROOT, 'forge-1.16.5/moj')
+    os.makedirs(os.path.join(moj, 'com/alexgodly/graves/mixin'), exist_ok=True)
+    open(os.path.join(moj, 'com/alexgodly/graves/mixin/PlayerMixin.java'), 'w').write(text)
+    spec = importlib.util.spec_from_file_location('mcpify', os.path.join(ROOT, 'tools/mcpify.py'))
+    mcp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mcp)
+    table = os.path.join(ROOT, 'tools/classmap1165.txt')
+    mcp.main(table, OUT, OUT + 'mcp')
+    mcp.main(table, moj, os.path.join(ROOT, 'forge-1.16.5/src/main/java'))
     print('v1165 written')
 
 

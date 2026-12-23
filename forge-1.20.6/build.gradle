@@ -1,0 +1,56 @@
+plugins {
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+version = "${mod_version}+forge-${minecraft_version}"
+group = 'com.alexgodly'
+
+base {
+    archivesName = 'alexs-graves'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir '../common/v1206'
+            exclude { it.file.path.contains('common/v121') && (it.file.path.endsWith('mixin/PlayerMixin.java')) }
+        }
+        resources {
+            srcDir '../common/assets'
+            srcDir '../common/data1206'
+            exclude { it.file.path.contains('common/assets/data/') }
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.shedaniel.me/' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+
+processResources {
+    inputs.property 'version', mod_version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': mod_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes('MixinConfigs': 'alexs_graves.mixins.json')
+    }
+}

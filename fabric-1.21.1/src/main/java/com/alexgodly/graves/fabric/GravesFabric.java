@@ -1,5 +1,6 @@
 package com.alexgodly.graves.fabric;
 
+import com.alexgodly.graves.CorpseGraveBlock;
 import com.alexgodly.graves.GraveBlock;
 import com.alexgodly.graves.GraveBlockEntity;
 import com.alexgodly.graves.GraveManager;
@@ -41,10 +42,14 @@ public class GravesFabric implements ModInitializer {
                 .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
                 .pushReaction(PushReaction.BLOCK).sound(SoundType.STONE)
                 .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
+        Block corpseBlock = Registry.register(BuiltInRegistries.BLOCK, id("corpse_grave"), new CorpseGraveBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                .pushReaction(PushReaction.BLOCK).sound(SoundType.STONE)));
         BlockEntityType<GraveBlockEntity> be = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("grave"),
-                BlockEntityType.Builder.of(GraveBlockEntity::new, block).build(null));
+                BlockEntityType.Builder.of(GraveBlockEntity::new, block, corpseBlock).build(null));
         Item sealed = Registry.register(BuiltInRegistries.ITEM, id("sealed_grave"), new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
         Graves.GRAVE_BLOCK = () -> block;
+        Graves.CORPSE_GRAVE_BLOCK = () -> corpseBlock;
         Graves.GRAVE_BE = () -> be;
         Graves.SEALED_GRAVE = () -> sealed;
         for (int i = 0; i < GraveStyles.COUNT; i++) {

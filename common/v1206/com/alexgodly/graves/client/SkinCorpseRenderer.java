@@ -227,6 +227,17 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
                 model.rightArm.zRot = 0.04f;
                 model.leftArm.zRot = -0.04f;
             }
+            case 7 -> {
+                // Standing, head hanging, arms limp at the sides.
+                ps.scale(-0.9375f, -0.9375f, 0.9375f);
+                ps.translate(0, -1.501, 0);
+                model.head.xRot = 0.45f;
+                model.head.zRot = 0.12f;
+                model.rightArm.zRot = 0.06f;
+                model.leftArm.zRot = -0.06f;
+                model.rightArm.xRot = 0.05f;
+                model.leftLeg.xRot = 0.04f;
+            }
             default -> {
                 ps.scale(-0.9f, -0.9f, 0.9f);
                 ps.translate(0, -1.501 - 0.06, 0);

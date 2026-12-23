@@ -56,6 +56,7 @@ public class StyleItem extends BlockItem implements Themed {
     @Override
     public ActionResult<ItemStack> use(World level, PlayerEntity player, Hand hand) {
         ItemStack s = player.getItemInHand(hand);
+        if (SealedGraveItem.isCarried(s)) return SealedGraveItem.openCarried(level, player, hand);
         if (!level.isClientSide && player instanceof ServerPlayerEntity sp) {
             if (!StylePicker.allowed(style)) {
                 sp.sendMessage(GraveManager.prefix().append(new net.minecraft.util.text.StringTextComponent("This grave style is turned off on this server.").withStyle(TextFormatting.RED)), net.minecraft.util.Util.NIL_UUID);
@@ -72,7 +73,17 @@ public class StyleItem extends BlockItem implements Themed {
     }
 
     @Override
+    public net.minecraft.util.ActionResultType useOn(net.minecraft.item.ItemUseContext ctx) {
+        if (SealedGraveItem.isCarried(ctx.getItemInHand())) return SealedGraveItem.placeCarried(ctx);
+        return super.useOn(ctx);
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.World ctx, List<ITextComponent> lines, ITooltipFlag flag) {
+        if (SealedGraveItem.isCarried(stack)) {
+            SealedGraveItem.carriedTooltip(stack, lines);
+            return;
+        }
         String t = GraveStyles.THEMES[GraveStyles.THEME[style]];
         lines.add(new net.minecraft.util.text.TranslationTextComponent("tooltip.alexs_graves.theme", Character.toUpperCase(t.charAt(0)) + t.substring(1)).withStyle(TextFormatting.DARK_PURPLE));
         lines.add(new net.minecraft.util.text.TranslationTextComponent("tooltip.alexs_graves.style").withStyle(TextFormatting.GRAY));

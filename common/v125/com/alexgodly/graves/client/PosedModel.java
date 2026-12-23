@@ -81,6 +81,15 @@ public class PosedModel extends Model {
                 rightArm.zRot = 0.04f;
                 leftArm.zRot = -0.04f;
             }
+            case 7 -> {
+                // standing, head hanging, arms limp at the sides
+                head.xRot = 0.45f;
+                head.zRot = 0.12f;
+                rightArm.zRot = 0.06f;
+                leftArm.zRot = -0.06f;
+                rightArm.xRot = 0.05f;
+                leftLeg.xRot = 0.04f;
+            }
             default -> {
                 head.zRot = 0.4f;
                 head.xRot = 0.2f;
@@ -125,6 +134,10 @@ public class PosedModel extends Model {
                 ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(12f));
                 ps.scale(-0.95f, -0.95f, 0.95f);
                 ps.translate(0, -1.501 + 0.62, 0);
+            }
+            case 7 -> {
+                ps.scale(-0.9375f, -0.9375f, 0.9375f);
+                ps.translate(0, -1.501, 0);
             }
             default -> {
                 ps.scale(-0.9f, -0.9f, 0.9f);

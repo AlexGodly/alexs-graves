@@ -36,7 +36,7 @@ public final class Payloads {
     /** One button press in a grave screen. */
     public record Action(int action, int grave, int index, String text) implements Payload {
         public static final int OPEN_MENU = 0, VIEW = 1, TAKE = 2, TAKE_ALL = 3, TELEPORT = 4, OPEN_TO_ALL = 5, REVOKE = 6,
-                RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10, CRAFT = 11, EDIT_TEXT = 12;
+                RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10, CRAFT = 11, EDIT_TEXT = 12, CARRY_ALL = 13, ANSWER = 14;
         public static final ResourceLocation ID = key("action");
 
         public Action(int action, int grave, int index) {
@@ -60,14 +60,31 @@ public final class Payloads {
 
     // ------------------------------------------------------------ server -> client
     /** One line in the graves menu. */
-    public record Row(int id, String owner, String dimension, BlockPos pos, long ageMinutes, int stacks, String state, long protectedMinutes, boolean active) {
+    /** flags: 1 = closed by the owner, 2 = anyone can carry it. requests = players waiting for an answer. */
+    public record Row(int id, String owner, String dimension, BlockPos pos, long ageMinutes, int stacks, String state, long protectedMinutes, boolean active,
+                      int flags, int requests) {
         void write(PacketBuffer b) {
             b.writeVarInt(id); b.writeUtf(owner); b.writeUtf(dimension); b.writeBlockPos(pos);
             b.writeVarLong(ageMinutes); b.writeVarInt(stacks); b.writeUtf(state); b.writeVarLong(protectedMinutes); b.writeBoolean(active);
+            b.writeVarInt(flags); b.writeVarInt(requests);
         }
 
         static Row read(PacketBuffer b) {
-            return new Row(b.readVarInt(), b.readUtf(), b.readUtf(), b.readBlockPos(), b.readVarLong(), b.readVarInt(), b.readUtf(), b.readVarLong(), b.readBoolean());
+            return new Row(b.readVarInt(), b.readUtf(), b.readUtf(), b.readBlockPos(), b.readVarLong(), b.readVarInt(), b.readUtf(), b.readVarLong(), b.readBoolean(),
+                    b.readVarInt(), b.readVarInt());
+        }
+
+        public boolean closed() {
+            return (flags & 1) != 0;
+        }
+
+        public boolean carryAll() {
+            return (flags & 2) != 0;
+        }
+
+        /** Anyone can take the items right now. */
+        public boolean open() {
+            return active && protectedMinutes <= 0 && !closed();
         }
     }
 
@@ -95,7 +112,7 @@ public final class Payloads {
     /** What is inside one grave. */
     public record View(int id, String owner, String dimension, BlockPos pos, long ageMinutes, long protectedMinutes, int xpLevels,
                        String death, List<String> slots, List<ItemStack> items, boolean canTake, boolean isOwner, boolean admin,
-                       boolean canTeleport) implements Payload {
+                       boolean canTeleport, int flags, String requests) implements Payload {
         public static final ResourceLocation ID = key("view");
 
         @Override
@@ -113,6 +130,7 @@ public final class Payloads {
                 b.writeItem(items.get(i));
             }
             b.writeBoolean(canTake); b.writeBoolean(isOwner); b.writeBoolean(admin); b.writeBoolean(canTeleport);
+            b.writeVarInt(flags); b.writeUtf(requests, 32767);
         }
 
         public static View read(PacketBuffer b) {
@@ -129,7 +147,26 @@ public final class Payloads {
                 slots.add(b.readUtf());
                 items.add(b.readItem());
             }
-            return new View(id, owner, dim, pos, age, prot, xp, death, slots, items, b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readBoolean());
+            return new View(id, owner, dim, pos, age, prot, xp, death, slots, items, b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readBoolean(),
+                    b.readVarInt(), b.readUtf(32767));
+        }
+
+        public boolean closed() {
+            return (flags & 1) != 0;
+        }
+
+        public boolean carryAll() {
+            return (flags & 2) != 0;
+        }
+
+        /** Players asking for access, as {id, name} pairs. */
+        public List<String[]> requestList() {
+            List<String[]> out = new ArrayList<>();
+            for (String line : requests.split("\n")) {
+                int i = line.indexOf('=');
+                if (i > 0) out.add(new String[] {line.substring(0, i), line.substring(i + 1)});
+            }
+            return out;
         }
     }
 

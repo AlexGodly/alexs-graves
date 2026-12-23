@@ -15,6 +15,8 @@ public final class Graves {
     public static final Logger LOG = LoggerFactory.getLogger("Alex's Graves");
 
     public static Supplier<Block> GRAVE_BLOCK;
+    /** The body that marks a death when graves are set to corpses (alone or next to the grave). */
+    public static Supplier<Block> CORPSE_GRAVE_BLOCK;
     public static Supplier<BlockEntityType<GraveBlockEntity>> GRAVE_BE;
     public static Supplier<Item> SEALED_GRAVE;
     /** One decoration block and item per grave style, in style order. */

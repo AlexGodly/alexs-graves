@@ -31,7 +31,7 @@ public final class Payloads {
     /** One button press in a grave screen. */
     public record Action(int action, int grave, int index, String text) implements CustomPacketPayload {
         public static final int OPEN_MENU = 0, VIEW = 1, TAKE = 2, TAKE_ALL = 3, TELEPORT = 4, OPEN_TO_ALL = 5, REVOKE = 6,
-                RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10, CRAFT = 11, EDIT_TEXT = 12;
+                RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10, CRAFT = 11, EDIT_TEXT = 12, CARRY_ALL = 13, ANSWER = 14;
         public static final Type<Action> TYPE = typeOf("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of(
                 (b, p) -> { b.writeVarInt(p.action); b.writeVarInt(p.grave); b.writeVarInt(p.index); b.writeUtf(p.text, 32767); },
@@ -49,13 +49,30 @@ public final class Payloads {
 
     // ------------------------------------------------------------ server -> client
     /** One line in the graves menu. */
-    public record Row(int id, String owner, String dimension, BlockPos pos, long ageMinutes, int stacks, String state, long protectedMinutes, boolean active) {
+    /** flags: 1 = closed by the owner, 2 = anyone can carry it. requests = players waiting for an answer. */
+    public record Row(int id, String owner, String dimension, BlockPos pos, long ageMinutes, int stacks, String state, long protectedMinutes, boolean active,
+                      int flags, int requests) {
         static final StreamCodec<RegistryFriendlyByteBuf, Row> CODEC = StreamCodec.of(
                 (b, r) -> {
                     b.writeVarInt(r.id); b.writeUtf(r.owner); b.writeUtf(r.dimension); b.writeBlockPos(r.pos);
                     b.writeVarLong(r.ageMinutes); b.writeVarInt(r.stacks); b.writeUtf(r.state); b.writeVarLong(r.protectedMinutes); b.writeBoolean(r.active);
+                    b.writeVarInt(r.flags); b.writeVarInt(r.requests);
                 },
-                b -> new Row(b.readVarInt(), b.readUtf(), b.readUtf(), b.readBlockPos(), b.readVarLong(), b.readVarInt(), b.readUtf(), b.readVarLong(), b.readBoolean()));
+                b -> new Row(b.readVarInt(), b.readUtf(), b.readUtf(), b.readBlockPos(), b.readVarLong(), b.readVarInt(), b.readUtf(), b.readVarLong(), b.readBoolean(),
+                        b.readVarInt(), b.readVarInt()));
+
+        public boolean closed() {
+            return (flags & 1) != 0;
+        }
+
+        public boolean carryAll() {
+            return (flags & 2) != 0;
+        }
+
+        /** Anyone can take the items right now. */
+        public boolean open() {
+            return active && protectedMinutes <= 0 && !closed();
+        }
     }
 
     /** The graves menu: my graves, history and (admins) all graves. */
@@ -78,7 +95,7 @@ public final class Payloads {
     /** What is inside one grave. */
     public record View(int id, String owner, String dimension, BlockPos pos, long ageMinutes, long protectedMinutes, int xpLevels,
                        String death, List<String> slots, List<ItemStack> items, boolean canTake, boolean isOwner, boolean admin,
-                       boolean canTeleport) implements CustomPacketPayload {
+                       boolean canTeleport, int flags, String requests) implements CustomPacketPayload {
         public static final Type<View> TYPE = typeOf("view");
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = StreamCodec.of(
                 (b, v) -> {
@@ -90,6 +107,7 @@ public final class Payloads {
                         ItemStack.OPTIONAL_STREAM_CODEC.encode(b, v.items.get(i));
                     }
                     b.writeBoolean(v.canTake); b.writeBoolean(v.isOwner); b.writeBoolean(v.admin); b.writeBoolean(v.canTeleport);
+                    b.writeVarInt(v.flags); b.writeUtf(v.requests, 32767);
                 },
                 b -> {
                     int id = b.readVarInt();
@@ -105,8 +123,27 @@ public final class Payloads {
                         slots.add(b.readUtf());
                         items.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(b));
                     }
-                    return new View(id, owner, dim, pos, age, prot, xp, death, slots, items, b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readBoolean());
+                    return new View(id, owner, dim, pos, age, prot, xp, death, slots, items, b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readBoolean(),
+                            b.readVarInt(), b.readUtf(32767));
                 });
+
+        public boolean closed() {
+            return (flags & 1) != 0;
+        }
+
+        public boolean carryAll() {
+            return (flags & 2) != 0;
+        }
+
+        /** Players asking for access, as {id, name} pairs. */
+        public List<String[]> requestList() {
+            List<String[]> out = new ArrayList<>();
+            for (String line : requests.split("\n")) {
+                int i = line.indexOf('=');
+                if (i > 0) out.add(new String[] {line.substring(0, i), line.substring(i + 1)});
+            }
+            return out;
+        }
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

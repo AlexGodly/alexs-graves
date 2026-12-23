@@ -118,8 +118,8 @@ public class GravesMenuScreen extends Screen {
             int f = filter();
             for (Payloads.Row r : src) {
                 String st = r.state().toLowerCase(Locale.ROOT);
-                if (tab == MINE && f == 1 && !(r.active() && r.protectedMinutes() > 0)) continue;
-                if (tab == MINE && f == 2 && !(r.active() && r.protectedMinutes() <= 0)) continue;
+                if (tab == MINE && f == 1 && !(r.active() && !r.open())) continue;
+                if (tab == MINE && f == 2 && !r.open()) continue;
                 if (tab == HISTORY && f > 0 && !st.contains(HISTORY_FILTERS[f].toLowerCase(Locale.ROOT))) continue;
                 if (tab == ALL && f == 1 && !r.active()) continue;
                 if (tab == ALL && f == 2 && r.active()) continue;
@@ -300,10 +300,20 @@ public class GravesMenuScreen extends Screen {
                 addRenderableWidget(HButton.of(x, y, 48, 18, "Restore", () -> send(Payloads.Action.RESTORE, r.id()))
                         .tip("Give everything back to the owner (must be online)"));
             }
-            if (tab == MINE && r.protectedMinutes() > 0) {
-                x -= 40;
-                addRenderableWidget(HButton.of(x, y, 38, 18, "Open", () -> send(Payloads.Action.OPEN_TO_ALL, r.id()))
-                        .tip("Let anyone collect it now"));
+            if (tab == MINE && r.active()) {
+                x -= 46;
+                addRenderableWidget(HButton.of(x, y, 44, 18, r.carryAll() ? "§aCarry" : "§7Carry", () -> send(Payloads.Action.CARRY_ALL, r.id()))
+                        .tip(r.carryAll() ? "Anyone can pick it up and bring it to you. Click to allow only players you let carry it."
+                                : "Only players you let carry it can pick it up. Click to let anyone carry it to you."));
+                x -= 46;
+                addRenderableWidget(HButton.of(x, y, 44, 18, r.open() ? "§aOpen" : "§6Closed", () -> send(Payloads.Action.OPEN_TO_ALL, r.id()))
+                        .tip(r.open() ? "Anyone can take the items. Click to close it to everyone but you."
+                                : "Only you (and players you let in) can open it. Click to open it to everyone."));
+                if (r.requests() > 0) {
+                    x -= 30;
+                    addRenderableWidget(HButton.of(x, y, 28, 18, "§e✉" + r.requests(), () -> send(Payloads.Action.VIEW, r.id())).kind(HButton.Kind.PRIMARY)
+                            .tip(r.requests() + (r.requests() == 1 ? " player is" : " players are") + " asking for access. Click to let them carry, collect or deny."));
+                }
             }
             if (r.active() && m.canTeleport()) {
                 x -= 30;
@@ -659,6 +669,9 @@ public class GravesMenuScreen extends Screen {
             if (!r.active()) {
                 state = r.state().toLowerCase(Locale.ROOT);
                 sc = Theme.SOUL;
+            } else if (r.closed()) {
+                state = "closed";
+                sc = Theme.CANDLE;
             } else if (r.protectedMinutes() > 0) {
                 state = "protected " + r.protectedMinutes() + "m";
                 sc = Theme.CANDLE;

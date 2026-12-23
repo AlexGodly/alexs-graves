@@ -1,5 +1,6 @@
 package com.alexgodly.graves.forge;
 
+import com.alexgodly.graves.CorpseGraveBlock;
 import com.alexgodly.graves.GraveBlock;
 import com.alexgodly.graves.GraveBlockEntity;
 import com.alexgodly.graves.GraveManager;
@@ -56,8 +57,10 @@ public class GravesForge {
     static final RegistryObject<Block> GRAVE = BLOCKS.register("grave", () -> new GraveBlock(AbstractBlock.Properties.of(Material.HEAVY_METAL, MaterialColor.STONE)
             .strength(-1.0F, 3600000.0F).noDrops().noOcclusion().sound(SoundType.STONE)
             .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
+    static final RegistryObject<Block> CORPSE_GRAVE = BLOCKS.register("corpse_grave", () -> new CorpseGraveBlock(AbstractBlock.Properties.of(Material.HEAVY_METAL, MaterialColor.STONE)
+            .strength(-1.0F, 3600000.0F).noDrops().noOcclusion().sound(SoundType.STONE)));
     static final RegistryObject<TileEntityType<GraveBlockEntity>> GRAVE_BE = BES.register("grave",
-            () -> TileEntityType.Builder.of(() -> new GraveBlockEntity(null), GRAVE.get()).build(null));
+            () -> TileEntityType.Builder.of(() -> new GraveBlockEntity(null), GRAVE.get(), CORPSE_GRAVE.get()).build(null));
     static final RegistryObject<Item> SEALED = ITEMS.register("sealed_grave", () -> new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
     static RegistryObject<TileEntityType<com.alexgodly.graves.SkinCorpseBlockEntity>> SKIN_BE;
     static RegistryObject<TileEntityType<com.alexgodly.graves.TombstoneBlockEntity>> TOMBSTONE_BE;
@@ -244,6 +247,7 @@ public class GravesForge {
         SERIALIZERS.register(bus);
         Graves.MATERIAL_COFFIN_RECIPE = MATERIAL_COFFIN::get;
         Graves.GRAVE_BLOCK = GRAVE::get;
+        Graves.CORPSE_GRAVE_BLOCK = CORPSE_GRAVE::get;
         Graves.GRAVE_BE = GRAVE_BE::get;
         Graves.SKIN_CORPSE_BE = SKIN_BE::get;
         Graves.BIG_COFFIN_MENU = BIG_COFFIN::get;

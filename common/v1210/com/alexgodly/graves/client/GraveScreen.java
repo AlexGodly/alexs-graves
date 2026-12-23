@@ -22,6 +22,9 @@ public class GraveScreen extends Screen {
     private final List<int[]> accCells = new ArrayList<>();
     private int accRows, accVisible, accScroll;
     private int gridY, accY;
+    /** Where the access requests start (-1 = none), and each request's {name, y, buttons x}. */
+    private int reqY = -1;
+    private final List<Object[]> reqNames = new ArrayList<>();
 
     public GraveScreen(Payloads.View v) {
         super(Component.literal("Grave of " + v.owner()));
@@ -32,6 +35,7 @@ public class GraveScreen extends Screen {
     protected void init() {
         cells.clear();
         accCells.clear();
+        reqNames.clear();
         gridY = Theme.HEADER + 48;
         int acc = 0;
         for (int i = 0; i < v.items().size(); i++) {
@@ -59,8 +63,40 @@ public class GraveScreen extends Screen {
         accVisible = Math.min(accRows, room);
         accScroll = Math.max(0, Math.min(accScroll, accRows - accVisible));
         h = (accRows > 0 ? accY + accVisible * S + 4 : base) + buttons;
+        boolean manage = v.isOwner() || v.admin();
+        List<String[]> reqs = manage ? v.requestList() : List.of();
+        int ctl = manage ? 24 + (reqs.isEmpty() ? 0 : 12 + reqs.size() * 20) : 0;
+        h += ctl;
         left = (width - W) / 2;
         top = Math.max(4, (height - h) / 2);
+        reqY = -1;
+        if (manage) {
+            int cy = top + h - 28 - ctl;
+            int half = (W - 20) / 2;
+            boolean open = v.protectedMinutes() <= 0;
+            addRenderableWidget(new HButton.Toggle(left + 8, cy, half, 18, "Open to all", open, on -> send(Payloads.Action.OPEN_TO_ALL, 1))
+                    .tip("On: anyone can take the items. Off: only you and players you let in. Switch it any time."));
+            addRenderableWidget(new HButton.Toggle(left + 12 + half, cy, half, 18, "Anyone can carry", v.carryAll(), on -> send(Payloads.Action.CARRY_ALL, 1))
+                    .tip("On: anyone can pick it up and bring it to you (only you can open it). Off: only players you let carry it."));
+            if (!reqs.isEmpty()) {
+                reqY = cy + 24;
+                for (int i = 0; i < reqs.size(); i++) {
+                    String[] r = reqs.get(i);
+                    int ry = reqY + 12 + i * 20;
+                    int bx = left + W - 8;
+                    bx -= 40;
+                    addRenderableWidget(HButton.of(bx, ry, 40, 18, "Deny", () -> answer(0, r[0])).kind(HButton.Kind.DANGER)
+                            .tip("Say no to " + r[1]));
+                    bx -= 52;
+                    addRenderableWidget(HButton.of(bx, ry, 50, 18, "Collect", () -> answer(2, r[0]))
+                            .tip(r[1] + " gets all the items (you still get the XP)"));
+                    bx -= 46;
+                    addRenderableWidget(HButton.of(bx, ry, 44, 18, "Carry", () -> answer(1, r[0])).kind(HButton.Kind.PRIMARY)
+                            .tip(r[1] + " can pick the grave up and bring it to you"));
+                    reqNames.add(new Object[] {r[1], ry, bx});
+                }
+            }
+        }
 
         List<HButton> row = new ArrayList<>();
         if (v.canTake()) row.add(HButton.of(0, 0, 0, 20, "Take all", () -> send(Payloads.Action.TAKE_ALL, 0)).kind(HButton.Kind.PRIMARY));
@@ -68,9 +104,6 @@ public class GraveScreen extends Screen {
             send(Payloads.Action.TELEPORT, 0);
             onClose();
         }));
-        if ((v.isOwner() || v.admin()) && v.protectedMinutes() > 0) {
-            row.add(HButton.of(0, 0, 0, 20, "Open to all", () -> send(Payloads.Action.OPEN_TO_ALL, 1)).tip("Let anyone collect it now"));
-        }
         row.add(HButton.of(0, 0, 0, 20, "Back", () -> send(Payloads.Action.OPEN_MENU, 0)));
         int gap = 4, bw = (W - 16 - gap * (row.size() - 1)) / row.size();
         for (int i = 0; i < row.size(); i++) {
@@ -80,6 +113,10 @@ public class GraveScreen extends Screen {
             b.setWidth(bw);
             addRenderableWidget(b);
         }
+    }
+
+    private void answer(int how, String player) {
+        Payloads.toServer.accept(new Payloads.Action(Payloads.Action.ANSWER, v.id(), 1, how + ":" + player));
     }
 
     private void send(int action, int index) {
@@ -109,7 +146,9 @@ public class GraveScreen extends Screen {
         String where = v.pos().getX() + ", " + v.pos().getY() + ", " + v.pos().getZ() + "  ·  " + Theme.dim(v.dimension())
                 + "  ·  " + v.ageMinutes() + " min ago";
         g.drawString(font, Theme.fit(font, where, W - 16), x, y, Theme.ASH, false);
-        String status = v.protectedMinutes() > 0 ? "Protected for " + v.protectedMinutes() + " more min" : "Open to everyone";
+        String status = v.closed() ? "Closed: only the owner and players they let in"
+                : v.protectedMinutes() > 0 ? "Protected for " + v.protectedMinutes() + " more min" : "Open to everyone";
+        if (v.carryAll()) status += " · anyone can carry";
         g.drawString(font, status, x, y + 10, v.protectedMinutes() > 0 ? Theme.CANDLE : Theme.MOSS, false);
         String stats = v.xpLevels() + " levels  ·  " + v.items().size() + " stacks";
         g.drawString(font, stats, left + W - 8 - font.width(stats), y + 10, Theme.ASH, false);
@@ -157,6 +196,13 @@ public class GraveScreen extends Screen {
             g.renderItem(s, sx + 1, sy + 1);
             g.renderItemDecorations(font, s, sx + 1, sy + 1);
             if (hot) hovered = s;
+        }
+        if (reqY >= 0) {
+            Theme.label(g, font, "Asking for access", left + 8, reqY, W - 16);
+            for (Object[] r : reqNames) {
+                g.renderItem(Theme.head((String) r[0]), left + 8, (int) r[1] + 1);
+                g.drawString(font, Theme.fit(font, (String) r[0], (int) r[2] - left - 34), left + 28, (int) r[1] + 5, Theme.BONE, false);
+            }
         }
         if (!hovered.isEmpty()) g.setTooltipForNextFrame(font, hovered, mx, my);
     }

@@ -36,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Player head or name tag: use that player's skin. Sneak with an empty hand: your own skin. Rotten flesh: change the look.
  */
 public class SkinCorpseBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged", "chained", "slumped"};
+    public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged", "chained", "slumped", "standing"};
     public static final String[] LOOKS = {"Fresh", "Pale", "Rotting", "Bloody", "Burnt", "Frozen", "Drowned", "Skeleton", "Wither skeleton",
             "Prisoner", "Rotting prisoner", "Knight"};
     /** A baby-sized player (big head, small body) instead of a grown-up one. */
@@ -77,7 +77,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return pose <= 1 ? Block.box(0, 0, 0, 16, 5, 16) : pose == 2 || pose == 6 ? Block.box(2, 0, 0, 14, 14, 16) : Shapes.block();
+        return pose <= 1 ? Block.box(0, 0, 0, 16, 5, 16) : pose == 2 || pose == 6 ? Block.box(2, 0, 0, 14, 14, 16) : pose == 7 ? Block.box(3, 0, 3, 13, 16, 13) : Shapes.block();
     }
 
     @Override

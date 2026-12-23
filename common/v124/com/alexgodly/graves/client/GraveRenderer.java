@@ -24,7 +24,8 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
     public static class State extends BlockEntityRenderState {
         float yRot, bodyScale;
         int style = -1;
-        boolean body, slim, labels, prot;
+        boolean body, slim, labels, prot, closed, corpse, buried;
+        float corpseYRot;
         RenderType skin;
         String owner = "";
     }
@@ -47,7 +48,11 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         if (s.style < 0) return;
         Direction f = st.getValue(GraveBlock.FACING);
         s.yRot = -(f.toYRot() + 180f);
-        s.body = be.corpse && be.profile != null;
+        s.corpse = st.getBlock() instanceof com.alexgodly.graves.CorpseGraveBlock;
+        s.buried = s.corpse && st.getValue(com.alexgodly.graves.CorpseGraveBlock.BURIED);
+        s.corpseYRot = -f.getOpposite().toYRot();
+        boolean paired = s.corpse && be.corpse;
+        s.body = !s.corpse && be.corpse && be.profile != null;
         s.bodyScale = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.corpseSize))].scale;
         if (be.profile != null) {
             var info = Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile());
@@ -58,14 +63,31 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
             s.slim = false;
         }
         s.owner = be.ownerName;
-        s.labels = !be.ownerName.isEmpty() && be.getLevel() != null && cam.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) <= 20 * 20;
+        s.labels = !paired && !be.ownerName.isEmpty() && be.getLevel() != null && cam.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) <= 20 * 20;
         s.prot = be.getLevel() != null && be.protectedUntil > be.getLevel().getGameTime();
+        s.closed = be.protectedUntil == Long.MAX_VALUE;
     }
 
     public void submit(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam) {
         if (s.style < 0) return;
-        float[] h = GraveStyles.HEAD[s.style];
         PosedModel model = s.slim ? slim : wide;
+        if (s.corpse) {
+            if (!s.buried) {
+                // head at the side the corpse faces away from (where a grave would be), legs toward FACING
+                float k = s.bodyScale;
+                ps.pushPose();
+                ps.translate(0.5, 0, 0.5);
+                ps.mulPose(Axis.YP.rotationDegrees(s.corpseYRot));
+                ps.translate(0, 0.25 * k, 0.5 - 0.13 - 0.5 * k);
+                ps.mulPose(Axis.XP.rotationDegrees(90f));
+                ps.scale(-k, -k, k);
+                out.submitModel(model, new PosedModel.Pose(0, 0, false, false), ps, s.skin, s.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, 0, null);
+                ps.popPose();
+            }
+            if (s.labels) labels(s, ps, out, cam, s.buried ? 0.75f : 0.95f);
+            return;
+        }
+        float[] h = GraveStyles.HEAD[s.style];
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
         ps.mulPose(Axis.YP.rotationDegrees(s.yRot));
@@ -87,13 +109,15 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
             ps.popPose();
         }
         ps.popPose();
-        if (s.labels) {
-            out.submitNameTag(ps, new Vec3(0.5, GraveStyles.LABEL[s.style] + 0.27f, 0.5), 0,
-                    Component.literal(s.owner).withStyle(ChatFormatting.WHITE), false, s.lightCoords, 0.0, cam);
-            out.submitNameTag(ps, new Vec3(0.5, GraveStyles.LABEL[s.style], 0.5), 0, s.prot
-                    ? Component.literal("Protected").withStyle(ChatFormatting.YELLOW)
-                    : Component.literal("Open to everyone").withStyle(ChatFormatting.GREEN), false, s.lightCoords, 0.0, cam);
-        }
+        if (s.labels) labels(s, ps, out, cam, GraveStyles.LABEL[s.style]);
+    }
+
+    private static void labels(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam, float y) {
+        out.submitNameTag(ps, new Vec3(0.5, y + 0.27f, 0.5), 0,
+                Component.literal(s.owner).withStyle(ChatFormatting.WHITE), false, s.lightCoords, 0.0, cam);
+        out.submitNameTag(ps, new Vec3(0.5, y, 0.5), 0, s.prot
+                ? Component.literal(s.closed ? "Closed" : "Protected").withStyle(ChatFormatting.YELLOW)
+                : Component.literal("Open to everyone").withStyle(ChatFormatting.GREEN), false, s.lightCoords, 0.0, cam);
     }
 
     @Override

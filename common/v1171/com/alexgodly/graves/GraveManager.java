@@ -95,20 +95,10 @@ public final class GraveManager {
         g.style = StylePicker.pick(level, data.styles.getOrDefault(p.getUUID(), 0));
         g.pos = placeFor(p, level, inVoid, inLava);
 
-        BlockState state = Graves.GRAVE_BLOCK.get().defaultBlockState()
-                .setValue(GraveBlock.FACING, p.getDirection().getOpposite())
-                .setValue(GraveBlock.STYLE, g.style);
-        level.setBlock(g.pos, state, 3);
-        if (level.getBlockEntity(g.pos) instanceof GraveBlockEntity be) {
-            be.graveId = g.id;
-            be.owner = g.owner;
-            be.ownerName = g.ownerName;
-            be.profile = new Profile(p.getGameProfile());
-            be.corpse = GravesConfig.get().corpseAtGrave && !placeBody(level, g.pos, state, p);
-            be.corpseSize = Math.max(0, Math.min(2, GravesConfig.get().corpseSize));
-            be.protectedUntil = g.protectedUntil;
-            be.sync();
-        }
+        g.marker = Math.max(0, Math.min(2, cfg.deathMarker));
+        g.buried = g.marker == 1 ? cfg.buryCorpseOnly : g.marker == 2 && cfg.buryCorpseWithGrave;
+        g.profile = new Profile(p.getGameProfile());
+        placeMarkers(level, g, g.pos, p.getDirection().getOpposite());
         data.graves.put(g.id, g);
         enforceLimit(server, data, p.getUUID());
         data.trimHistory(p.getUUID());
@@ -116,7 +106,7 @@ public final class GraveManager {
         level.playSound(null, g.pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.6f, 0.6f);
 
         if (cfg.deathMessage) {
-            p.sendMessage(prefix().append(gray("Your items are safe in a grave at "))
+            p.sendMessage(prefix().append(gray(g.marker == 1 ? "Your items are safe with your body at " : "Your items are safe in a grave at "))
                     .append(coords(g)).append(gray(" (" + dimName(g.dimension) + "). "))
                     .append(button("My graves", "/graves list", "Show your graves", ChatFormatting.AQUA)), net.minecraft.Util.NIL_UUID);
         }
@@ -172,26 +162,75 @@ public final class GraveManager {
     }
 
     /**
-     * Lay the player's body (their own skin) as a real block in front of the grave, so anyone can mine and keep it.
-     * Returns false when there is no room; the grave then draws the body itself.
+     * Put the grave and/or corpse of g at pos. The grave faces "facing"; a corpse next to a grave lies away from it,
+     * so the two never overlap.
      */
-    private static boolean placeBody(ServerLevel level, BlockPos grave, BlockState graveState, ServerPlayer p) {
-        if (!GravesConfig.get().corpseAtGrave || Graves.SKIN_CORPSE_BLOCKS.isEmpty()) return false;
-        net.minecraft.core.Direction f = graveState.getValue(GraveBlock.FACING);
-        BlockPos at = grave.relative(f);
+    static void placeMarkers(ServerLevel level, GraveRecord g, BlockPos pos, net.minecraft.core.Direction facing) {
+        g.pos = pos;
+        g.corpsePos = null;
+        if (g.marker == 1) {
+            placeCorpse(level, g, pos, corpseDirection(level, pos, facing));
+            return;
+        }
+        BlockState state = Graves.GRAVE_BLOCK.get().defaultBlockState()
+                .setValue(GraveBlock.FACING, facing)
+                .setValue(GraveBlock.STYLE, g.style);
+        level.setBlock(pos, state, 3);
+        fill(level, pos, g);
+        if (g.marker == 2) {
+            for (net.minecraft.core.Direction d : new net.minecraft.core.Direction[] {facing, facing.getClockWise(), facing.getCounterClockWise(), facing.getOpposite()}) {
+                BlockPos at = pos.relative(d);
+                if (corpseFits(level, at, d)) {
+                    placeCorpse(level, g, at, d);
+                    g.corpsePos = at;
+                    break;
+                }
+            }
+        }
+    }
+
+    private static void placeCorpse(ServerLevel level, GraveRecord g, BlockPos at, net.minecraft.core.Direction d) {
+        BlockState body = Graves.CORPSE_GRAVE_BLOCK.get().defaultBlockState()
+                .setValue(GraveBlock.FACING, d)
+                .setValue(CorpseGraveBlock.BURIED, g.buried);
+        level.setBlock(at, body, 3);
+        fill(level, at, g);
+        // a corpse next to a grave leaves the name labels to the grave
+        if (g.marker == 2 && level.getBlockEntity(at) instanceof GraveBlockEntity be) {
+            be.corpse = true;
+            be.sync();
+        }
+    }
+
+    private static void fill(ServerLevel level, BlockPos at, GraveRecord g) {
+        if (level.getBlockEntity(at) instanceof GraveBlockEntity be) {
+            be.graveId = g.id;
+            be.owner = g.owner;
+            be.ownerName = g.ownerName;
+            be.profile = g.profile;
+            be.corpse = false;
+            be.corpseSize = Math.max(0, Math.min(2, GravesConfig.get().corpseSize));
+            be.protectedUntil = g.closed ? Long.MAX_VALUE : g.protectedUntil;
+            be.sync();
+        }
+    }
+
+    /** Room for a corpse at "at", lying toward d: free and on solid ground, and nothing solid where its legs go. */
+    private static boolean corpseFits(ServerLevel level, BlockPos at, net.minecraft.core.Direction d) {
         BlockState here = level.getBlockState(at);
         if (!(here.isAir() || here.getMaterial().isReplaceable()) || !level.getFluidState(at).isEmpty()) return false;
         if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) return false;
-        BlockState body = Graves.SKIN_CORPSE_BLOCKS.get(0).get().defaultBlockState()
-                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, f);
-        level.setBlock(at, body, 3);
-        if (level.getBlockEntity(at) instanceof SkinCorpseBlockEntity be) {
-            be.look = GravesConfig.get().goreLevel > 0 ? 1 : 0;
-            be.size = Math.max(0, Math.min(2, GravesConfig.get().corpseSize));
-            be.setProfile(new Profile(p.getGameProfile()));
-            return true;
+        BlockPos legs = at.relative(d);
+        return !level.getBlockState(legs).isCollisionShapeFullBlock(level, legs);
+    }
+
+    /** Which way a corpse on its own lies: the way it faces if its legs have room, otherwise the first side that does. */
+    private static net.minecraft.core.Direction corpseDirection(ServerLevel level, BlockPos pos, net.minecraft.core.Direction facing) {
+        for (net.minecraft.core.Direction d : new net.minecraft.core.Direction[] {facing, facing.getClockWise(), facing.getCounterClockWise(), facing.getOpposite()}) {
+            BlockPos legs = pos.relative(d);
+            if (!level.getBlockState(legs).isCollisionShapeFullBlock(level, legs)) return d;
         }
-        return false;
+        return facing;
     }
 
     /** Put a block under the grave when it would sit in lava or over nothing. */
@@ -255,13 +294,14 @@ public final class GraveManager {
             claim(server, g, p, Mode.OWNER);
         } else if (g.loot.contains(me)) {
             claim(server, g, p, Mode.LOOT);
-        } else if (g.carry.contains(me)) {
+        } else if (g.carry.contains(me) || g.carryAll && g.isProtected(now(server))) {
             carry(server, g, p);
         } else if (!g.isProtected(now(server))) {
             claim(server, g, p, Mode.ANYONE);
         } else {
             long mins = (g.protectedUntil - now(server)) / 1200 + 1;
-            p.sendMessage(prefix().append(gray("This is " + g.ownerName + "'s grave. It is protected for about " + mins + " more min. "))
+            p.sendMessage(prefix().append(gray("This is " + g.ownerName + "'s grave. " + (g.closed ? "They closed it to everyone else. "
+                    : "It is protected for about " + mins + " more min. ")))
                     .append(button("Ask for access", "/graves ask " + g.id, "Ask " + g.ownerName + " to let you carry or collect it", ChatFormatting.AQUA)), net.minecraft.Util.NIL_UUID);
             p.level.playSound(null, be.getBlockPos(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.7f, 1f);
         }
@@ -324,7 +364,8 @@ public final class GraveManager {
         g.state = GraveRecord.State.CARRIED;
         removeBlock(server, g);
         GraveData.get(server).setDirty();
-        friend.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("You picked up " + g.ownerName + "'s sealed grave. Give it to them; only they can open it.").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
+        friend.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("You picked up " + g.ownerName + "'s " + (g.marker == 1 ? "corpse" : "grave")
+                + ". Give it to them (only they can open it), or place it down anywhere.").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
         tell(server, g.owner, prefix().append(new net.minecraft.network.chat.TextComponent(friend.getGameProfile().getName() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
     }
 
@@ -342,6 +383,59 @@ public final class GraveManager {
         }
         claim(p.getServer(), g, p, Mode.OWNER);
         return true;
+    }
+
+    /** Someone places a carried grave or corpse at pos. Returns true when the item should be used up. */
+    public static boolean placeCarried(ServerPlayer p, int id, BlockPos pos, net.minecraft.core.Direction facing) {
+        MinecraftServer server = p.getServer();
+        GraveData data = GraveData.get(server);
+        GraveRecord g = data.graves.get(id);
+        if (g == null || g.state != GraveRecord.State.CARRIED) {
+            p.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("This grave no longer exists.").withStyle(ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
+            return true;
+        }
+        ServerLevel level = p.getLevel();
+        BlockState here = level.getBlockState(pos);
+        if (!(here.isAir() || here.getMaterial().isReplaceable())) return false;
+        g.dimension = level.dimension().location().toString();
+        g.state = GraveRecord.State.WAITING;
+        placeMarkers(level, g, pos, facing);
+        data.setDirty();
+        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1f, 0.8f);
+        if (!p.getUUID().equals(g.owner)) {
+            tell(server, g.owner, prefix().append(new net.minecraft.network.chat.TextComponent(p.getGameProfile().getName() + " put your " + (g.marker == 1 ? "corpse" : "grave") + " down at ").withStyle(ChatFormatting.YELLOW))
+                    .append(coords(g)).append(gray(" (" + dimName(g.dimension) + ").")));
+        }
+        return true;
+    }
+
+    /** Owner switches whether anyone can open the grave: open now, or closed until they open it again. */
+    public static void toggleOpen(MinecraftServer server, GraveRecord g) {
+        if (!g.isProtected(now(server))) {
+            g.closed = true;
+            syncBlocks(server, g);
+            GraveData.get(server).setDirty();
+        } else {
+            openToAll(server, g);
+        }
+    }
+
+    /** Owner switches whether anyone may pick the grave up and carry it. */
+    public static void toggleCarryAll(MinecraftServer server, GraveRecord g) {
+        g.carryAll = !g.carryAll;
+        GraveData.get(server).setDirty();
+    }
+
+    /** Owner answers a request: 0 = deny, 1 = let carry, 2 = let collect. */
+    public static void answer(MinecraftServer server, GraveRecord g, UUID who, int how) {
+        String name = g.requests.remove(who);
+        if (name == null) name = "";
+        if (how == 1) g.carry.add(who);
+        if (how == 2) g.loot.add(who);
+        GraveData.get(server).setDirty();
+        tell(server, who, prefix().append(new net.minecraft.network.chat.TextComponent(how == 0 ? "Your request for grave #" + g.id + " was denied."
+                : how == 1 ? "You can now pick up grave #" + g.id + " and carry it to " + g.ownerName + "."
+                : "You can now collect the items from grave #" + g.id + ".").withStyle(how == 0 ? ChatFormatting.RED : ChatFormatting.GREEN)));
     }
 
     /** How player p may open grave g right now, or null when they may not. */
@@ -394,12 +488,21 @@ public final class GraveManager {
 
     public static void openToAll(MinecraftServer server, GraveRecord g) {
         g.protectedUntil = 0;
-        ServerLevel level = level(server, g.dimension);
-        if (level != null && level.isLoaded(g.pos) && level.getBlockEntity(g.pos) instanceof GraveBlockEntity be) {
-            be.protectedUntil = 0;
-            be.sync();
-        }
+        g.closed = false;
+        syncBlocks(server, g);
         GraveData.get(server).setDirty();
+    }
+
+    /** Send the protection state to the grave and corpse blocks. */
+    static void syncBlocks(MinecraftServer server, GraveRecord g) {
+        ServerLevel level = level(server, g.dimension);
+        if (level == null) return;
+        for (BlockPos at : new BlockPos[] {g.pos, g.corpsePos}) {
+            if (at != null && level.isLoaded(at) && level.getBlockEntity(at) instanceof GraveBlockEntity be && be.graveId == g.id) {
+                be.protectedUntil = g.closed ? Long.MAX_VALUE : g.protectedUntil;
+                be.sync();
+            }
+        }
     }
 
     // ------------------------------------------------------------------ timers
@@ -449,9 +552,11 @@ public final class GraveManager {
 
     public static void removeBlock(MinecraftServer server, GraveRecord g) {
         ServerLevel level = level(server, g.dimension);
-        if (level == null || !level.isLoaded(g.pos)) return;
-        if (level.getBlockEntity(g.pos) instanceof GraveBlockEntity be && be.graveId == g.id) {
-            level.removeBlock(g.pos, false);
+        if (level == null) return;
+        for (BlockPos at : new BlockPos[] {g.pos, g.corpsePos}) {
+            if (at != null && level.isLoaded(at) && level.getBlockEntity(at) instanceof GraveBlockEntity be && be.graveId == g.id) {
+                level.removeBlock(at, false);
+            }
         }
     }
 
@@ -507,6 +612,6 @@ public final class GraveManager {
     }
 
     public static boolean isGrave(Level level, BlockPos pos) {
-        return level.getBlockState(pos).is(Graves.GRAVE_BLOCK.get());
+        return level.getBlockState(pos).getBlock() instanceof GraveBlock;
     }
 }

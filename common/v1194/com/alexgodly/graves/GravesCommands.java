@@ -215,15 +215,19 @@ public final class GravesCommands {
         if (g == null || !g.isActive()) return 0;
         ServerPlayer asker = c.getSource().getPlayerOrException();
         ServerPlayer owner = c.getSource().getServer().getPlayerList().getPlayer(g.owner);
-        if (owner == null) {
-            c.getSource().sendFailure(Component.literal(g.ownerName + " is not online right now."));
-            return 0;
-        }
         String n = asker.getGameProfile().getName();
+        if (asker.getUUID().equals(g.owner)) return 0;
+        g.requests.put(asker.getUUID(), n);
+        data(c).setDirty();
+        if (owner == null) {
+            c.getSource().sendSuccess(prefix().append(Component.literal(g.ownerName + " is not online. They will see your request in their graves menu.").withStyle(ChatFormatting.YELLOW)), false);
+            return 1;
+        }
         owner.sendSystemMessage(prefix().append(Component.literal(n + " asks for access to your grave #" + g.id + ": ").withStyle(ChatFormatting.YELLOW))
-                .append(button("Let carry", "/graves allow " + g.id + " " + n + " carry", n + " can pick up your grave as a sealed item and bring it to you", ChatFormatting.GREEN)).append(" ")
+                .append(button("Let carry", "/graves allow " + g.id + " " + n + " carry", n + " can pick up your grave and bring it to you", ChatFormatting.GREEN)).append(" ")
                 .append(button("Let collect", "/graves allow " + g.id + " " + n + " collect", n + " gets all the items (you get the XP)", ChatFormatting.GOLD)).append(" ")
-                .append(button("Deny", "/graves deny " + g.id + " " + n, "Say no", ChatFormatting.RED)));
+                .append(button("Deny", "/graves deny " + g.id + " " + n, "Say no", ChatFormatting.RED)).append(" ")
+                .append(gray("(also in your graves menu)")));
         c.getSource().sendSuccess(prefix().append(Component.literal("Request sent to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
@@ -236,11 +240,7 @@ public final class GravesCommands {
             return 0;
         }
         ServerPlayer friend = EntityArgument.getPlayer(c, "player");
-        (carry ? g.carry : g.loot).add(friend.getUUID());
-        data(c).setDirty();
-        friend.sendSystemMessage(prefix().append(Component.literal(carry
-                ? "You can now pick up grave #" + g.id + " and carry it to " + g.ownerName + "."
-                : "You can now collect the items from grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)));
+        GraveManager.answer(c.getSource().getServer(), g, friend.getUUID(), carry ? 1 : 2);
         c.getSource().sendSuccess(prefix().append(Component.literal("Done.").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
@@ -249,7 +249,7 @@ public final class GravesCommands {
         GraveRecord g = grave(c);
         if (g == null || !isOwner(c.getSource(), g)) return 0;
         ServerPlayer friend = EntityArgument.getPlayer(c, "player");
-        friend.sendSystemMessage(prefix().append(Component.literal("Your request for grave #" + g.id + " was denied.").withStyle(ChatFormatting.RED)));
+        GraveManager.answer(c.getSource().getServer(), g, friend.getUUID(), 0);
         return 1;
     }
 

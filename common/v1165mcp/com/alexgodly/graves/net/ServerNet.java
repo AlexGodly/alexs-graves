@@ -57,7 +57,21 @@ public final class ServerNet {
                 GraveManager.teleport(p, g);
             }
             case Payloads.Action.OPEN_TO_ALL -> {
-                if (g != null && g.isActive() && (owner || admin)) GraveManager.openToAll(server, g);
+                if (g != null && g.isActive() && (owner || admin)) GraveManager.toggleOpen(server, g);
+                refresh(p, g, a);
+            }
+            case Payloads.Action.CARRY_ALL -> {
+                if (g != null && g.isActive() && (owner || admin)) GraveManager.toggleCarryAll(server, g);
+                refresh(p, g, a);
+            }
+            case Payloads.Action.ANSWER -> {
+                // text = "<0 deny | 1 carry | 2 collect>:<player id>"
+                if (g != null && (owner || admin) && a.text().length() > 2) {
+                    try {
+                        GraveManager.answer(server, g, java.util.UUID.fromString(a.text().substring(2)), a.text().charAt(0) - '0');
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                }
                 refresh(p, g, a);
             }
             case Payloads.Action.REVOKE -> {
@@ -119,9 +133,9 @@ public final class ServerNet {
 
     private static Payloads.Row row(MinecraftServer server, GraveRecord g) {
         long now = GraveManager.now(server);
-        long prot = g.isProtected(now) ? (g.protectedUntil - now) / 1200 + 1 : 0;
+        long prot = g.isProtected(now) ? Math.max(1, (g.protectedUntil - now) / 1200 + 1) : 0;
         return new Payloads.Row(g.id, g.ownerName, g.dimension, g.pos, (now - g.created) / 1200, g.stackCount(),
-                g.state.name(), prot, g.isActive());
+                g.state.name(), prot, g.isActive(), (g.closed ? 1 : 0) | (g.carryAll ? 2 : 0), g.requests.size());
     }
 
     public static void sendMenu(ServerPlayerEntity p) {
@@ -144,6 +158,12 @@ public final class ServerNet {
                 data.styles.getOrDefault(p.getUUID(), 0), mine, history, all, admin ? GravesConfig.toJson() : ""));
     }
 
+    private static String requests(GraveRecord g) {
+        StringBuilder sb = new StringBuilder();
+        for (java.util.Map.Entry<java.util.UUID, String> e : g.requests.entrySet()) sb.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        return sb.toString();
+    }
+
     public static void sendView(ServerPlayerEntity p, GraveRecord g) {
         MinecraftServer server = p.getServer();
         long now = GraveManager.now(server);
@@ -155,8 +175,9 @@ public final class ServerNet {
         }
         boolean canTake = GraveManager.accessMode(p, g) != null && GraveManager.near(p, g);
         Payloads.toClient.accept(p, new Payloads.View(g.id, g.ownerName, g.dimension, g.pos, (now - g.created) / 1200,
-                g.isProtected(now) ? (g.protectedUntil - now) / 1200 + 1 : 0, g.xpLevel, g.deathMessage, slots, items,
-                canTake, p.getUUID().equals(g.owner), p.hasPermissions(2), GraveManager.canTeleport(p, g)));
+                g.isProtected(now) ? Math.max(1, (g.protectedUntil - now) / 1200 + 1) : 0, g.xpLevel, g.deathMessage, slots, items,
+                canTake, p.getUUID().equals(g.owner), p.hasPermissions(2), GraveManager.canTeleport(p, g),
+                (g.closed ? 1 : 0) | (g.carryAll ? 2 : 0), p.getUUID().equals(g.owner) || p.hasPermissions(2) ? requests(g) : ""));
     }
 
     /** Quick craft from the Recipes tab: checked fully here, ingredients come from the main inventory. */

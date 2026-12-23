@@ -42,6 +42,13 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         BlockState st = be.getBlockState();
         if (!st.hasProperty(GraveBlock.FACING)) return;
         Direction f = st.getValue(GraveBlock.FACING);
+        if (st.getBlock() instanceof com.alexgodly.graves.CorpseGraveBlock) {
+            boolean buried = st.getValue(com.alexgodly.graves.CorpseGraveBlock.BURIED);
+            if (!buried && be.profile != null) renderCorpse(be, f, ps, buffers, light);
+            // a corpse next to a grave (be.corpse) leaves the labels to the grave
+            if (!be.corpse) labels(be, ps, buffers, light, buried ? 0.75f : 0.95f);
+            return;
+        }
         int style = st.getValue(GraveBlock.STYLE);
         float[] h = GraveStyles.HEAD[style];
         float s = h[3];
@@ -61,14 +68,39 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         }
         ps.popPose();
 
+        labels(be, ps, buffers, light, GraveStyles.LABEL[style]);
+    }
+
+    private void labels(GraveBlockEntity be, PoseStack ps, MultiBufferSource buffers, int light, float y) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || be.getLevel() == null || be.ownerName.isEmpty()) return;
         if (mc.player.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) > 20 * 20) return;
         boolean prot = be.protectedUntil > be.getLevel().getGameTime();
-        label(ps, buffers, light, GraveStyles.LABEL[style] + 0.27f, Component.literal(be.ownerName).withStyle(ChatFormatting.WHITE));
-        label(ps, buffers, light, GraveStyles.LABEL[style], prot
-                ? Component.literal("Protected").withStyle(ChatFormatting.YELLOW)
+        label(ps, buffers, light, y + 0.27f, Component.literal(be.ownerName).withStyle(ChatFormatting.WHITE));
+        label(ps, buffers, light, y, prot
+                ? Component.literal(be.protectedUntil == Long.MAX_VALUE ? "Closed" : "Protected").withStyle(ChatFormatting.YELLOW)
                 : Component.literal("Open to everyone").withStyle(ChatFormatting.GREEN));
+    }
+
+    /** A corpse block: lying face up, head at the side away from FACING (where a grave would be), legs toward FACING. */
+    private void renderCorpse(GraveBlockEntity be, Direction f, PoseStack ps, MultiBufferSource buffers, int light) {
+        Skins.Skin skin = Skins.of(be.profile.gameProfile());
+        net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> model = skin.slim() ? slim : wide;
+        model.young = false;
+        float k = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.corpseSize))].scale;
+        ps.pushPose();
+        ps.translate(0.5, 0, 0.5);
+        ps.mulPose(Vector3f.YP.rotationDegrees(-f.getOpposite().toYRot()));
+        ps.translate(0, 0.25 * k, 0.5 - 0.13 - 0.5 * k);
+        ps.mulPose(Vector3f.XP.rotationDegrees(90f));
+        ps.scale(-k, -k, k);
+        model.rightArm.zRot = 0.08f;
+        model.leftArm.zRot = -0.08f;
+        Skins.render(model, ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        model.rightArm.zRot = 0f;
+        model.leftArm.zRot = 0f;
+        ps.popPose();
     }
 
     /** The owner's body lying face up, head by the grave, feet pointing out the front. */

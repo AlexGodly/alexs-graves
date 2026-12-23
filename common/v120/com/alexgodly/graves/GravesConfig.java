@@ -40,7 +40,13 @@ public final class GravesConfig {
     public boolean dimensionStyles = false;
     /** Style used when randomStyle is off and the player picked none (a style key, for example "headstone"). */
     public String defaultStyle = "headstone";
-    /** Your body (with your skin) lies in front of your grave. */
+    /** What marks the spot where you die: 0 = a grave, 1 = only your corpse, 2 = a grave with your corpse next to it. */
+    public int deathMarker = 0;
+    /** Grave and corpse: the corpse is buried under a dirt mound in front of the grave. */
+    public boolean buryCorpseWithGrave = false;
+    /** Corpse only: the corpse is buried under a dirt mound. */
+    public boolean buryCorpseOnly = false;
+    /** Old setting (before 2.0.0), now deathMarker = 2. */
     public boolean corpseAtGrave = false;
     /** Size of that body: 0 small, 1 normal, 2 large (the same size as the large craftable corpses). */
     public int corpseSize = 2;
@@ -105,6 +111,12 @@ public final class GravesConfig {
                 INSTANCE.corpseAtGrave = false;
                 INSTANCE.corpseSize = 2;
                 INSTANCE.configVersion = 2;
+            }
+            if (INSTANCE.configVersion < 3) {
+                // 2.0.0: "corpse at grave" became the death marker setting
+                if (INSTANCE.corpseAtGrave) INSTANCE.deathMarker = 2;
+                INSTANCE.corpseAtGrave = false;
+                INSTANCE.configVersion = 3;
             }
             save();
         } catch (Exception e) {

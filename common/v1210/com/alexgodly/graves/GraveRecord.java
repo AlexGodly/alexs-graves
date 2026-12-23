@@ -40,13 +40,27 @@ public final class GraveRecord {
     public final List<Entry> items = new ArrayList<>();
     public final Set<UUID> carry = new LinkedHashSet<>();
     public final Set<UUID> loot = new LinkedHashSet<>();
+    /** What marks it: 0 = grave, 1 = corpse only, 2 = grave with the corpse next to it. */
+    public int marker;
+    /** The corpse lies under a dirt mound. */
+    public boolean buried;
+    /** Where the corpse is when there is a grave too (null = no corpse block). */
+    public BlockPos corpsePos;
+    /** The owner closed it: only they (and players they let in) can open it, even after protection ends. */
+    public boolean closed;
+    /** Anyone can pick it up and carry it to the owner. */
+    public boolean carryAll;
+    /** Players asking for access: id -> name. */
+    public final java.util.Map<UUID, String> requests = new java.util.LinkedHashMap<>();
+    /** The owner's skin, for the body. */
+    public net.minecraft.world.item.component.ResolvableProfile profile;
 
     public boolean isActive() {
         return state == State.WAITING;
     }
 
     public boolean isProtected(long now) {
-        return protectedUntil > now;
+        return closed || protectedUntil > now;
     }
 
     public int stackCount() {
@@ -84,6 +98,20 @@ public final class GraveRecord {
         }
         t.put("carry", uuids(carry));
         t.put("loot", uuids(loot));
+        t.putInt("marker", marker);
+        t.putBoolean("buried", buried);
+        if (corpsePos != null) t.putIntArray("corpsePos", new int[] {corpsePos.getX(), corpsePos.getY(), corpsePos.getZ()});
+        t.putBoolean("closed", closed);
+        t.putBoolean("carryAll", carryAll);
+        ListTag req = new ListTag();
+        for (java.util.Map.Entry<UUID, String> e : requests.entrySet()) {
+            CompoundTag r = new CompoundTag();
+            r.putString("id", e.getKey().toString());
+            r.putString("name", e.getValue());
+            req.add(r);
+        }
+        t.put("requests", req);
+        if (profile != null) t.store("profile", net.minecraft.world.item.component.ResolvableProfile.CODEC, profile);
         return t;
     }
 
@@ -117,6 +145,21 @@ public final class GraveRecord {
         }
         readUuids(t.getListOrEmpty("carry"), g.carry);
         readUuids(t.getListOrEmpty("loot"), g.loot);
+        g.marker = t.getIntOr("marker", 0);
+        g.buried = t.getBooleanOr("buried", false);
+        int[] cp = t.getIntArray("corpsePos").orElse(new int[0]);
+        g.corpsePos = cp.length == 3 ? new BlockPos(cp[0], cp[1], cp[2]) : null;
+        g.closed = t.getBooleanOr("closed", false);
+        g.carryAll = t.getBooleanOr("carryAll", false);
+        ListTag req = t.getListOrEmpty("requests");
+        for (int i = 0; i < req.size(); i++) {
+            CompoundTag r = req.getCompoundOrEmpty(i);
+            try {
+                g.requests.put(UUID.fromString(r.getStringOr("id", "")), r.getStringOr("name", ""));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        g.profile = t.read("profile", net.minecraft.world.item.component.ResolvableProfile.CODEC).orElse(null);
         return g;
     }
 

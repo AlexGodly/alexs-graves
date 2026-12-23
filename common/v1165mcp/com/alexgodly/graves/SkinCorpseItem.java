@@ -14,7 +14,23 @@ public class SkinCorpseItem extends BlockItem {
     }
 
     @Override
+    public net.minecraft.util.ActionResult<ItemStack> use(net.minecraft.world.World level, net.minecraft.entity.player.PlayerEntity player, net.minecraft.util.Hand hand) {
+        if (SealedGraveItem.isCarried(player.getItemInHand(hand))) return SealedGraveItem.openCarried(level, player, hand);
+        return super.use(level, player, hand);
+    }
+
+    @Override
+    public net.minecraft.util.ActionResultType useOn(net.minecraft.item.ItemUseContext ctx) {
+        if (SealedGraveItem.isCarried(ctx.getItemInHand())) return SealedGraveItem.placeCarried(ctx);
+        return super.useOn(ctx);
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.World ctx, List<ITextComponent> lines, ITooltipFlag flag) {
+        if (SealedGraveItem.isCarried(stack)) {
+            SealedGraveItem.carriedTooltip(stack, lines);
+            return;
+        }
         net.minecraft.nbt.CompoundNBT bt = stack.getTagElement("BlockEntityTag");
         Profile p = bt != null && bt.contains("profile") ? Profile.load(bt.getCompound("profile")) : null;
         if (p != null && p.name().isPresent()) {

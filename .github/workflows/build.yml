@@ -31,13 +31,20 @@ jobs:
           names = {t["dir"] for t in all_targets}
           wanted = os.environ.get("DIRS", "").split()
           if os.environ["EVENT"] == "push":
+              import re
               changed = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"],
                                        capture_output=True, text=True).stdout.split()
-              tops = {c.split("/")[0] for c in changed}
-              if tops & {"common", "tools"}:
-                  wanted = sorted(names)
-              else:
-                  wanted = sorted(tops & names)
+              wanted = []
+              for t in all_targets:
+                  d = t["dir"]
+                  try:
+                      g = open(d + "/build.gradle").read()
+                  except OSError:
+                      continue
+                  uses = {d + "/"} | {"common/" + m + "/" for m in re.findall(r"\.\./common/(\w+)", g)}
+                  if any(c.startswith(u) for c in changed for u in uses) or "publish/matrix.json" in changed and ('"%s"' % d) not in subprocess.run(
+                          ["git", "show", "HEAD~1:publish/matrix.json"], capture_output=True, text=True).stdout:
+                      wanted.append(d)
           elif not wanted:
               wanted = sorted(names)
           pick = [t for t in all_targets if t["dir"] in wanted]

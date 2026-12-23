@@ -33,6 +33,6 @@ if started:
     cmd("say PT alive", 2)
     cmd("stop", 8)
 log = "".join(out)
-bad = [x.strip()[:300] for x in out if ("Mixin" in x and ("ERROR" in x or "failed" in x or "conflict" in x)) or "has crashed" in x or "Exception" in x][:20]
+bad = [x.strip()[:300] for x in out if ("Mixin" in x and ("ERROR" in x or "failed" in x or "conflict" in x)) or "has crashed" in x or "Exception" in x or x.lstrip().startswith("- ") or "requires" in x or "Replace mod" in x][:30]
 print("PLAYERTEST " + json.dumps({"mc": mc, "jar": os.path.basename(jar), "fabric_api": fa["version_number"], "started": started,
       "player_joined": "Tester joined the game" in log, "alive_after_death": "PT alive" in log, "problems": bad}))

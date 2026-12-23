@@ -31,7 +31,7 @@ SUBS = [
     (r'\bIntegerArgument\.', r'IntegerArgumentType.'),
     (r'\bStringArgument\.', r'StringArgumentType.'),
     # Command suggestions were plain lambdas before 26.4.
-    (r'\.suggests\(net\.minecraft\.commands\.synchronization\.SuggestionProviders\.serverOnly\(\(server, ctx, b\) -> \{(.*?)\}\)\)', r'.suggests((ctx, b) -> {\1})'),
+    (r'\.suggests\(net\.minecraft\.commands\.suggestions\.SuggestionProviders\.serverOnly\(\(server, ctx, b\) -> \{(.*?)\}\)\)', r'.suggests((ctx, b) -> {\1})'),
 ]
 
 

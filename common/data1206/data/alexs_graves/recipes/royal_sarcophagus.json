@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:quartz_block"
+  },
+  "D": {
+   "item": "minecraft:gold_block"
+  },
+  "C": {
+   "item": "minecraft:chest"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:royal_sarcophagus",
+  "count": 1
+ }
+}

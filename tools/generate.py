@@ -727,3 +727,5 @@ if __name__ == '__main__':
     data120.main()
     import data26
     data26.main()
+    import data1206
+    data1206.main()

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "   ",
+  "DSD",
+  "DDD"
+ ],
+ "key": {
+  "D": {
+   "item": "minecraft:coarse_dirt"
+  },
+  "S": {
+   "item": "minecraft:wooden_shovel"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:fresh_dirt_mound",
+  "count": 1
+ }
+}

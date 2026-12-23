@@ -4,7 +4,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
@@ -19,8 +19,8 @@ public class MaterialCoffinRecipe extends CustomRecipe {
         super(category);
     }
 
-    private static int find(CraftingInput in) {
-        if (in.width() != 3 || in.height() != 3) return -1;
+    private static int find(CraftingContainer in) {
+        if (in.getWidth() != 3 || in.getHeight() != 3) return -1;
         ItemStack ring = in.getItem(0);
         if (!MaterialCoffins.valid(ring)) return -1;
         for (int i = 0; i < 9; i++) {
@@ -32,12 +32,12 @@ public class MaterialCoffinRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInput in, Level level) {
+    public boolean matches(CraftingContainer in, Level level) {
         return find(in) >= 0;
     }
 
     @Override
-    public ItemStack assemble(CraftingInput in, HolderLookup.Provider reg) {
+    public ItemStack assemble(CraftingContainer in, HolderLookup.Provider reg) {
         int c = find(in);
         if (c < 0) return ItemStack.EMPTY;
         return MaterialCoffins.make(c, ((BlockItem) in.getItem(0).getItem()).getBlock());

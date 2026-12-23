@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " F ",
+  "SSS",
+  " S "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:feather"
+  },
+  "S": {
+   "item": "minecraft:stone"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:weeping_angel",
+  "count": 1
+ }
+}

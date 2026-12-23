@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " T ",
+  "T T",
+  " T "
+ ],
+ "key": {
+  "T": {
+   "item": "minecraft:terracotta"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:ceramic_vase",
+  "count": 1
+ }
+}

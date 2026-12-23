@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_mob_corpse",
+ "ingredients": [
+  {
+   "item": "alexs_graves:skin_corpse_face_down"
+  },
+  {
+   "item": "minecraft:brown_mushroom"
+  }
+ ],
+ "result": {
+  "id": "alexs_graves:bogged_corpse_face_down",
+  "count": 1
+ }
+}

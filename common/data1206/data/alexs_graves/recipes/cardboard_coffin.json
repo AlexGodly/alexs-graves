@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:paper"
+  },
+  "D": {
+   "item": "minecraft:string"
+  },
+  "C": {
+   "item": "minecraft:barrel"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:cardboard_coffin",
+  "count": 1
+ }
+}

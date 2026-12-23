@@ -19,7 +19,11 @@ loom {
 sourceSets {
     main {
         java.srcDir '../common/v1206'
-        resources.srcDir '../common/assets'
+        resources {
+            srcDir '../common/assets'
+            srcDir '../common/data1206'
+            exclude { it.file.path.contains('common/assets/data/') }
+        }
     }
 }
 

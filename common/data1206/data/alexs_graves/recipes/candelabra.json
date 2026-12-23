@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "CCC",
+  " G ",
+  " G "
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:candle"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:candelabra",
+  "count": 1
+ }
+}

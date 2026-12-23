@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:spruce_planks"
+  },
+  "D": {
+   "item": "minecraft:lead"
+  },
+  "C": {
+   "item": "minecraft:barrel"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:pet_coffin",
+  "count": 1
+ }
+}

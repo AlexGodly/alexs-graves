@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "S S",
+  " S ",
+  "S S"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:string"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:corner_cobweb",
+  "count": 1
+ }
+}

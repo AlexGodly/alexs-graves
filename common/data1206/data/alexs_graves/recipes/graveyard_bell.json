@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "LLL",
+  "LGL",
+  "L L"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:dark_oak_log"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:graveyard_bell",
+  "count": 1
+ }
+}

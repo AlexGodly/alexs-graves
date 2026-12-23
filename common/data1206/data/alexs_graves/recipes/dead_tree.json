@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " L ",
+  "LLL",
+  " L "
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:dark_oak_log"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:dead_tree",
+  "count": 1
+ }
+}

@@ -16,13 +16,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Respawn at the coffin you last slept in. */
-@Mixin(ServerPlayer.class)
+@Mixin(net.minecraft.world.entity.player.Player.class)
 public abstract class ServerPlayerMixin {
-    @Inject(method = "findRespawnAndUseSpawnBlock", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "findRespawnPositionAndUseSpawnBlock", at = @At("HEAD"), cancellable = true, require = 0)
     private static void alexsGraves$respawnAtCoffin(ServerLevel level, BlockPos pos, float angle, boolean forced, boolean keepInventory,
-                                                    CallbackInfoReturnable<Optional<ServerPlayer.RespawnPosAngle>> cir) {
+                                                    CallbackInfoReturnable<Optional<net.minecraft.world.phys.Vec3>> cir) {
         if (!GravesConfig.get().coffinSetSpawn || !CoffinSleep.isCoffin(level, pos)) return;
         BlockState st = level.getBlockState(pos);
-        cir.setReturnValue(Optional.of(ServerPlayer.RespawnPosAngle.of(CoffinSleep.standUp(EntityType.PLAYER, level, pos, st, angle), pos)));
+        cir.setReturnValue(Optional.of(CoffinSleep.standUp(EntityType.PLAYER, level, pos, st, angle)));
     }
 }

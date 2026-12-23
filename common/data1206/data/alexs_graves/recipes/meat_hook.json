@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " C ",
+  " C ",
+  " I "
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:chain"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:meat_hook",
+  "count": 1
+ }
+}

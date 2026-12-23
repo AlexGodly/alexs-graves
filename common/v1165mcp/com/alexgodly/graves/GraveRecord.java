@@ -143,7 +143,6 @@ public final class GraveRecord {
         }
         readUuids(t.getList("carry", 8), g.carry);
         readUuids(t.getList("loot", 8), g.loot);
-        return g;
         g.marker = t.getInt("marker");
         g.buried = t.getBoolean("buried");
         int[] cp = t.getIntArray("corpsePos");
@@ -159,6 +158,7 @@ public final class GraveRecord {
             }
         }
         g.profile = t.contains("profile") ? Profile.load(t.getCompound("profile")) : null;
+        return g;
     }
 
     private static ListNBT uuids(Set<UUID> set) {

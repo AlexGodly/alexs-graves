@@ -35,6 +35,7 @@ SUBS = [
     (r'new ClickEvent\.RunCommand\(', 'new ClickEvent(ClickEvent.Action.RUN_COMMAND, '),
     (r'\bisBrightOutside\(\)', 'isDay()'),
     # Tooltips were a list.
+    (r'carriedTooltip\(ItemStack stack, java\.util\.function\.Consumer<Component> lines\)', r'carriedTooltip(ItemStack stack, java.util.List<Component> lines)'),
     (r'appendHoverText\(ItemStack stack, Item\.TooltipContext ctx, net\.minecraft\.world\.item\.component\.TooltipDisplay display, java\.util\.function\.Consumer<Component> lines, TooltipFlag flag\)',
      'appendHoverText(ItemStack stack, Item.TooltipContext ctx, java.util.List<Component> lines, TooltipFlag flag)'),
     (r'\blines\.accept\(', 'lines.add('),

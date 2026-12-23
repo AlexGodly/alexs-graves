@@ -45,7 +45,8 @@ public class SealedGraveItem extends Item {
 
     /** True for an item that holds a picked-up grave. */
     public static boolean isCarried(ItemStack s) {
-        return data(s).getIntOr("grave", -1) >= 0;
+        CompoundTag t = data(s);
+        return t.getIntOr("grave", -1) >= 0;
     }
 
     /** Right-click in the air: the owner opens it. */
@@ -66,7 +67,8 @@ public class SealedGraveItem extends Item {
         if (!level.isClientSide() && ctx.getPlayer() instanceof ServerPlayer sp) {
             net.minecraft.core.BlockPos pos = ctx.getClickedPos();
             if (!level.getBlockState(pos).canBeReplaced()) pos = pos.relative(ctx.getClickedFace());
-            if (GraveManager.placeCarried(sp, data(ctx.getItemInHand()).getIntOr("grave", -1), pos, ctx.getHorizontalDirection().getOpposite())) {
+            CompoundTag t = data(ctx.getItemInHand());
+            if (GraveManager.placeCarried(sp, t.getIntOr("grave", -1), pos, ctx.getHorizontalDirection().getOpposite())) {
                 ctx.getItemInHand().shrink(1);
             }
         }

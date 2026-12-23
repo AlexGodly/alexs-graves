@@ -202,6 +202,6 @@ public class GravesFabric implements ModInitializer {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(Graves.MODID, path);
+        return new net.minecraft.resources.ResourceLocation(Graves.MODID, path);
     }
 }

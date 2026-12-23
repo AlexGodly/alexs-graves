@@ -14,6 +14,18 @@ SUBS = [
     (r'\bCraftingInput in\b', 'CraftingContainer in'),
     (r'in\.width\(\)', 'in.getWidth()'),
     (r'in\.height\(\)', 'in.getHeight()'),
+    # ResourceLocation had constructors.
+    (r'\b(?:net\.minecraft\.resources\.)?ResourceLocation\.fromNamespaceAndPath\(', 'new net.minecraft.resources.ResourceLocation('),
+    (r'\b(?:net\.minecraft\.resources\.)?ResourceLocation\.(?:withDefaultNamespace|parse)\(', 'new net.minecraft.resources.ResourceLocation('),
+    # Model colours were four floats.
+    (r'\b(\w+)\.renderToBuffer\(ps, ', r'ModelTint.render(\1, ps, '),
+    # Vertices were written field by field and ended explicitly.
+    (r'vc\.addVertex\(pose, ', 'vc.vertex(pose.pose(), '),
+    (r'\.setColor\(', '.color('),
+    (r'\.setUv\(', '.uv('),
+    (r'\.setOverlay\(', '.overlayCoords('),
+    (r'\.setLight\(', '.uv2('),
+    (r'\.setNormal\(pose, ([^;]*)\);', r'.normal(pose, \1).endVertex();'),
 ]
 
 
@@ -29,6 +41,8 @@ def main():
                 text = re.sub(a, b, text, flags=re.S)
             with open(dst, 'w') as fh:
                 fh.write(text)
+    for f in os.listdir(os.path.join(ROOT, 'tools', 'shim1206')):
+        shutil.copy(os.path.join(ROOT, 'tools', 'shim1206', f), os.path.join(OUT, 'com', 'alexgodly', 'graves', 'client', f))
     # Respawning went through Player before 1.21.
     shutil.copy(os.path.join(ROOT, 'common', 'v120', 'com', 'alexgodly', 'graves', 'mixin', 'ServerPlayerMixin.java'),
                 os.path.join(OUT, 'com', 'alexgodly', 'graves', 'mixin', 'ServerPlayerMixin.java'))

@@ -37,7 +37,7 @@ public class CoffinItem extends BlockItem implements Themed {
             String m = MaterialCoffins.materialOf(stack);
             if (m.isEmpty()) {
                 lines.add(Component.translatable("tooltip.alexs_graves.material_recipe",
-                        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("minecraft:" + CoffinStyles.CORE[coffin])).getDescription())
+                        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation("minecraft:" + CoffinStyles.CORE[coffin])).getDescription())
                         .withStyle(ChatFormatting.GRAY));
             } else {
                 lines.add(Component.translatable("tooltip.alexs_graves.material", MaterialCoffins.block(m, coffin).getName()).withStyle(ChatFormatting.GRAY));

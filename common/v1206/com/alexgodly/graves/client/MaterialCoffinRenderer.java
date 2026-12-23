@@ -125,7 +125,7 @@ public class MaterialCoffinRenderer implements BlockEntityRenderer<CoffinBlockEn
                 shade = TRIM;
             } else {
                 ResourceLocation rl = ResourceLocation.tryParse(f.tex);
-                sprite = atlas.apply(rl == null ? ResourceLocation.withDefaultNamespace("block/stone") : rl);
+                sprite = atlas.apply(rl == null ? new net.minecraft.resources.ResourceLocation("block/stone") : rl);
             }
             boolean rotated = f.axis != '-' && f.angle != 0;
             if (rotated) {
@@ -159,12 +159,12 @@ public class MaterialCoffinRenderer implements BlockEntityRenderer<CoffinBlockEn
         float u1 = s.getU(f.uv[0]), v1 = s.getV(f.uv[1]), u2 = s.getU(f.uv[2]), v2 = s.getV(f.uv[3]);
         float[][] uv = {{u1, v1}, {u1, v2}, {u2, v2}, {u2, v1}};
         for (int i = 0; i < 4; i++) {
-            vc.addVertex(pose, p[i][0], p[i][1], p[i][2])
-                    .setColor(shade, shade, shade, 1f)
-                    .setUv(uv[i][0], uv[i][1])
-                    .setOverlay(overlay)
-                    .setLight(light)
-                    .setNormal(pose, d.getStepX(), d.getStepY(), d.getStepZ());
+            vc.vertex(pose.pose(), p[i][0], p[i][1], p[i][2])
+                    .color(shade, shade, shade, 1f)
+                    .uv(uv[i][0], uv[i][1])
+                    .overlayCoords(overlay)
+                    .uv2(light)
+                    .normal(pose, d.getStepX(), d.getStepY(), d.getStepZ()).endVertex();
         }
     }
 }

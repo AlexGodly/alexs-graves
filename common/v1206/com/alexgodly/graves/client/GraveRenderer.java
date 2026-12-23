@@ -83,7 +83,7 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         ps.mulPose(Axis.XP.rotationDegrees(90f));
         // full player size: the model is 2 blocks tall at scale 1
         ps.scale(-k, -k, k);
-        model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,
+        ModelTint.render(model, ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1);
         ps.popPose();
     }

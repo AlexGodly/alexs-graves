@@ -30,12 +30,12 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     private static final net.minecraft.resources.ResourceLocation BONES = tex("bones");
 
     private static net.minecraft.resources.ResourceLocation tex(String name) {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("alexs_graves", "textures/entity/corpse/" + name + ".png");
+        return new net.minecraft.resources.ResourceLocation("alexs_graves", "textures/entity/corpse/" + name + ".png");
     }
     private static final PlayerSkin STEVE = new PlayerSkin(
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png"), null, null, null, PlayerSkin.Model.WIDE, true);
+            new net.minecraft.resources.ResourceLocation("textures/entity/player/wide/steve.png"), null, null, null, PlayerSkin.Model.WIDE, true);
     private static final PlayerSkin ALEX = new PlayerSkin(
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png"), null, null, null, PlayerSkin.Model.SLIM, true);
+            new net.minecraft.resources.ResourceLocation("textures/entity/player/slim/alex.png"), null, null, null, PlayerSkin.Model.SLIM, true);
     private final PlayerModel<LivingEntity> wide, slim, wideOver, slimOver;
 
     /** Vanilla mob models, in MobCorpseBlock.MOBS order, with their textures and optional outer layers. */
@@ -142,9 +142,9 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             // a skeleton: bones only, with gaps between them
             model.hat.visible = model.jacket.visible = model.rightSleeve.visible = model.leftSleeve.visible = false;
             model.rightPants.visible = model.leftPants.visible = false;
-            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)), light, OverlayTexture.NO_OVERLAY, TINT[look]);
+            ModelTint.render(model, ps, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)), light, OverlayTexture.NO_OVERLAY, TINT[look]);
         } else {
-            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light, OverlayTexture.NO_OVERLAY, TINT[look]);
+            ModelTint.render(model, ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light, OverlayTexture.NO_OVERLAY, TINT[look]);
             if (OVER[look] != null) {
                 PlayerModel<LivingEntity> over = model == slim ? slimOver : wideOver;
                 over.young = false;
@@ -156,7 +156,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
                     dst[i].zScale = src[i].zScale;
                     dst[i].visible = src[i].visible && i % 2 == 0;   // base layer only
                 }
-                over.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(OVER[look]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                ModelTint.render(over, ps, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(OVER[look]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
             }
         }
         ps.popPose();
@@ -258,7 +258,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             model.head.xScale = model.head.yScale = model.head.zScale = 1.45f;
             model.hat.xScale = model.hat.yScale = model.hat.zScale = 1.45f;
         }
-        model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        ModelTint.render(model, ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         HumanoidModel<?> outer = mobOuter[i];
         if (outer != null) {
             outer.young = false;
@@ -270,7 +270,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
                 dst[j].zScale = src[j].zScale;
                 dst[j].visible = true;
             }
-            outer.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_OUTER_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            ModelTint.render(outer, ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_OUTER_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
         ps.popPose();
     }
@@ -280,7 +280,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     }
 
     private static net.minecraft.resources.ResourceLocation mobTex(String path) {
-        return net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/" + path + ".png");
+        return new net.minecraft.resources.ResourceLocation("textures/entity/" + path + ".png");
     }
 
     private static SkinCorpseRenderer forItems;

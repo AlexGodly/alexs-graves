@@ -19,8 +19,8 @@ import net.minecraft.core.HolderLookup;
 
 /** The mod's recipes as the Recipes tab shows them, and crafting straight from the player's inventory. */
 public final class Crafting {
-    public static final ResourceLocation RANDOM_GRAVE = ResourceLocation.fromNamespaceAndPath(Graves.MODID, "random_grave");
-    public static final ResourceLocation RANDOM_CORPSE = ResourceLocation.fromNamespaceAndPath(Graves.MODID, "random_corpse");
+    public static final ResourceLocation RANDOM_GRAVE = new net.minecraft.resources.ResourceLocation(Graves.MODID, "random_grave");
+    public static final ResourceLocation RANDOM_CORPSE = new net.minecraft.resources.ResourceLocation(Graves.MODID, "random_corpse");
 
     private static Entry randomCorpse() {
         Ingredient b = Ingredient.of(Items.BONE), f = Ingredient.of(Items.ROTTEN_FLESH), e = Ingredient.of(Items.ENDER_PEARL);
@@ -52,8 +52,8 @@ public final class Crafting {
                         ? Ingredient.of(Items.STONE, Items.STONE_BRICKS, Items.DEEPSLATE_BRICKS, Items.POLISHED_BLACKSTONE_BRICKS, Items.SANDSTONE,
                                 Items.QUARTZ_BLOCK, Items.MUD_BRICKS, Items.END_STONE_BRICKS, Items.PURPUR_BLOCK, Items.TUFF_BRICKS)
                         : Ingredient.of(net.minecraft.tags.ItemTags.PLANKS);
-                Ingredient core = Ingredient.of(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(CoffinStyles.CORE[i])));
-                out.add(new Entry(ResourceLocation.fromNamespaceAndPath(Graves.MODID, "material/" + CoffinStyles.KEYS[i]),
+                Ingredient core = Ingredient.of(BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(CoffinStyles.CORE[i])));
+                out.add(new Entry(new net.minecraft.resources.ResourceLocation(Graves.MODID, "material/" + CoffinStyles.KEYS[i]),
                         List.of(ring, ring, ring, ring, core, ring, ring, ring, ring), new ItemStack(Graves.COFFIN_ITEMS.get(i).get())));
             }
         }

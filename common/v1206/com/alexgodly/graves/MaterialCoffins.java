@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Coffins made of any wood or stone block, vanilla or modded. They draw themselves with that block's textures. */
 public final class MaterialCoffins {
-    private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+    private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, new net.minecraft.resources.ResourceLocation("c", "ores"));
 
     private MaterialCoffins() {}
 

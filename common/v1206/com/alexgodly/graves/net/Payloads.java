@@ -24,7 +24,7 @@ public final class Payloads {
     public static Consumer<CustomPacketPayload> toServer;
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typeOf(String path) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Graves.MODID, path));
+        return new CustomPacketPayload.Type<>(new net.minecraft.resources.ResourceLocation(Graves.MODID, path));
     }
 
     // ------------------------------------------------------------ client -> server

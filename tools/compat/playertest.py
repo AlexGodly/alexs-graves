@@ -27,7 +27,7 @@ def cmd(c, wait=0.6):
     if p.poll() is None: p.stdin.write(c + "\n"); p.stdin.flush()
     time.sleep(wait)
 if started:
-    cmd("player Tester spawn at 0 -60 0", 6)
+    cmd("player Tester spawn at 0 " + ("5" if mc.startswith(("1.16", "1.17")) else "-60") + " 0", 6)
     cmd("give Tester minecraft:diamond 5", 1)
     cmd("kill Tester", 4)
     cmd("say PT alive", 2)

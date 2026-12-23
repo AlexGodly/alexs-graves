@@ -95,6 +95,10 @@ def server_setup(sdir):
     get(f"https://maven.minecraftforge.net/net/minecraftforge/forge/{mc}-{fv}/forge-{mc}-{fv}-installer.jar", sdir + "/installer.jar")
     subprocess.run(["java", "-jar", "installer.jar", "--installServer"], cwd=sdir, stdout=subprocess.DEVNULL, check=True)
     print("forge", fv)
+    if not os.path.exists(os.path.join(sdir, f"libraries/net/minecraftforge/forge/{mc}-{fv}/unix_args.txt")):
+        # 1.16.5 and older: the installer leaves a runnable forge jar instead
+        jars = [f for f in os.listdir(sdir) if f.startswith("forge-") and f.endswith(".jar") and "installer" not in f]
+        return ["java", "-Xmx3G", "-jar", jars[0], "nogui"]
     return ["java", "-Xmx3G", f"@libraries/net/minecraftforge/forge/{mc}-{fv}/unix_args.txt", "nogui"]
 
 

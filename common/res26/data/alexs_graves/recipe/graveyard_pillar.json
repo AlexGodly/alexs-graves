@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "SCS",
+  "S S",
+  "SSS"
+ ],
+ "key": {
+  "S": "minecraft:stone_bricks",
+  "C": "minecraft:chiseled_stone_bricks"
+ },
+ "result": {
+  "id": "alexs_graves:graveyard_pillar",
+  "count": 1
+ }
+}

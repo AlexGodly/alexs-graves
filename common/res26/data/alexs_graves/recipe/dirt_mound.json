@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "   ",
+  " B ",
+  "DDD"
+ ],
+ "key": {
+  "B": "minecraft:bone",
+  "D": "minecraft:dirt"
+ },
+ "result": {
+  "id": "alexs_graves:dirt_mound",
+  "count": 1
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/coffin/material_casket",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    -0.0,
+    2.31,
+    0
+   ],
+   "scale": [
+    0.716,
+    0.716,
+    0.716
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    4.51,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.72,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    2.82,
+    0
+   ],
+   "scale": [
+    0.334,
+    0.334,
+    0.334
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    2.82,
+    0
+   ],
+   "scale": [
+    0.334,
+    0.334,
+    0.334
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    1.29,
+    0
+   ],
+   "scale": [
+    0.429,
+    0.429,
+    0.429
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.29,
+    0
+   ],
+   "scale": [
+    0.429,
+    0.429,
+    0.429
+   ]
+  }
+ }
+}

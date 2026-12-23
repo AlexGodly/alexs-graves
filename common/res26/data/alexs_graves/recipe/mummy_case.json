@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:sandstone",
+  "D": "minecraft:lapis_lazuli",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:mummy_case",
+  "count": 1
+ }
+}

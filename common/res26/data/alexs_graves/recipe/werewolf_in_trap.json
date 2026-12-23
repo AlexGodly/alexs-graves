@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": "minecraft:tripwire_hook",
+  "R": "minecraft:rotten_flesh",
+  "B": "minecraft:bone",
+  "G": "minecraft:rabbit_hide"
+ },
+ "result": {
+  "id": "alexs_graves:werewolf_in_trap",
+  "count": 1
+ }
+}

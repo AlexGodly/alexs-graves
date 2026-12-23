@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "S S",
+  "SBS",
+  "   "
+ ],
+ "key": {
+  "S": "minecraft:skeleton_skull",
+  "B": "minecraft:bone_block"
+ },
+ "result": {
+  "id": "alexs_graves:skull_heap",
+  "count": 1
+ }
+}

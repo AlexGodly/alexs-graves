@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:bone_block",
+  "D": "minecraft:skeleton_skull",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:skull_coffin",
+  "count": 1
+ }
+}

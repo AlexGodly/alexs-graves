@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:glass",
+  "D": "minecraft:poppy",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:glass_coffin",
+  "count": 1
+ }
+}

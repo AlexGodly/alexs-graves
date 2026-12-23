@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "   ",
+  " B ",
+  "DDD"
+ ],
+ "key": {
+  "B": "minecraft:bone",
+  "D": "minecraft:polished_deepslate"
+ },
+ "result": {
+  "id": "alexs_graves:flat_plaque",
+  "count": 1
+ }
+}

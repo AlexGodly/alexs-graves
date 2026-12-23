@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " S ",
+  " S ",
+  "SPS"
+ ],
+ "key": {
+  "S": "minecraft:smooth_stone",
+  "P": "minecraft:polished_diorite"
+ },
+ "result": {
+  "id": "alexs_graves:obelisk",
+  "count": 1
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "DDD",
+  "RBR",
+  "CPC"
+ ],
+ "key": {
+  "D": "minecraft:dark_oak_planks",
+  "R": "minecraft:red_terracotta",
+  "B": "minecraft:bone",
+  "C": "minecraft:cherry_planks",
+  "P": "minecraft:pink_petals"
+ },
+ "result": {
+  "id": "alexs_graves:torii_shrine",
+  "count": 1
+ }
+}

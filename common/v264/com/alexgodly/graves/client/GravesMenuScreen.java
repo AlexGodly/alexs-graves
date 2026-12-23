@@ -235,7 +235,7 @@ public class GravesMenuScreen extends Screen {
         }
         if (tab == SETTINGS) {
             addRenderableWidget(HButton.of(left + W / 2 - 60, listTop + 20, 120, 20, "Open settings",
-                    () -> minecraft.setScreenAndShow(new GravesSettingsScreen(this, m.settingsJson(), true))).kind(HButton.Kind.PRIMARY));
+                    () -> minecraft.gui.setScreen(new GravesSettingsScreen(this, m.settingsJson(), true))).kind(HButton.Kind.PRIMARY));
             return;
         }
         // search box and filters
@@ -585,9 +585,9 @@ public class GravesMenuScreen extends Screen {
     }
 
     private void confirmDelete(Payloads.Row r) {
-        minecraft.setScreenAndShow(new ConfirmScreen(ok -> {
+        minecraft.gui.setScreen(new ConfirmScreen(ok -> {
             if (ok) send(Payloads.Action.DELETE, r.id());
-            minecraft.setScreenAndShow(this);
+            minecraft.gui.setScreen(this);
         }, Component.literal("Delete grave #" + r.id() + "?"),
                 Component.literal("Its " + r.stacks() + " item stacks will be gone for good. This can't be undone.")));
     }

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "PNP",
+  "PCP",
+  "PCP"
+ ],
+ "key": {
+  "P": "minecraft:warped_planks",
+  "N": "minecraft:gold_ingot",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:gothic_warped_coffin",
+  "count": 1
+ }
+}

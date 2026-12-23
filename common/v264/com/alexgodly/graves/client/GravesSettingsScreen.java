@@ -244,7 +244,7 @@ public class GravesSettingsScreen extends Screen {
     @Override
     public void onClose() {
         models3d = null;
-        minecraft.setScreenAndShow(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

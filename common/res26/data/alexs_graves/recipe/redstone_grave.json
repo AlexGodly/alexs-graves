@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "TLT",
+  "RBR",
+  "SSS"
+ ],
+ "key": {
+  "T": "minecraft:redstone_torch",
+  "L": "minecraft:redstone_lamp",
+  "R": "minecraft:repeater",
+  "B": "minecraft:bone",
+  "S": "minecraft:smooth_stone"
+ },
+ "result": {
+  "id": "alexs_graves:redstone_grave",
+  "count": 1
+ }
+}

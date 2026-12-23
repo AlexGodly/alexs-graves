@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "PHP",
+  "CBC",
+  "SSS"
+ ],
+ "key": {
+  "P": "minecraft:purple_wool",
+  "H": "minecraft:cauldron",
+  "C": "minecraft:black_wool",
+  "B": "minecraft:bone",
+  "S": "minecraft:stone_bricks"
+ },
+ "result": {
+  "id": "alexs_graves:witchs_grave",
+  "count": 1
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "PDA",
+  " C ",
+  "BRB"
+ ],
+ "key": {
+  "P": "minecraft:poppy",
+  "D": "minecraft:dandelion",
+  "A": "minecraft:allium",
+  "C": "minecraft:polished_diorite",
+  "B": "minecraft:bone",
+  "R": "minecraft:rooted_dirt"
+ },
+ "result": {
+  "id": "alexs_graves:flower_grave",
+  "count": 1
+ }
+}

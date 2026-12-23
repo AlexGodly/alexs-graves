@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": "minecraft:oak_planks",
+  "R": "minecraft:rotten_flesh",
+  "B": "minecraft:bone",
+  "G": "minecraft:red_dye"
+ },
+ "result": {
+  "id": "alexs_graves:sitting_vampire",
+  "count": 1
+ }
+}

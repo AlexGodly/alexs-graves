@@ -1086,3 +1086,37 @@ def _(m):
     m.box(4, 4, 6, 12, 5.5, 12, 'ag:gore')
     guts(m, 3, 0, -2, n=3, seed=4)
     blood_pool(m, -4, -4, 20, 20)
+
+
+def mob_item_model(pose, mob):
+    """A block-model figure of a mob corpse, for item icons where the real mob model can't be used (Minecraft 26.x)."""
+    if mob in ('skeleton', 'stray', 'wither_skeleton', 'bogged'):
+        m = Model()
+        tex = 'ag:wither_bone' if mob == 'wither_skeleton' else 'ag:bone'
+        skull = 'ag:wither_skull' if mob == 'wither_skeleton' else 'ag:skull8'
+        bones(m, PLAYER, 'lying' if pose in ('lying', 'face_down') else 'sitting' if pose in ('sitting', 'slumped') else 'hanging',
+              tex=tex, skull=skull)
+        return m
+    look = {'zombie': P_look('rot', 'cloth_cyan', 'pants_blue'), 'husk': P_look('tan', 'cloth_brown', 'pants_brown'),
+            'drowned': DROWNED, 'zombie_villager': P_look('rot', 'cloth_brown', 'cloth_brown', sleeve_frac=0.9)}.get(mob, ROTTEN)
+    m = Model()
+    B = PLAYER
+    if pose == 'lying':
+        lying(m, B, look)
+    elif pose == 'face_down':
+        lying(m, B, look, face_up=False)
+    elif pose == 'sitting':
+        sitting(m, B, look)
+    elif pose == 'hanging':
+        _hung(m, lambda s: hanging_wrists(s, B, look, beam=False))
+        m.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
+    elif pose == 'hanged':
+        _hung(m, lambda s: hanging_neck(s, B, look, beam=False))
+        m.box(0, 30, 7, 16, 32, 9, 'dark_oak_log')
+    elif pose == 'chained':
+        sub = Model()
+        chained_wall(sub, B, look)
+        m.elements += shifted(sub, -0.6)
+    else:
+        slumped(m, B, look)
+    return m

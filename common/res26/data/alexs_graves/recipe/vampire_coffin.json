@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:black_wool",
+  "D": "minecraft:red_wool",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:vampire_coffin",
+  "count": 1
+ }
+}

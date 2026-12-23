@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:purpur_block",
+  "D": "minecraft:end_rod",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:end_coffin",
+  "count": 1
+ }
+}

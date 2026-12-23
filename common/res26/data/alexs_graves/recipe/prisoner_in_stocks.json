@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": "minecraft:oak_planks",
+  "R": "minecraft:rotten_flesh",
+  "B": "minecraft:bone",
+  "G": "minecraft:chain"
+ },
+ "result": {
+  "id": "alexs_graves:prisoner_in_stocks",
+  "count": 1
+ }
+}

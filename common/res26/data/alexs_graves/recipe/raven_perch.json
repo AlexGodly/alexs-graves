@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " F ",
+  "SBS",
+  " S "
+ ],
+ "key": {
+  "F": "minecraft:feather",
+  "S": "minecraft:stone",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:raven_perch",
+  "count": 1
+ }
+}

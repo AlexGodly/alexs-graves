@@ -16,6 +16,8 @@ ROT = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 THEMES = ['overworld', 'nether', 'end', 'aether', 'bloody', 'horror', 'spooky', 'simple']
 # Built-in resource pack with the classic flat models (the mod's "3D models" setting switches it on when turned off).
 FLAT = os.path.join(RES, 'resourcepacks', 'classic_flat')
+# Files that replace the normal ones on Minecraft 26.x (see tools/data26.py).
+R26 = os.path.join(os.path.dirname(RES), 'res26')
 
 
 def write_model(cat, name, m, json_model=None):
@@ -231,7 +233,7 @@ def main():
                     shutil.rmtree(fp)
                 elif f not in ('sealed_grave.json', 'random_grave.json', 'random_corpse.json', 'skin_corpse.json', 'random_coffin.json', 'random_decor.json'):
                     os.remove(fp)
-    for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table'), FLAT):
+    for p in (os.path.join(D, 'alexs_graves', 'recipe'), os.path.join(D, 'alexs_graves', 'loot_table'), FLAT, os.path.join(R26, 'assets')):
         shutil.rmtree(p, ignore_errors=True)
     write(os.path.join(FLAT, 'pack.mcmeta'), {'pack': {'pack_format': 34, 'description': "Alex's Graves: classic flat models (faster)"}})
 
@@ -341,6 +343,9 @@ def main():
                         lines.append(' '.join(('%g' % round(v, 4)) if isinstance(v, (int, float)) else v for v in vals))
                 write_text(os.path.join(A, 'geo', name + '.txt'), '\n'.join(lines) + '\n')
                 write(os.path.join(A, 'models', 'block', 'coffin', name + '.json'), {'textures': {'particle': main_t}})
+                e26, _ = models.extrude_model(m)
+                models.fix_flicker(e26)
+                write(os.path.join(R26, 'assets', 'alexs_graves', 'models', 'block', 'coffin', name + '.json'), e26.to_json())
             else:
                 write_model('coffin', name, m)
             for f, r in ROT.items():
@@ -354,6 +359,9 @@ def main():
         write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:builtin/entity' if s.get('material') else 'alexs_graves:block/coffin/' + k,
                                                               **({'gui_light': 'side', 'textures': {'particle': models.tex_id(coffins.MAT_MAIN[s['material']])}} if s.get('material') else {}),
                                                               'display': display(closed)})
+        if s.get('material'):
+            write(os.path.join(R26, 'assets', 'alexs_graves', 'models', 'item', k + '.json'),
+                  {'parent': 'alexs_graves:block/coffin/' + k, 'display': display(closed)})
         if s.get('material'):
             lang['block.alexs_graves.' + k] = s['name'] + ' (Any Wood or Stone)'
             lang['block.alexs_graves.' + k + '.of'] = '%s ' + s['name']
@@ -501,6 +509,13 @@ def main():
             im = corpses.skin_item_model(pose, False)
             if mob == 'wither_skeleton':
                 im = im.scaled(1.2)
+            fig = corpses.mob_item_model(pose, mob)
+            fig.finalize()
+            e26, _ = models.extrude_model(fig)
+            models.fix_flicker(e26)
+            write(os.path.join(R26, 'assets', 'alexs_graves', 'models', 'block', 'corpse', k + '_item.json'), e26.to_json())
+            write(os.path.join(R26, 'assets', 'alexs_graves', 'models', 'item', k + '.json'),
+                  {'parent': 'alexs_graves:block/corpse/' + k + '_item', 'display': display(fig, lying=pose in ('lying', 'face_down'))})
             write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:builtin/entity', 'gui_light': 'front',
                                                                     'textures': {'particle': 'minecraft:block/bone_block_side'},
                                                                     'display': display(im, lying=pose in ('lying', 'face_down'))})
@@ -710,3 +725,5 @@ if __name__ == '__main__':
     main()
     import data120
     data120.main()
+    import data26
+    data26.main()

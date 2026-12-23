@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "PGP",
+  "PCP",
+  "PCP"
+ ],
+ "key": {
+  "P": "minecraft:mangrove_planks",
+  "G": "minecraft:gold_block",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:vintage_mangrove_coffin",
+  "count": 1
+ }
+}

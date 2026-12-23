@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "SSS",
+  "SDS",
+  "SDS"
+ ],
+ "key": {
+  "S": "minecraft:stone_bricks",
+  "D": "minecraft:iron_door"
+ },
+ "result": {
+  "id": "alexs_graves:mausoleum_door",
+  "count": 1
+ }
+}

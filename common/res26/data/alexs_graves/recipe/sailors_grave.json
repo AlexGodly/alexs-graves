@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " I ",
+  "CBC",
+  "SSS"
+ ],
+ "key": {
+  "I": "minecraft:iron_block",
+  "C": "minecraft:tube_coral",
+  "B": "minecraft:bone",
+  "S": "minecraft:sand"
+ },
+ "result": {
+  "id": "alexs_graves:sailors_grave",
+  "count": 1
+ }
+}

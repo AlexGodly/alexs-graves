@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "CRC",
+  "KBK",
+  "KKK"
+ ],
+ "key": {
+  "C": "minecraft:red_candle",
+  "R": "minecraft:redstone_block",
+  "K": "minecraft:polished_blackstone",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:blood_altar",
+  "count": 1
+ }
+}

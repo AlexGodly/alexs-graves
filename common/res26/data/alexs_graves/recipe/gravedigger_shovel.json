@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " I ",
+  " S ",
+  "DDD"
+ ],
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "S": "minecraft:stick",
+  "D": "minecraft:dirt"
+ },
+ "result": {
+  "id": "alexs_graves:gravedigger_shovel",
+  "count": 1
+ }
+}

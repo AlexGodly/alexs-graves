@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_baby_corpse",
+ "ingredients": [
+  "alexs_graves:husk_corpse_sitting",
+  "minecraft:egg"
+ ],
+ "result": {
+  "id": "alexs_graves:husk_corpse_sitting",
+  "count": 1,
+  "components": {
+   "minecraft:block_state": {
+    "baby": "true"
+   },
+   "minecraft:item_name": "[\"Baby \", {\"translate\": \"block.alexs_graves.husk_corpse_sitting\"}]"
+  }
+ }
+}

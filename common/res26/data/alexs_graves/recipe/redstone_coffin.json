@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:redstone_block",
+  "D": "minecraft:repeater",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:redstone_coffin",
+  "count": 1
+ }
+}

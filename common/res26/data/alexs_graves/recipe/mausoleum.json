@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "DDD",
+  "QBQ",
+  "SSS"
+ ],
+ "key": {
+  "D": "minecraft:deepslate_tiles",
+  "Q": "minecraft:quartz_pillar",
+  "B": "minecraft:bone",
+  "S": "minecraft:stone_bricks"
+ },
+ "result": {
+  "id": "alexs_graves:mausoleum",
+  "count": 1
+ }
+}

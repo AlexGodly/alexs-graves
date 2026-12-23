@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "CCC",
+  "DBD",
+  "DDD"
+ ],
+ "key": {
+  "C": "minecraft:candle",
+  "D": "minecraft:polished_deepslate",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:candle_slab",
+  "count": 1
+ }
+}

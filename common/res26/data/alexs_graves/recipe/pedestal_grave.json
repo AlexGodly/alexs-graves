@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " G ",
+  " Q ",
+  "BSB"
+ ],
+ "key": {
+  "G": "minecraft:glass",
+  "Q": "minecraft:quartz_pillar",
+  "B": "minecraft:bone",
+  "S": "minecraft:stone_bricks"
+ },
+ "result": {
+  "id": "alexs_graves:pedestal_grave",
+  "count": 1
+ }
+}

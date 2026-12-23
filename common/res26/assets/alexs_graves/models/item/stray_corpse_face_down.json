@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/stray_corpse_face_down_item",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    -0.0,
+    1.22,
+    0
+   ],
+   "scale": [
+    0.53,
+    0.53,
+    0.53
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    5.01,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.62,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.07,
+    0
+   ],
+   "scale": [
+    0.318,
+    0.318,
+    0.318
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.07,
+    0
+   ],
+   "scale": [
+    0.318,
+    0.318,
+    0.318
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.56,
+    0
+   ],
+   "scale": [
+    0.389,
+    0.389,
+    0.389
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    -0.0,
+    1.56,
+    0
+   ],
+   "scale": [
+    0.389,
+    0.389,
+    0.389
+   ]
+  }
+ }
+}

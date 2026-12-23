@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:deepslate_tiles",
+  "D": "minecraft:bone",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:deepslate_sarcophagus",
+  "count": 1
+ }
+}

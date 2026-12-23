@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " A ",
+  "LBL",
+  "LLL"
+ ],
+ "key": {
+  "A": "minecraft:iron_axe",
+  "L": "minecraft:oak_log",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:tree_stump",
+  "count": 1
+ }
+}

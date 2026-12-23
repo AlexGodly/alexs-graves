@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:oak_slab",
+  "D": "minecraft:stick",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:plain_box_coffin",
+  "count": 1
+ }
+}

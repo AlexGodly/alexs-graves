@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " B ",
+  "BSB",
+  "GGG"
+ ],
+ "key": {
+  "B": "minecraft:bone",
+  "S": "minecraft:skeleton_skull",
+  "G": "minecraft:gravel"
+ },
+ "result": {
+  "id": "alexs_graves:skeleton_hand",
+  "count": 1
+ }
+}

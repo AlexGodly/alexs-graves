@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:copper_block",
+  "D": "minecraft:lightning_rod",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:copper_coffin",
+  "count": 1
+ }
+}

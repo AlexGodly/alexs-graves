@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "III",
+  "I I",
+  "NNN"
+ ],
+ "key": {
+  "I": "minecraft:iron_bars",
+  "N": "minecraft:iron_nugget"
+ },
+ "result": {
+  "id": "alexs_graves:iron_graveyard_fence",
+  "count": 1
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " M ",
+  " M ",
+  "BVB"
+ ],
+ "key": {
+  "M": "minecraft:mossy_cobblestone",
+  "B": "minecraft:bone",
+  "V": "minecraft:vine"
+ },
+ "result": {
+  "id": "alexs_graves:mossy_tombstone",
+  "count": 1
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "III",
+  "  S",
+  "  I"
+ ],
+ "key": {
+  "I": "minecraft:iron_bars",
+  "S": "minecraft:soul_lantern"
+ },
+ "result": {
+  "id": "alexs_graves:soul_lamp_post",
+  "count": 1
+ }
+}

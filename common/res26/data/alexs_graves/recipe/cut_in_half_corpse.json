@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": "minecraft:redstone",
+  "R": "minecraft:porkchop",
+  "B": "minecraft:bone",
+  "G": "minecraft:iron_axe"
+ },
+ "result": {
+  "id": "alexs_graves:cut_in_half_corpse",
+  "count": 1
+ }
+}

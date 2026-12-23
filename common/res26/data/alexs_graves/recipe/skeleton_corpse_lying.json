@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_mob_corpse",
+ "ingredients": [
+  "alexs_graves:skin_corpse_lying",
+  "minecraft:arrow"
+ ],
+ "result": {
+  "id": "alexs_graves:skeleton_corpse_lying",
+  "count": 1
+ }
+}

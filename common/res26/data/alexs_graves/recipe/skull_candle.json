@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " C ",
+  " S ",
+  " W "
+ ],
+ "key": {
+  "C": "minecraft:candle",
+  "S": "minecraft:skeleton_skull",
+  "W": "minecraft:white_wool"
+ },
+ "result": {
+  "id": "alexs_graves:skull_candle",
+  "count": 1
+ }
+}

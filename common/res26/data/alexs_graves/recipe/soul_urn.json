@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:soul_sand",
+  "D": "minecraft:bone",
+  "C": "minecraft:barrel"
+ },
+ "result": {
+  "id": "alexs_graves:soul_urn",
+  "count": 1
+ }
+}

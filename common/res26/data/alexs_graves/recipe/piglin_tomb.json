@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "GGG",
+  "KBK",
+  "KKK"
+ ],
+ "key": {
+  "G": "minecraft:gold_ingot",
+  "K": "minecraft:polished_blackstone_bricks",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:piglin_tomb",
+  "count": 1
+ }
+}

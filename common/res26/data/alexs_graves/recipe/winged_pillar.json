@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "FGF",
+  "FHF",
+  "HBH"
+ ],
+ "key": {
+  "F": "minecraft:feather",
+  "G": "minecraft:gold_block",
+  "H": "minecraft:calcite",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:winged_pillar",
+  "count": 1
+ }
+}

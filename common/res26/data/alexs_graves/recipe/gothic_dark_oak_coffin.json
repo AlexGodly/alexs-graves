@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "PNP",
+  "PCP",
+  "PCP"
+ ],
+ "key": {
+  "P": "minecraft:dark_oak_planks",
+  "N": "minecraft:gold_ingot",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:gothic_dark_oak_coffin",
+  "count": 1
+ }
+}

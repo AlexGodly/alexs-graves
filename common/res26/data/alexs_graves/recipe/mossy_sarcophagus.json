@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:mossy_stone_bricks",
+  "D": "minecraft:vine",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:mossy_sarcophagus",
+  "count": 1
+ }
+}

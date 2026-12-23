@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "RBR",
+  " D ",
+  "DDD"
+ ],
+ "key": {
+  "R": "minecraft:red_mushroom",
+  "B": "minecraft:bone",
+  "D": "minecraft:mycelium"
+ },
+ "result": {
+  "id": "alexs_graves:mushroom_grave",
+  "count": 1
+ }
+}

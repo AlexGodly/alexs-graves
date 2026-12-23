@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:dark_oak_planks",
+  "D": "minecraft:stick",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:upright_coffin",
+  "count": 1
+ }
+}

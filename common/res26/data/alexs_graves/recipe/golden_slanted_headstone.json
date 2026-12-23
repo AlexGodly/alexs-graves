@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "  M",
+  " MM",
+  "BMM"
+ ],
+ "key": {
+  "M": "minecraft:gold_ingot",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:golden_slanted_headstone",
+  "count": 1
+ }
+}

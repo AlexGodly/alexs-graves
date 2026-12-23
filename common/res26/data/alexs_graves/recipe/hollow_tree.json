@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " L ",
+  "LBL",
+  "DLD"
+ ],
+ "key": {
+  "L": "minecraft:dark_oak_log",
+  "B": "minecraft:bone",
+  "D": "minecraft:coarse_dirt"
+ },
+ "result": {
+  "id": "alexs_graves:hollow_tree",
+  "count": 1
+ }
+}

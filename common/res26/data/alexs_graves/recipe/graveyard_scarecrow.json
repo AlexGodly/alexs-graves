@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " P ",
+  "SHS",
+  " S "
+ ],
+ "key": {
+  "P": "minecraft:carved_pumpkin",
+  "S": "minecraft:stick",
+  "H": "minecraft:hay_block"
+ },
+ "result": {
+  "id": "alexs_graves:graveyard_scarecrow",
+  "count": 1
+ }
+}

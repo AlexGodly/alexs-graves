@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "CRC",
+  "RBR",
+  "CRC"
+ ],
+ "key": {
+  "C": "minecraft:black_candle",
+  "R": "minecraft:redstone",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:ritual_circle",
+  "count": 1
+ }
+}

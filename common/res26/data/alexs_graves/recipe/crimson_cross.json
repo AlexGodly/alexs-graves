@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " C ",
+  "WBW",
+  " N "
+ ],
+ "key": {
+  "C": "minecraft:crimson_stem",
+  "W": "minecraft:nether_wart_block",
+  "B": "minecraft:bone",
+  "N": "minecraft:crimson_nylium"
+ },
+ "result": {
+  "id": "alexs_graves:crimson_cross",
+  "count": 1
+ }
+}

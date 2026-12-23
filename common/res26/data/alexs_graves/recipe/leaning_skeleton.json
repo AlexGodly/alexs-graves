@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " S ",
+  " B ",
+  "B B"
+ ],
+ "key": {
+  "B": "minecraft:bone",
+  "S": "minecraft:skeleton_skull"
+ },
+ "result": {
+  "id": "alexs_graves:leaning_skeleton",
+  "count": 1
+ }
+}

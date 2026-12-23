@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "W W",
+  "BBB",
+  "SSS"
+ ],
+ "key": {
+  "W": "minecraft:wither_skeleton_skull",
+  "B": "minecraft:bone",
+  "S": "minecraft:soul_soil"
+ },
+ "result": {
+  "id": "alexs_graves:wither_bones",
+  "count": 1
+ }
+}

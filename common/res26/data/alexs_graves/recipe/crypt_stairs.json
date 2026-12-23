@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "SSS",
+  "S S",
+  "SBS"
+ ],
+ "key": {
+  "S": "minecraft:stone_bricks",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:crypt_stairs",
+  "count": 1
+ }
+}

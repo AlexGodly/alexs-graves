@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " C ",
+  " C ",
+  "GBG"
+ ],
+ "key": {
+  "C": "minecraft:light_gray_concrete",
+  "G": "minecraft:gray_concrete",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:concrete_block",
+  "count": 1
+ }
+}

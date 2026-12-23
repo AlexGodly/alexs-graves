@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:acacia_planks",
+  "D": "minecraft:gold_ingot",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:acacia_casket",
+  "count": 1
+ }
+}

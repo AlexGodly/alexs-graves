@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  " Q ",
+  " Q ",
+  "QQQ"
+ ],
+ "key": {
+  "Q": "minecraft:quartz_pillar"
+ },
+ "result": {
+  "id": "alexs_graves:broken_column",
+  "count": 1
+ }
+}

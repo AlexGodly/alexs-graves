@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "I I",
+  "ISI",
+  "BBB"
+ ],
+ "key": {
+  "I": "minecraft:iron_bars",
+  "S": "minecraft:soul_sand",
+  "B": "minecraft:blackstone"
+ },
+ "result": {
+  "id": "alexs_graves:soul_brazier",
+  "count": 1
+ }
+}

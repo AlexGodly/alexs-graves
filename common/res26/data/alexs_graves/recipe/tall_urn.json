@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "TTT",
+  " T ",
+  "TTT"
+ ],
+ "key": {
+  "T": "minecraft:black_glazed_terracotta"
+ },
+ "result": {
+  "id": "alexs_graves:tall_urn",
+  "count": 1
+ }
+}

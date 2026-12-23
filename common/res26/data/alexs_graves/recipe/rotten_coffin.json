@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:mossy_cobblestone",
+  "D": "minecraft:rotten_flesh",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:rotten_coffin",
+  "count": 1
+ }
+}

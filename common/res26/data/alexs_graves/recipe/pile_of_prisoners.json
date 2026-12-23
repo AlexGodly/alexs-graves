@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": "minecraft:rotten_flesh",
+  "R": "minecraft:bone_block",
+  "B": "minecraft:bone",
+  "G": "minecraft:rotten_flesh"
+ },
+ "result": {
+  "id": "alexs_graves:pile_of_prisoners",
+  "count": 1
+ }
+}

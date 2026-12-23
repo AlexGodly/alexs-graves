@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_decor",
+ "pattern": [
+  "CCC",
+  "SPS",
+  "SSS"
+ ],
+ "key": {
+  "C": "minecraft:candle",
+  "S": "minecraft:smooth_stone",
+  "P": "minecraft:poppy"
+ },
+ "result": {
+  "id": "alexs_graves:candle_shrine",
+  "count": 1
+ }
+}

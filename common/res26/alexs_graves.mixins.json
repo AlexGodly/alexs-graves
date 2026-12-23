@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.alexgodly.graves.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerMixin",
+    "PlayerAccessor",
+    "LivingEntityMixin",
+    "ServerPlayerMixin",
+    "MenuTypeAccess"
+  ],
+  "client": [
+    "CreativeScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

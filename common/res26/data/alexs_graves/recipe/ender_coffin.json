@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:obsidian",
+  "D": "minecraft:ender_eye",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:ender_coffin",
+  "count": 1
+ }
+}

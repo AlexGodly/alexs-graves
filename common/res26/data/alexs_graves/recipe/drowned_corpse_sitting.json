@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "group": "alexs_graves_mob_corpse",
+ "ingredients": [
+  "alexs_graves:skin_corpse_sitting",
+  "minecraft:kelp"
+ ],
+ "result": {
+  "id": "alexs_graves:drowned_corpse_sitting",
+  "count": 1
+ }
+}

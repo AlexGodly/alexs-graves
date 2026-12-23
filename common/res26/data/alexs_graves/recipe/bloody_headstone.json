@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "RSR",
+  "RBR",
+  "SSS"
+ ],
+ "key": {
+  "R": "minecraft:redstone",
+  "S": "minecraft:cobblestone",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:bloody_headstone",
+  "count": 1
+ }
+}

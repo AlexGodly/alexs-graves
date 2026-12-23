@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " L ",
+  "LBL",
+  " D "
+ ],
+ "key": {
+  "L": "minecraft:birch_log",
+  "B": "minecraft:bone",
+  "D": "minecraft:dirt"
+ },
+ "result": {
+  "id": "alexs_graves:birch_memorial",
+  "count": 1
+ }
+}

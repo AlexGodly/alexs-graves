@@ -14,11 +14,11 @@ public final class ClientNet {
     private ClientNet() {}
 
     public static void onMenu(Payloads.Menu m) {
-        Minecraft.getInstance().setScreenAndShow(new GravesMenuScreen(m));
+        Minecraft.getInstance().gui.setScreen(new GravesMenuScreen(m));
     }
 
     public static void onView(Payloads.View v) {
-        Minecraft.getInstance().setScreenAndShow(new GraveScreen(v));
+        Minecraft.getInstance().gui.setScreen(new GraveScreen(v));
     }
 
     /** Called every client tick. */
@@ -32,6 +32,6 @@ public final class ClientNet {
     }
 
     public static void openTombstone(net.minecraft.core.BlockPos pos) {
-        net.minecraft.client.Minecraft.getInstance().setScreenAndShow(new TombstoneScreen(pos));
+        net.minecraft.client.Minecraft.getInstance().gui.setScreen(new TombstoneScreen(pos));
     }
 }

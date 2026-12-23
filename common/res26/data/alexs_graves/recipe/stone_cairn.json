@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " S ",
+  " C ",
+  "BAB"
+ ],
+ "key": {
+  "S": "minecraft:stone",
+  "C": "minecraft:cobblestone",
+  "B": "minecraft:bone",
+  "A": "minecraft:andesite"
+ },
+ "result": {
+  "id": "alexs_graves:stone_cairn",
+  "count": 1
+ }
+}

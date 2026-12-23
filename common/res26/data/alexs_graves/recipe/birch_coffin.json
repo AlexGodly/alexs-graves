@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_coffin",
+ "pattern": [
+  "ADA",
+  "ACA",
+  "AAA"
+ ],
+ "key": {
+  "A": "minecraft:birch_planks",
+  "D": "minecraft:bone",
+  "C": "minecraft:chest"
+ },
+ "result": {
+  "id": "alexs_graves:birch_coffin",
+  "count": 1
+ }
+}

@@ -15,7 +15,6 @@ sourceSets {
         resources {
             srcDir '../common/assets'
             srcDir '../common/res26'
-            exclude 'data/alexs_graves/recipe/**'
         }
     }
 }
@@ -41,7 +40,8 @@ dependencies {
 
 processResources {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    eachFile { if (it.path == 'resourcepacks/classic_flat/pack.mcmeta' && it.file.path.contains('common/assets')) it.exclude() }
+    def res26 = file('../common/res26')
+    eachFile { if (it.file.path.contains('common/assets') && new File(res26, it.path).exists()) it.exclude() }
     inputs.property 'version', project.mod_version
     filesMatching('fabric.mod.json') {
         expand 'version': project.mod_version

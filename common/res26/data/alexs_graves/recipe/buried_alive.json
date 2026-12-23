@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  "PRP",
+  "PBP",
+  "DDD"
+ ],
+ "key": {
+  "P": "minecraft:spruce_planks",
+  "R": "minecraft:rotten_flesh",
+  "D": "minecraft:dirt",
+  "B": "minecraft:bone"
+ },
+ "result": {
+  "id": "alexs_graves:buried_alive",
+  "count": 1
+ }
+}

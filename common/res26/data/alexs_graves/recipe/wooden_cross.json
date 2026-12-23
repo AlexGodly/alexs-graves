@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_grave",
+ "pattern": [
+  " S ",
+  "SBS",
+  " D "
+ ],
+ "key": {
+  "S": "minecraft:stick",
+  "B": "minecraft:bone",
+  "D": "minecraft:coarse_dirt"
+ },
+ "result": {
+  "id": "alexs_graves:wooden_cross",
+  "count": 1
+ }
+}

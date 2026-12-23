@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": "minecraft:rotten_flesh",
+  "R": "minecraft:porkchop",
+  "B": "minecraft:bone",
+  "G": "minecraft:redstone"
+ },
+ "result": {
+  "id": "alexs_graves:bloody_body_pile",
+  "count": 1
+ }
+}

@@ -4,8 +4,7 @@ import com.alexgodly.graves.CoffinSleep;
 import com.alexgodly.graves.GraveManager;
 import com.alexgodly.graves.GravesConfig;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -34,9 +33,9 @@ public abstract class PlayerMixin {
     }
 
     /** Vampire mode: coffin sleepers wake at nightfall instead of at sunrise. */
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isDay()Z"), require = 0)
-    private boolean alexsGraves$vampireDay(Level level, Operation<Boolean> original) {
-        boolean day = original.call(level);
+    @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isDay()Z"), require = 0)
+    private boolean alexsGraves$vampireDay(Level level) {
+        boolean day = level.isDay();
         Player p = (Player) (Object) this;
         if (GravesConfig.get().coffinVampire && CoffinSleep.inCoffin(p)) return !day;
         return day;

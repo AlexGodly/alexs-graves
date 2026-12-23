@@ -435,7 +435,7 @@ public class GravesMenuScreen extends Screen {
 
     private void craft(int times) {
         if (selected == null) return;
-        if (times == 1 && minecraft.hasShiftDown()) times = 64;
+        if (times == 1 && hasShiftDown()) times = 64;
         Payloads.toServer.accept(new Payloads.Action(Payloads.Action.CRAFT, times, 0, selected.id().toString()));
     }
 
@@ -512,9 +512,7 @@ public class GravesMenuScreen extends Screen {
 
     // ---------------------------------------------------------------- input
     @Override
-    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent ev, boolean dbl) {
-        double mx = ev.x(), my = ev.y();
-        int button = ev.button();
+    public boolean mouseClicked(double mx, double my, int button) {
         if (tab == STYLE) {
             int i = styleAt(mx, my);
             if (i > 0 && button == 1) {
@@ -552,7 +550,7 @@ public class GravesMenuScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(ev, dbl);
+        return super.mouseClicked(mx, my, button);
     }
 
     private void click() {
@@ -560,8 +558,7 @@ public class GravesMenuScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
-        int key = ev.key(), mods = ev.modifiers();
+    public boolean keyPressed(int key, int scan, int mods) {
         if (search != null && key == InputConstants.KEY_F && (mods & InputConstants.MOD_CONTROL) != 0) {
             setFocused(search);
             search.setFocused(true);
@@ -571,7 +568,7 @@ public class GravesMenuScreen extends Screen {
         if (search != null && search.isFocused() && key != InputConstants.KEY_ESCAPE) {
             return search.keyPressed(ev) || search.canConsumeInput();
         }
-        return super.keyPressed(ev);
+        return super.keyPressed(key, scan, mods);
     }
 
     @Override

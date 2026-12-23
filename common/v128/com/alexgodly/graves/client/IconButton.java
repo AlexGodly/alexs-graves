@@ -21,7 +21,7 @@ public class IconButton extends AbstractButton {
     }
 
     @Override
-    public void onPress(net.minecraft.client.input.InputWithModifiers input) {
+    public void onPress() {
         press.run();
     }
 

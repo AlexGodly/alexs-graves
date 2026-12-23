@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": "minecraft:chain",
+  "R": "minecraft:rotten_flesh",
+  "B": "minecraft:bone",
+  "G": "minecraft:leather"
+ },
+ "result": {
+  "id": "alexs_graves:hanging_prisoner",
+  "count": 1
+ }
+}

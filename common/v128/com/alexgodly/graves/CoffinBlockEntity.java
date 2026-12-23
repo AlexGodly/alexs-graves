@@ -157,13 +157,13 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void startOpen(net.minecraft.world.entity.ContainerUser player) {
-        if (!remove && !player.getLivingEntity().isSpectator()) openers.incrementOpeners(player.getLivingEntity(), getLevel(), getBlockPos(), getBlockState(), player.getContainerInteractionRange());
+    public void startOpen(Player player) {
+        if (!remove && !player.isSpectator()) openers.incrementOpeners(player, getLevel(), getBlockPos(), getBlockState());
     }
 
     @Override
-    public void stopOpen(net.minecraft.world.entity.ContainerUser player) {
-        if (!remove && !player.getLivingEntity().isSpectator()) openers.decrementOpeners(player.getLivingEntity(), getLevel(), getBlockPos(), getBlockState());
+    public void stopOpen(Player player) {
+        if (!remove && !player.isSpectator()) openers.decrementOpeners(player, getLevel(), getBlockPos(), getBlockState());
     }
 
     public void recheckOpen() {

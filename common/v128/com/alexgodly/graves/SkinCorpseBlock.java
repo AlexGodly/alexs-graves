@@ -128,7 +128,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
             return InteractionResult.SUCCESS;
         }
         if (!level.isClientSide()) {
-            be.setProfile(net.minecraft.world.item.component.ResolvableProfile.createResolved(player.getGameProfile()));
+            be.setProfile(new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()));
             player.displayClientMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY), true);
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
         }
@@ -140,7 +140,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
         if (stack.is(Items.PLAYER_HEAD) && stack.has(DataComponents.PROFILE)) return stack.get(DataComponents.PROFILE);
         if (stack.is(Items.NAME_TAG) && stack.has(DataComponents.CUSTOM_NAME)) {
             String name = stack.getHoverName().getString().trim();
-            if (name.matches("[A-Za-z0-9_]{1,16}")) return net.minecraft.world.item.component.ResolvableProfile.createUnresolved(name);
+            if (name.matches("[A-Za-z0-9_]{1,16}")) return new net.minecraft.world.item.component.ResolvableProfile(java.util.Optional.of(name), java.util.Optional.empty(), new com.mojang.authlib.properties.PropertyMap());
         }
         return null;
     }

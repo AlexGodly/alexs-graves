@@ -48,7 +48,7 @@ public class HButton extends AbstractButton {
     }
 
     @Override
-    public void onPress(net.minecraft.client.input.InputWithModifiers input) {
+    public void onPress() {
         press.run();
     }
 
@@ -92,7 +92,7 @@ public class HButton extends AbstractButton {
         private Cycle(int x, int y, int w, int h, String label, String[] names, int[] cur, IntConsumer set) {
             super(x, y, w, h, () -> label.isEmpty() ? Component.literal(names[cur[0]])
                     : Component.literal(label + ": ").append(Component.literal(names[cur[0]])), () -> {
-                cur[0] = net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? (cur[0] + names.length - 1) % names.length : (cur[0] + 1) % names.length;
+                cur[0] = net.minecraft.client.gui.screens.Screen.hasShiftDown() ? (cur[0] + names.length - 1) % names.length : (cur[0] + 1) % names.length;
                 set.accept(cur[0]);
             });
         }

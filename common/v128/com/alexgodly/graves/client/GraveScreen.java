@@ -162,9 +162,7 @@ public class GraveScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent ev, boolean dbl) {
-        double mx = ev.x(), my = ev.y();
-        int button = ev.button();
+    public boolean mouseClicked(double mx, double my, int button) {
         if (v.canTake()) {
             for (int[] c : cells) {
                 if (over((int) mx, (int) my, left + c[0], top + c[1])) {
@@ -180,7 +178,7 @@ public class GraveScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(ev, dbl);
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override

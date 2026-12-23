@@ -85,7 +85,7 @@ public final class Content {
             final int light = DecorStyles.LIGHT[i];
             BlockBehaviour.Properties p = bp(DecorStyles.KEYS[i]).mapColor(MapColor.STONE).strength(1.0F, 3.0F)
                     .noOcclusion().sound(SoundType.STONE).lightLevel(s -> light);
-            if (!DecorStyles.SOLID[i]) p = p.noCollision();
+            if (!DecorStyles.SOLID[i]) p = p.noCollission();
             DecorBlock db = r.add(BuiltInRegistries.BLOCK, DecorStyles.KEYS[i], new DecorBlock(p, i));
             Graves.DECOR_BLOCKS.add(() -> db);
         }

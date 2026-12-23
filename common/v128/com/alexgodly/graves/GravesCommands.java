@@ -219,7 +219,7 @@ public final class GravesCommands {
             c.getSource().sendFailure(Component.literal(g.ownerName + " is not online right now."));
             return 0;
         }
-        String n = asker.getGameProfile().name();
+        String n = asker.getGameProfile().getName();
         owner.sendSystemMessage(prefix().append(Component.literal(n + " asks for access to your grave #" + g.id + ": ").withStyle(ChatFormatting.YELLOW))
                 .append(button("Let carry", "/graves allow " + g.id + " " + n + " carry", n + " can pick up your grave as a sealed item and bring it to you", ChatFormatting.GREEN)).append(" ")
                 .append(button("Let collect", "/graves allow " + g.id + " " + n + " collect", n + " gets all the items (you get the XP)", ChatFormatting.GOLD)).append(" ")

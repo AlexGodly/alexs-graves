@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.ModelPart;
  * Any humanoid body (player, skeleton, zombie...) posed like a corpse. The pose is applied when the model is drawn,
  * so many corpses can share one model.
  */
-public class PosedModel extends Model<PosedModel.Pose> {
+public class PosedModel extends Model {
     /** What to draw: the pose, missing parts (1 head, 2 right arm, 4 left arm, 8 legs, 16 body) and a big baby head. */
     public record Pose(int pose, int hide, boolean baby, boolean overlay) {}
 
@@ -34,9 +34,8 @@ public class PosedModel extends Model<PosedModel.Pose> {
         return p.hasChild(name) ? p.getChild(name) : null;
     }
 
-    @Override
     public void setupAnim(Pose p) {
-        resetPose();
+        root().getAllParts().forEach(ModelPart::resetPose);
         switch (p.pose()) {
             case -1 -> {
             }

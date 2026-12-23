@@ -141,17 +141,17 @@ public abstract class CreativeScreenMixin extends net.minecraft.client.gui.scree
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, require = 0)
-    private void ag$key(net.minecraft.client.input.KeyEvent ev, CallbackInfoReturnable<Boolean> cir) {
-        if (ag$search != null && ag$search.visible && ag$search.isFocused() && ev.key() != InputConstants.KEY_ESCAPE) {
-            ag$search.keyPressed(ev);
+    private void ag$key(int key, int scan, int mods, CallbackInfoReturnable<Boolean> cir) {
+        if (ag$search != null && ag$search.visible && ag$search.isFocused() && key != InputConstants.KEY_ESCAPE) {
+            ag$search.keyPressed(key, scan, mods);
             cir.setReturnValue(true);
         }
     }
 
     @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true, require = 0)
-    private void ag$char(net.minecraft.client.input.CharacterEvent ev, CallbackInfoReturnable<Boolean> cir) {
+    private void ag$char(char c, int mods, CallbackInfoReturnable<Boolean> cir) {
         if (ag$search != null && ag$search.visible && ag$search.isFocused()) {
-            ag$search.charTyped(ev);
+            ag$search.charTyped(c, mods);
             cir.setReturnValue(true);
         }
     }

@@ -79,6 +79,30 @@ def main():
                     fh.write(new)
                 n1219 += 1
     print('1.21.9-1.21.11 models with old pillar names:', n1219)
+    # 1.21.8 and older: chain was still called chain.
+    r128 = os.path.join(ROOT, 'common', 'res128')
+    shutil.rmtree(r128, ignore_errors=True)
+    older = dict(old)
+    older.update({'minecraft:block/iron_chain': 'minecraft:block/chain', 'minecraft:iron_chain': 'minecraft:chain'})
+    n128 = 0
+    for base in (OUT, r1219):
+        for sub in ('assets', 'data'):
+            for dp, _, files in os.walk(os.path.join(base, sub)):
+                for f in files:
+                    path = os.path.join(dp, f)
+                    rel = os.path.relpath(path, base)
+                    if os.path.exists(os.path.join(r128, rel)):
+                        continue
+                    src = os.path.join(r1219, rel) if os.path.exists(os.path.join(r1219, rel)) else path
+                    text = open(src).read()
+                    new = renamed(text, older)
+                    if new != text:
+                        out = os.path.join(r128, rel)
+                        os.makedirs(os.path.dirname(out), exist_ok=True)
+                        with open(out, 'w') as fh:
+                            fh.write(new)
+                        n128 += 1
+    print('1.21.8 and older files with old names:', n128)
     idir = os.path.join(OUT, 'assets', 'alexs_graves', 'items')
     shutil.rmtree(idir, ignore_errors=True)
     os.makedirs(idir)

@@ -7,12 +7,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
@@ -21,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Draws the words on a written grave style, on its flat front face. */
-public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEntity, TombstoneRenderer.State> {
+public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEntity> {
     private static final int[] TEXT_COLORS = {0xF0F0F0, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52, 0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21};
     public static class State extends BlockEntityRenderState {
         String[] lines = new String[0];
@@ -33,15 +29,13 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
     private final Font font;
 
     public TombstoneRenderer(BlockEntityRendererProvider.Context ctx) {
-        this.font = ctx.font();
+        this.font = ctx.getFont();
     }
 
-    @Override
     public State createRenderState() {
         return new State();
     }
 
-    @Override
     public void extractRenderState(TombstoneBlockEntity be, State s, float pt, Vec3 cam, ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderState.extractBase(be, s, crumbling);
         s.style = -1;
@@ -57,7 +51,6 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
         s.glow = be.glow;
     }
 
-    @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam) {
         if (s.style < 0) return;
         float[] p = GraveStyles.TEXT[s.style];
@@ -95,5 +88,13 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
     private static int darker(int c) {
         int r = (int) (((c >> 16) & 255) * 0.4), g = (int) (((c >> 8) & 255) * 0.4), b = (int) ((c & 255) * 0.4);
         return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    @Override
+    public void render(TombstoneBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, Vec3 cam) {
+        State s = createRenderState();
+        s.lightCoords = light;
+        extractRenderState(be, s, pt, cam, null);
+        submit(s, ps, new SubmitNodeCollector(buffers), null);
     }
 }

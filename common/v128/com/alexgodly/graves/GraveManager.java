@@ -89,7 +89,7 @@ public final class GraveManager {
         long now = now(server);
         g.id = data.nextId++;
         g.owner = p.getUUID();
-        g.ownerName = p.getGameProfile().name();
+        g.ownerName = p.getGameProfile().getName();
         g.dimension = level.dimension().location().toString();
         g.created = now;
         g.protectedUntil = cfg.protectionMinutes > 0 ? now + cfg.protectionMinutes * 1200L : 0;
@@ -106,7 +106,7 @@ public final class GraveManager {
             be.graveId = g.id;
             be.owner = g.owner;
             be.ownerName = g.ownerName;
-            be.profile = net.minecraft.world.item.component.ResolvableProfile.createResolved(p.getGameProfile());
+            be.profile = new net.minecraft.world.item.component.ResolvableProfile(p.getGameProfile());
             be.corpse = GravesConfig.get().corpseAtGrave && !placeBody(level, g.pos, state, p);
             be.corpseSize = Math.max(0, Math.min(2, GravesConfig.get().corpseSize));
             be.protectedUntil = g.protectedUntil;
@@ -191,7 +191,7 @@ public final class GraveManager {
         if (level.getBlockEntity(at) instanceof SkinCorpseBlockEntity be) {
             be.look = GravesConfig.get().goreLevel > 0 ? 1 : 0;
             be.size = Math.max(0, Math.min(2, GravesConfig.get().corpseSize));
-            be.setProfile(net.minecraft.world.item.component.ResolvableProfile.createResolved(p.getGameProfile()));
+            be.setProfile(new net.minecraft.world.item.component.ResolvableProfile(p.getGameProfile()));
             return true;
         }
         return false;
@@ -314,7 +314,7 @@ public final class GraveManager {
             p.sendSystemMessage(prefix().append(Component.literal(mode == Mode.LOOT
                     ? "You collected " + g.ownerName + "'s items. Remember to give them back!"
                     : "You collected " + g.ownerName + "'s grave.").withStyle(ChatFormatting.GREEN)));
-            tell(server, g.owner, prefix().append(Component.literal(p.getGameProfile().name()
+            tell(server, g.owner, prefix().append(Component.literal(p.getGameProfile().getName()
                     + (mode == Mode.LOOT ? " collected your grave for you. You get the XP back automatically." : " collected your grave.")).withStyle(ChatFormatting.YELLOW)));
             payOwedXp(server);
         }
@@ -328,7 +328,7 @@ public final class GraveManager {
         removeBlock(server, g);
         GraveData.get(server).setDirty();
         friend.sendSystemMessage(prefix().append(Component.literal("You picked up " + g.ownerName + "'s sealed grave. Give it to them; only they can open it.").withStyle(ChatFormatting.GREEN)));
-        tell(server, g.owner, prefix().append(Component.literal(friend.getGameProfile().name() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
+        tell(server, g.owner, prefix().append(Component.literal(friend.getGameProfile().getName() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
     }
 
     /** Owner right-clicks a sealed grave. Returns true when the item should be used up. */

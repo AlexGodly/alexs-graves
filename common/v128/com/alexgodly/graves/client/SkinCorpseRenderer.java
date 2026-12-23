@@ -12,22 +12,17 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.Vec3;
 
 /** Draws player skin corpses and mob corpses: a real player or mob model in a fixed pose. */
-public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEntity, SkinCorpseRenderer.State> {
+public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEntity> {
     private static final int[] TINT = {0xFFFFFFFF, 0xFFC8CCD4, 0xFF8FA878, 0xFFFFFFFF, 0xFF5A4A40, 0xFFB8D4EC, 0xFF8FB0A8,
             0xFFFFFFFF, 0xFF3A3A3E, 0xFFC8CCD4, 0xFF8FA878, 0xFFFFFFFF};
     private static final String[] OVER = {null, null, "rot", "blood", "char", "frost", "drowned", null, null, "rags", "rags_rot", "armor"};
@@ -48,7 +43,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     private final PosedModel[] mobs, mobOuter;
 
     public SkinCorpseRenderer(BlockEntityRendererProvider.Context ctx) {
-        this(ctx.entityModelSet());
+        this(ctx.getModelSet());
     }
 
     public SkinCorpseRenderer(EntityModelSet set) {
@@ -73,12 +68,10 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         return ResourceLocation.withDefaultNamespace("textures/entity/" + path + ".png");
     }
 
-    @Override
     public State createRenderState() {
         return new State();
     }
 
-    @Override
     public void extractRenderState(SkinCorpseBlockEntity be, State s, float pt, Vec3 cam, ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderState.extractBase(be, s, crumbling);
         if (!(be.getBlockState().getBlock() instanceof SkinCorpseBlock block)) return;
@@ -92,9 +85,9 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         s.mob = block instanceof MobCorpseBlock m ? m.mob : -1;
         if (s.mob < 0) {
             if (be.profile != null) {
-                var info = Minecraft.getInstance().playerSkinRenderCache().getOrDefault(be.profile);
-                s.skin = info.renderType();
-                s.slim = info.playerSkin().model() == PlayerModelType.SLIM;
+                var info = Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile());
+                s.skin = net.minecraft.client.renderer.RenderType.entityTranslucent(info.texture());
+                s.slim = info.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
             } else {
                 s.slim = block.alex;
                 s.skin = RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace(
@@ -103,7 +96,6 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         }
     }
 
-    @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam) {
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
@@ -144,5 +136,13 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
+    }
+
+    @Override
+    public void render(SkinCorpseBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, Vec3 cam) {
+        State s = createRenderState();
+        s.lightCoords = light;
+        extractRenderState(be, s, pt, cam, null);
+        submit(s, ps, new SubmitNodeCollector(buffers), null);
     }
 }

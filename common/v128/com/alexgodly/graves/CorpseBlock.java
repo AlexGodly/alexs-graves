@@ -69,7 +69,7 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
             return net.minecraft.world.InteractionResult.SUCCESS;
         }
         if (CorpseStyles.SKIN_POSE[corpse] < 0) return net.minecraft.world.InteractionResult.PASS;
-        if (!level.isClientSide()) toSkin(level, pos, state, net.minecraft.world.item.component.ResolvableProfile.createResolved(player.getGameProfile()), player);
+        if (!level.isClientSide()) toSkin(level, pos, state, new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()), player);
         return net.minecraft.world.InteractionResult.SUCCESS;
     }
 

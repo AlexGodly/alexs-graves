@@ -50,8 +50,7 @@ public class TombstoneScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
-        int key = ev.key(), mods = ev.modifiers();
+    public boolean keyPressed(int key, int scan, int mods) {
         if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_DOWN || key == InputConstants.KEY_UP) {
             int at = -1;
             for (int i = 0; i < boxes.length; i++) if (boxes[i].isFocused()) at = i;
@@ -65,7 +64,7 @@ public class TombstoneScreen extends Screen {
                 return true;
             }
         }
-        return super.keyPressed(ev);
+        return super.keyPressed(key, scan, mods);
     }
 
     @Override

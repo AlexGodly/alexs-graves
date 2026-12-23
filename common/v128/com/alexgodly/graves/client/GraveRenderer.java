@@ -9,23 +9,18 @@ import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** The owner's head on top of the grave (or their whole body lying in front of it), with name and protection labels. */
-public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity, GraveRenderer.State> {
+public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
     public static class State extends BlockEntityRenderState {
         float yRot, bodyScale;
         int style = -1;
@@ -41,12 +36,10 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity, Grav
         slim = new PosedModel(ctx.bakeLayer(ModelLayers.PLAYER_SLIM));
     }
 
-    @Override
     public State createRenderState() {
         return new State();
     }
 
-    @Override
     public void extractRenderState(GraveBlockEntity be, State s, float pt, Vec3 cam, ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderState.extractBase(be, s, crumbling);
         BlockState st = be.getBlockState();
@@ -57,9 +50,9 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity, Grav
         s.body = be.corpse && be.profile != null;
         s.bodyScale = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.corpseSize))].scale;
         if (be.profile != null) {
-            var info = Minecraft.getInstance().playerSkinRenderCache().getOrDefault(be.profile);
-            s.skin = info.renderType();
-            s.slim = info.playerSkin().model() == PlayerModelType.SLIM;
+            var info = Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile());
+            s.skin = net.minecraft.client.renderer.RenderType.entityTranslucent(info.texture());
+            s.slim = info.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
         } else {
             s.skin = RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png"));
             s.slim = false;
@@ -69,7 +62,6 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity, Grav
         s.prot = be.getLevel() != null && be.protectedUntil > be.getLevel().getGameTime();
     }
 
-    @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam) {
         if (s.style < 0) return;
         float[] h = GraveStyles.HEAD[s.style];
@@ -107,5 +99,13 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity, Grav
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
+    }
+
+    @Override
+    public void render(GraveBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, Vec3 cam) {
+        State s = createRenderState();
+        s.lightCoords = light;
+        extractRenderState(be, s, pt, cam, null);
+        submit(s, ps, new SubmitNodeCollector(buffers), null);
     }
 }

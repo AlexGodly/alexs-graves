@@ -138,16 +138,16 @@ public final class Content {
 
     public static void blockEntities(Reg r) {
         BlockEntityType<GraveBlockEntity> grave = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "grave",
-                new BlockEntityType<>(GraveBlockEntity::new, Set.of(Graves.GRAVE_BLOCK.get())));
+                blockEntityType(GraveBlockEntity::new, Set.of(Graves.GRAVE_BLOCK.get())));
         Graves.GRAVE_BE = () -> grave;
         BlockEntityType<TombstoneBlockEntity> tomb = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "tombstone",
-                new BlockEntityType<>(TombstoneBlockEntity::new, blocks(Graves.STYLE_BLOCKS)));
+                blockEntityType(TombstoneBlockEntity::new, blocks(Graves.STYLE_BLOCKS)));
         Graves.TOMBSTONE_BE = () -> tomb;
         BlockEntityType<SkinCorpseBlockEntity> skin = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "skin_corpse",
-                new BlockEntityType<>(SkinCorpseBlockEntity::new, Set.copyOf(SKIN)));
+                blockEntityType(SkinCorpseBlockEntity::new, Set.copyOf(SKIN)));
         Graves.SKIN_CORPSE_BE = () -> skin;
         BlockEntityType<CoffinBlockEntity> coffin = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "coffin",
-                new BlockEntityType<>(CoffinBlockEntity::new, Set.copyOf(COFFINS)));
+                blockEntityType(CoffinBlockEntity::new, Set.copyOf(COFFINS)));
         Graves.COFFIN_BE = () -> coffin;
     }
 
@@ -237,4 +237,16 @@ public final class Content {
         return blockItem ? p.useBlockDescriptionPrefix() : p;
     }
 
+    /** Builds a block entity type; set by the loader. */
+    public interface TypeMaker {
+        <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> make(
+                java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T> make, Set<Block> blocks);
+    }
+
+    public static TypeMaker TYPES;
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> blockEntityType(
+            java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T> make, Set<Block> blocks) {
+        return TYPES.make(make, blocks);
+    }
 }

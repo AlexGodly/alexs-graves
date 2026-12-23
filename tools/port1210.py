@@ -26,7 +26,8 @@ SUBS = [
     (r'import net\.minecraft\.client\.renderer\.rendertype\.RenderTypes;\n', ''),
     (r'import net\.minecraft\.client\.renderer\.rendertype\.RenderType;', 'import net.minecraft.client.renderer.RenderType;'),
     (r'\bnet\.minecraft\.client\.renderer\.rendertype\.RenderTypes\.', 'net.minecraft.client.renderer.RenderType.'),
-    (r'\bRenderTypes(\.|::)', r'RenderType\1'),
+    (r'\bRenderTypes\.', 'RenderType.'),
+    (r'\bRenderTypes::', 'net.minecraft.client.renderer.RenderType::'),
     # GUI: no outline helper, and buttons drew in renderWidget.
     (r'\bg\.renderOutline\(', 'Theme.outline(g, '),
     (r'void renderContents\(GuiGraphics g, int mx, int my, float pt\)', 'void renderWidget(GuiGraphics g, int mx, int my, float pt)'),

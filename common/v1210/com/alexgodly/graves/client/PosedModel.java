@@ -15,7 +15,7 @@ public class PosedModel extends Model<PosedModel.Pose> {
     private final ModelPart hat, jacket, rightSleeve, leftSleeve, rightPants, leftPants;
 
     public PosedModel(ModelPart root) {
-        super(root, RenderType::entityTranslucent);
+        super(root, net.minecraft.client.renderer.RenderType::entityTranslucent);
         head = root.getChild("head");
         body = root.getChild("body");
         rightArm = root.getChild("right_arm");

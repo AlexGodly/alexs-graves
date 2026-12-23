@@ -26,6 +26,15 @@ public class GravesFabric implements ModInitializer {
                 return Registry.register(registry, Content.id(path), value);
             }
         };
+        Content.TYPES = new Content.TypeMaker() {
+            @Override
+            public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityType<T> make(
+                    java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T> make,
+                    java.util.Set<net.minecraft.world.level.block.Block> blocks) {
+                return net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.<T>create(make::apply,
+                        blocks.toArray(new net.minecraft.world.level.block.Block[0])).build();
+            }
+        };
         Content.blocks(r);
         Content.items(r);
         Content.blockEntities(r);

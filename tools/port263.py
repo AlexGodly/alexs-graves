@@ -25,6 +25,11 @@ SUBS = [
      r'net.minecraft.world.level.block.SoundType snd = state.getSoundType();\n\1level.playSound(null, pos, snd.getPlaceSound(), SoundSource.BLOCKS, (snd.getVolume() + 1f) / 2f, snd.getPitch() * 0.8f);'),
     (r'getUpdateTag\(net\.minecraft\.core\.HolderGetter\.Provider reg\)', r'getUpdateTag(net.minecraft.core.HolderLookup.Provider reg)'),
     (r', Slot\.Section\.\w+\)\)', r'))'),
+    # Brigadier argument types were used directly before 26.4.
+    (r'import net\.minecraft\.commands\.arguments\.IntegerArgument;', r'import com.mojang.brigadier.arguments.IntegerArgumentType;'),
+    (r'import net\.minecraft\.commands\.arguments\.StringArgument;', r'import com.mojang.brigadier.arguments.StringArgumentType;'),
+    (r'\bIntegerArgument\.', r'IntegerArgumentType.'),
+    (r'\bStringArgument\.', r'StringArgumentType.'),
     # Command suggestions were plain lambdas before 26.4.
     (r'\.suggests\(net\.minecraft\.commands\.synchronization\.SuggestionProviders\.serverOnly\(\(server, ctx, b\) -> \{(.*?)\}\)\)', r'.suggests((ctx, b) -> {\1})'),
 ]

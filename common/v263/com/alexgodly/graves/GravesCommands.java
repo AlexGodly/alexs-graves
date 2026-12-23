@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.commands.arguments.StringArgument;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
@@ -38,34 +38,34 @@ public final class GravesCommands {
                 })
                 .then(Commands.literal("help").executes(c -> help(c.getSource())))
                 .then(Commands.literal("list").executes(c -> list(c, null, false))
-                        .then(Commands.argument("player", StringArgument.word()).requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
-                                .executes(c -> list(c, StringArgument.getString(c, "player"), false))))
+                        .then(Commands.argument("player", StringArgumentType.word()).requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
+                                .executes(c -> list(c, StringArgumentType.getString(c, "player"), false))))
                 .then(Commands.literal("history").executes(c -> list(c, null, true))
-                        .then(Commands.argument("player", StringArgument.word()).requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
-                                .executes(c -> list(c, StringArgument.getString(c, "player"), true))))
+                        .then(Commands.argument("player", StringArgumentType.word()).requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
+                                .executes(c -> list(c, StringArgumentType.getString(c, "player"), true))))
                 .then(Commands.literal("all").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))).executes(GravesCommands::all))
-                .then(Commands.literal("view").then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::view)))
-                .then(Commands.literal("tp").then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::tp)))
-                .then(Commands.literal("open").then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::openToAll)))
-                .then(Commands.literal("revoke").then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::revoke)))
-                .then(Commands.literal("ask").then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::ask)))
-                .then(Commands.literal("allow").then(Commands.argument("id", IntegerArgument.integer(1))
+                .then(Commands.literal("view").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::view)))
+                .then(Commands.literal("tp").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::tp)))
+                .then(Commands.literal("open").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::openToAll)))
+                .then(Commands.literal("revoke").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::revoke)))
+                .then(Commands.literal("ask").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::ask)))
+                .then(Commands.literal("allow").then(Commands.argument("id", IntegerArgumentType.integer(1))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.literal("carry").executes(c -> allow(c, true)))
                                 .then(Commands.literal("collect").executes(c -> allow(c, false))))))
-                .then(Commands.literal("deny").then(Commands.argument("id", IntegerArgument.integer(1))
+                .then(Commands.literal("deny").then(Commands.argument("id", IntegerArgumentType.integer(1))
                         .then(Commands.argument("player", EntityArgument.player()).executes(GravesCommands::deny))))
                 .then(Commands.literal("style").executes(GravesCommands::styles)
-                        .then(Commands.argument("style", StringArgument.word())
-                                .suggests((ctx, b) -> {
+                        .then(Commands.argument("style", StringArgumentType.word())
+                                .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, ctx, b) -> {
                                     b.suggest("random");
                                     for (String k : GraveStyles.KEYS) b.suggest(k);
                                     return b.buildFuture();
-                                }).executes(GravesCommands::setStyle)))
+                                })).executes(GravesCommands::setStyle)))
                 .then(Commands.literal("restore").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
-                        .then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::restore)))
+                        .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::restore)))
                 .then(Commands.literal("delete").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
-                        .then(Commands.argument("id", IntegerArgument.integer(1)).executes(GravesCommands::delete)))
+                        .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::delete)))
                 .then(Commands.literal("reload").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))).executes(c -> {
                     GravesConfig.load();
                     c.getSource().sendSuccess(() -> prefix().append(gray("Settings reloaded.")), true);
@@ -78,7 +78,7 @@ public final class GravesCommands {
     }
 
     private static GraveRecord grave(CommandContext<CommandSourceStack> c) {
-        GraveRecord g = data(c).graves.get(IntegerArgument.getInteger(c, "id"));
+        GraveRecord g = data(c).graves.get(IntegerArgumentType.getInteger(c, "id"));
         if (g == null) c.getSource().sendFailure(Component.literal("That grave does not exist."));
         return g;
     }
@@ -270,7 +270,7 @@ public final class GravesCommands {
 
     private static int setStyle(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        String key = StringArgument.getString(c, "style");
+        String key = StringArgumentType.getString(c, "style");
         int st = key.equals("random") || key.equals("0") ? 0 : GraveStyles.byKey(key) + 1;
         if (st < 0 || (st > 0 && !StylePicker.allowed(st - 1))) {
             c.getSource().sendFailure(Component.literal("No grave style called " + key + "."));

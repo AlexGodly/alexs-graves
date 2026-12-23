@@ -57,7 +57,7 @@ public final class GravesCommands {
                         .then(Commands.argument("player", EntityArgument.player()).executes(GravesCommands::deny))))
                 .then(Commands.literal("style").executes(GravesCommands::styles)
                         .then(Commands.argument("style", StringArgument.word())
-                                .suggests(net.minecraft.commands.synchronization.SuggestionProviders.serverOnly((server, ctx, b) -> {
+                                .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, ctx, b) -> {
                                     b.suggest("random");
                                     for (String k : GraveStyles.KEYS) b.suggest(k);
                                     return b.buildFuture();

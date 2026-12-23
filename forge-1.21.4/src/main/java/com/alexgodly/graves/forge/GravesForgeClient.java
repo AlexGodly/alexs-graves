@@ -15,7 +15,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
@@ -43,17 +42,17 @@ final class GravesForgeClient {
     static void init(FMLJavaModLoadingContext context) {
         Payloads.toServer = payload -> GravesForge.CHANNEL.send(payload, PacketDistributor.SERVER.noArg());
         Graves.openTombstoneEditor = ClientNet::openTombstone;
-        net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers.BUS.addListener(e -> {
+        context.getModEventBus().addListener((net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerBlockEntityRenderer(Graves.GRAVE_BE.get(), GraveRenderer::new);
             e.registerBlockEntityRenderer(Graves.TOMBSTONE_BE.get(), TombstoneRenderer::new);
             e.registerBlockEntityRenderer(Graves.SKIN_CORPSE_BE.get(), SkinCorpseRenderer::new);
         });
-        net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(e ->
+        context.getModEventBus().addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) ->
                 e.enqueueWork(() -> MenuScreens.register(Graves.BIG_COFFIN_MENU.get(), BigCoffinScreen::new)));
-        AddGuiOverlayLayersEvent.BUS.addListener(e -> e.getLayeredDraw().add(Content.id("coffin_rest"),
+        context.getModEventBus().addListener((AddGuiOverlayLayersEvent e) -> e.getLayeredDraw().add(Content.id("coffin_rest"),
                 (g, dt) -> CoffinRest.render(g, dt.getGameTimeDeltaPartialTick(false))));
-        ScreenEvent.Init.Post.BUS.addListener(e -> CoffinRest.afterInit(e.getScreen()));
-        AddPackFindersEvent.BUS.addListener(e -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> CoffinRest.afterInit(e.getScreen()));
+        context.getModEventBus().addListener((AddPackFindersEvent e) -> {
             if (e.getPackType() != PackType.CLIENT_RESOURCES) return;
             var path = context.getContainer().getModInfo().getOwningFile().getFile().findResource("resourcepacks/classic_flat");
             PackLocationInfo info = new PackLocationInfo("alexs_graves:classic_flat", Component.literal("Alex's Graves: Classic Flat Models"),
@@ -62,8 +61,8 @@ final class GravesForgeClient {
                     new PackSelectionConfig(false, Pack.Position.TOP, false));
             if (pack != null) e.addRepositorySource(c -> c.accept(pack));
         });
-        RegisterKeyMappingsEvent.BUS.addListener(e -> e.register(ClientNet.MENU_KEY));
-        TickEvent.ClientTickEvent.Post.BUS.addListener(e -> ClientNet.tick());
+        context.getModEventBus().addListener((RegisterKeyMappingsEvent e) -> e.register(ClientNet.MENU_KEY));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post e) -> ClientNet.tick());
         context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> GravesSettingsScreen.local(parent)));
     }

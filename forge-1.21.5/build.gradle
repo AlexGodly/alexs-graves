@@ -18,7 +18,10 @@ minecraft {
 
 sourceSets {
     main {
-        java.srcDir '../common/v125'
+        java {
+            srcDir '../common/v125'
+            exclude { it.file.path.contains('common/v125') && it.file.path.endsWith('mixin/PlayerMixin.java') }
+        }
         resources {
             srcDir '../common/assets'
             srcDir '../common/res26'

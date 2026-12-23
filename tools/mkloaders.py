@@ -53,6 +53,33 @@ def gradle(loader, ver, src, extra):
     return base
 
 
+OLD_BUS = ('1.21.3', '1.21.4', '1.21.5')
+MOD_BUS = ('EntityRenderersEvent.RegisterRenderers', 'AddGuiOverlayLayersEvent', 'RegisterKeyMappingsEvent', 'AddPackFindersEvent')
+
+
+def old_bus(text):
+    # Forge before EventBus 7: mod events on the mod bus, the rest on MinecraftForge.EVENT_BUS.
+    text = text.replace('RegisterEvent.getBus(context.getModBusGroup()).addListener(e -> {', 'context.getModEventBus().addListener((RegisterEvent e) -> {')
+    text = text.replace('net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(e ->',
+                        'context.getModEventBus().addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) ->')
+
+    def bus(m):
+        name = m.group(1)
+        where = 'context.getModEventBus()' if any(name.endswith(x) for x in MOD_BUS) else 'net.minecraftforge.common.MinecraftForge.EVENT_BUS'
+        return '%s.addListener((%s e) ->' % (where, name)
+    return re.sub(r'([\w.]+)\.BUS\.addListener\(e ->', bus, text)
+
+
+def forge_player_mixin(src):
+    text = open(os.path.join(ROOT, 'common', src, 'com', 'alexgodly', 'graves', 'mixin', 'PlayerMixin.java')).read()
+    text = text.replace('import com.llamalad7.mixinextras.injector.wrapoperation.Operation;\n', '')
+    text = text.replace('import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;\n', '')
+    text = text.replace('import org.spongepowered.asm.mixin.injection.Inject;', 'import org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.Redirect;')
+    text = re.sub(r'@WrapOperation\((.*?)\)\n(\s*)private boolean ([\w$]+)\(Level level, Operation<Boolean> original\) \{\n(\s*)boolean day = original\.call\(level\);',
+                  r'@Redirect(\1)\n\2private boolean \3(Level level) {\n\4boolean day = level.isDay();', text, flags=re.S)
+    return text
+
+
 def java_fix(text, ver, loader):
     old = ver in ('1.21.3', '1.21.4', '1.21.5', '1.21.8', '1.21.10')
     if old:
@@ -62,6 +89,9 @@ def java_fix(text, ver, loader):
     if loader == 'neoforge' and ver in ('1.21.3', '1.21.4', '1.21.5'):
         text = text.replace('Payloads.toServer = ClientPacketDistributor::sendToServer;', 'Payloads.toServer = p -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(p);')
         text = text.replace('import net.neoforged.neoforge.client.network.ClientPacketDistributor;\n', '')
+    if loader == 'forge' and ver in OLD_BUS:
+        text = old_bus(text)
+    text = text.replace('import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;\n', '') if ver not in ('1.21.10', '1.21.11') else text
     return text
 
 
@@ -70,8 +100,17 @@ def make(loader, ver):
     d = os.path.join(ROOT, '%s-%s' % (loader, ver))
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, loader + '-26.3'), d, ignore=shutil.ignore_patterns('build', '.gradle'))
+    g = gradle(loader, ver, src, extra)
+    g = re.sub(r'\n    compileOnly "me\.shedaniel\.cloth:cloth-config-neoforge:\$\{cloth_config_version\}"', '', g)
+    if loader == 'forge':
+        # Forge 1.21.x has no MixinExtras: use a plain redirect for the one hook that needs it.
+        g = g.replace("        java.srcDir '../common/%s'" % src, "        java {\n            srcDir '../common/%s'\n            exclude { it.file.path.contains('common/%s') && it.file.path.endsWith('mixin/PlayerMixin.java') }\n        }" % (src, src))
+        mp = os.path.join(d, 'src', 'main', 'java', 'com', 'alexgodly', 'graves', 'mixin')
+        os.makedirs(mp, exist_ok=True)
+        with open(os.path.join(mp, 'PlayerMixin.java'), 'w') as fh:
+            fh.write(forge_player_mixin(src))
     with open(os.path.join(d, 'build.gradle'), 'w') as fh:
-        fh.write(gradle(loader, ver, src, extra))
+        fh.write(g)
     props = open(os.path.join(SMOOCH, '%s-%s' % (loader, ver), 'gradle.properties')).read()
     mine = open(os.path.join(d, 'gradle.properties')).read()
     for k in ('minecraft_version', 'neo_version', 'forge_version'):

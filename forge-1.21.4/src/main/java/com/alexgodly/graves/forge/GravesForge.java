@@ -51,7 +51,7 @@ public final class GravesForge {
             }
         };
         Graves.init(FMLPaths.CONFIGDIR.get());
-        RegisterEvent.getBus(context.getModBusGroup()).addListener(e -> {
+        context.getModEventBus().addListener((RegisterEvent e) -> {
             Content.Reg r = new Content.Reg() {
                 @Override
                 @SuppressWarnings("unchecked")
@@ -68,8 +68,8 @@ public final class GravesForge {
             else if (key.equals(Registries.RECIPE_SERIALIZER)) Content.recipeSerializers(r);
             else if (key.equals(Registries.CREATIVE_MODE_TAB)) Content.tabs(r, CreativeModeTab::builder);
         });
-        RegisterCommandsEvent.BUS.addListener(e -> GravesCommands.register(e.getDispatcher()));
-        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> GraveManager.tick(e.server()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GravesCommands.register(e.getDispatcher()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent.Post e) -> GraveManager.tick(e.server()));
         Payloads.toClient = (player, payload) -> CHANNEL.send(payload, PacketDistributor.PLAYER.with(player));
         if (FMLEnvironment.dist == Dist.CLIENT) GravesForgeClient.init(context);
     }

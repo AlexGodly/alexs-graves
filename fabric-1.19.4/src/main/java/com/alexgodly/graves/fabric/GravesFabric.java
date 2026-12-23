@@ -125,7 +125,7 @@ public class GravesFabric implements ModInitializer {
         Graves.MATERIAL_COFFIN_RECIPE = () -> mcr;
         Item rcof = Registry.register(BuiltInRegistries.ITEM, id("random_coffin"), Graves.newRandomCoffin());
         Graves.RANDOM_COFFIN = () -> rcof;
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("coffins"), FabricItemGroup.builder()
+        FabricItemGroup.builder(id("coffins"))
                 .title(Component.translatable("itemGroup.alexs_graves.coffins"))
                 .icon(() -> new ItemStack(Graves.COFFIN_ITEMS.get(0).get()))
                 .displayItems((params, out) -> {
@@ -134,7 +134,7 @@ public class GravesFabric implements ModInitializer {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }
                 })
-                .build());
+                .build();
         for (int i = 0; i < com.alexgodly.graves.DecorStyles.COUNT; i++) {
             final int light = com.alexgodly.graves.DecorStyles.LIGHT[i];
             BlockBehaviour.Properties dp = BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).strength(1.0F, 3.0F)
@@ -148,7 +148,7 @@ public class GravesFabric implements ModInitializer {
         }
         Item rdec = Registry.register(BuiltInRegistries.ITEM, id("random_decor"), Graves.newRandomDecor());
         Graves.RANDOM_DECOR = () -> rdec;
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("decor"), FabricItemGroup.builder()
+        FabricItemGroup.builder(id("decor"))
                 .title(Component.translatable("itemGroup.alexs_graves.decor"))
                 .icon(() -> new ItemStack(Graves.DECOR_ITEMS.get(0).get()))
                 .displayItems((params, out) -> {
@@ -157,10 +157,10 @@ public class GravesFabric implements ModInitializer {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }
                 })
-                .build());
+                .build();
         Item rc = Registry.register(BuiltInRegistries.ITEM, id("random_corpse"), Graves.newRandomCorpse());
         Graves.RANDOM_CORPSE = () -> rc;
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("corpses"), FabricItemGroup.builder()
+        FabricItemGroup.builder(id("corpses"))
                 .title(Component.translatable("itemGroup.alexs_graves.corpses"))
                 .icon(() -> new ItemStack(Graves.CORPSE_ITEMS.get(0).get()))
                 .displayItems((params, out) -> {
@@ -180,8 +180,8 @@ public class GravesFabric implements ModInitializer {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }
                 })
-                .build());
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricItemGroup.builder()
+                .build();
+        FabricItemGroup.builder(id("main"))
                 .title(Component.translatable("itemGroup.alexs_graves"))
                 .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))
                 .displayItems((params, out) -> {
@@ -190,7 +190,7 @@ public class GravesFabric implements ModInitializer {
                         if (com.alexgodly.graves.StylePicker.allowed(i)) out.accept(Graves.STYLE_ITEMS.get(i).get());
                     }
                 })
-                .build());
+                .build();
         CommandRegistrationCallback.EVENT.register((d, ctx, env) -> GravesCommands.register(d));
         ServerTickEvents.END_SERVER_TICK.register(GraveManager::tick);
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Action.ID, (server, player, handler, buf, sender) -> {

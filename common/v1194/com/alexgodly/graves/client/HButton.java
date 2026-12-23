@@ -53,7 +53,7 @@ public class HButton extends AbstractButton {
     }
 
     @Override
-    protected void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+    public void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
         GuiGraphics g = new GuiGraphics(ps);
         int x = getX(), y = getY(), w = width, h = height;
         boolean hot = active && isHoveredOrFocused();
@@ -118,7 +118,7 @@ public class HButton extends AbstractButton {
         private final String label;
 
         @Override
-        protected void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+        public void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
             GuiGraphics g = new GuiGraphics(ps);
             int x = getX(), y = getY(), w = width, h = height;
             boolean hot = active && isHoveredOrFocused();

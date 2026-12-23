@@ -68,7 +68,7 @@ public final class GravesCommands {
                         .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::delete)))
                 .then(Commands.literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
                     GravesConfig.load();
-                    c.getSource().sendSuccess(() -> prefix().append(gray("Settings reloaded.")), true);
+                    c.getSource().sendSuccess(prefix().append(gray("Settings reloaded.")), true);
                     return 1;
                 })));
     }
@@ -181,7 +181,7 @@ public final class GravesCommands {
         ServerLevel level = GraveManager.level(c.getSource().getServer(), g.dimension);
         if (level == null) return 0;
         p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.getYRot(), p.getXRot());
-        c.getSource().sendSuccess(() -> prefix().append(gray("Teleported to grave #" + g.id + ".")), false);
+        c.getSource().sendSuccess(prefix().append(gray("Teleported to grave #" + g.id + ".")), false);
         return 1;
     }
 
@@ -196,7 +196,7 @@ public final class GravesCommands {
             be.sync();
         }
         data(c).setDirty();
-        c.getSource().sendSuccess(() -> prefix().append(Component.literal("Anyone can now collect grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(Component.literal("Anyone can now collect grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -206,7 +206,7 @@ public final class GravesCommands {
         g.carry.clear();
         g.loot.clear();
         data(c).setDirty();
-        c.getSource().sendSuccess(() -> prefix().append(Component.literal("Access removed.").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(Component.literal("Access removed.").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -224,7 +224,7 @@ public final class GravesCommands {
                 .append(button("Let carry", "/graves allow " + g.id + " " + n + " carry", n + " can pick up your grave as a sealed item and bring it to you", ChatFormatting.GREEN)).append(" ")
                 .append(button("Let collect", "/graves allow " + g.id + " " + n + " collect", n + " gets all the items (you get the XP)", ChatFormatting.GOLD)).append(" ")
                 .append(button("Deny", "/graves deny " + g.id + " " + n, "Say no", ChatFormatting.RED)));
-        c.getSource().sendSuccess(() -> prefix().append(Component.literal("Request sent to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(Component.literal("Request sent to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -241,7 +241,7 @@ public final class GravesCommands {
         friend.sendSystemMessage(prefix().append(Component.literal(carry
                 ? "You can now pick up grave #" + g.id + " and carry it to " + g.ownerName + "."
                 : "You can now collect the items from grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)));
-        c.getSource().sendSuccess(() -> prefix().append(Component.literal("Done.").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(Component.literal("Done.").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -278,7 +278,7 @@ public final class GravesCommands {
         }
         data(c).styles.put(p.getUUID(), st);
         data(c).setDirty();
-        c.getSource().sendSuccess(() -> prefix().append(Component.literal("Grave style saved.").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(Component.literal("Grave style saved.").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -291,7 +291,7 @@ public final class GravesCommands {
             return 0;
         }
         GraveManager.claim(c.getSource().getServer(), g, owner, GraveManager.Mode.ADMIN);
-        c.getSource().sendSuccess(() -> prefix().append(Component.literal("Restored grave #" + g.id + " to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), true);
+        c.getSource().sendSuccess(prefix().append(Component.literal("Restored grave #" + g.id + " to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), true);
         return 1;
     }
 
@@ -302,7 +302,7 @@ public final class GravesCommands {
         g.state = GraveRecord.State.DELETED;
         GraveManager.removeBlock(c.getSource().getServer(), g);
         data(c).setDirty();
-        c.getSource().sendSuccess(() -> prefix().append(Component.literal("Grave #" + g.id + " deleted.").withStyle(ChatFormatting.YELLOW)), true);
+        c.getSource().sendSuccess(prefix().append(Component.literal("Grave #" + g.id + " deleted.").withStyle(ChatFormatting.YELLOW)), true);
         return 1;
     }
 }

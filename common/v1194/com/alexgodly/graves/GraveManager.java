@@ -47,11 +47,11 @@ public final class GraveManager {
     /** Called from the player's death, right before vanilla would drop the inventory. */
     public static void onDeath(ServerPlayer p) {
         GravesConfig cfg = GravesConfig.get();
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.getLevel();
         if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
         if (cfg.disabledDimensions.contains(level.dimension().location().toString())) return;
         boolean inVoid = p.getY() < level.getMinBuildHeight()
-                || (p.getLastDamageSource() != null && p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD));
+                || (p.getLastDamageSource() != null && p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.OUT_OF_WORLD));
         boolean inLava = p.isInLava() || p.isOnFire() && p.getLastDamageSource() != null
                 && (p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.LAVA)
                 || p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.IN_FIRE)
@@ -143,8 +143,8 @@ public final class GraveManager {
     public static void trackSafeGround(MinecraftServer server) {
         if (server.getTickCount() % 10 != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.onGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.level().getMinBuildHeight()) {
-                LAST_SAFE.put(p.getUUID(), Map.entry(p.level().dimension().location().toString(), p.blockPosition()));
+            if (p.isOnGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.level.getMinBuildHeight()) {
+                LAST_SAFE.put(p.getUUID(), Map.entry(p.level.dimension().location().toString(), p.blockPosition()));
             }
         }
     }
@@ -245,7 +245,7 @@ public final class GraveManager {
         GraveData data = GraveData.get(server);
         GraveRecord g = data.graves.get(be.graveId);
         if (g == null || !g.isActive()) {
-            p.level().removeBlock(be.getBlockPos(), false);
+            p.level.removeBlock(be.getBlockPos(), false);
             p.sendSystemMessage(prefix().append(gray("This grave was already emptied.")));
             return;
         }
@@ -265,7 +265,7 @@ public final class GraveManager {
             long mins = (g.protectedUntil - now(server)) / 1200 + 1;
             p.sendSystemMessage(prefix().append(gray("This is " + g.ownerName + "'s grave. It is protected for about " + mins + " more min. "))
                     .append(button("Ask for access", "/graves ask " + g.id, "Ask " + g.ownerName + " to let you carry or collect it", ChatFormatting.AQUA)));
-            p.level().playSound(null, be.getBlockPos(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.7f, 1f);
+            p.level.playSound(null, be.getBlockPos(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.7f, 1f);
         }
     }
 
@@ -306,7 +306,7 @@ public final class GraveManager {
         };
         removeBlock(server, g);
         data.setDirty();
-        p.level().playSound(null, p.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.8f, 0.8f);
+        p.level.playSound(null, p.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.8f, 0.8f);
         if (mode == Mode.OWNER || mode == Mode.ADMIN) {
             p.sendSystemMessage(prefix().append(Component.literal("You got your items back.").withStyle(ChatFormatting.GREEN)));
         } else {
@@ -358,7 +358,7 @@ public final class GraveManager {
 
     /** Close enough to take things out of the grave (same dimension, within 8 blocks). */
     public static boolean near(ServerPlayer p, GraveRecord g) {
-        return p.level().dimension().location().toString().equals(g.dimension)
+        return p.level.dimension().location().toString().equals(g.dimension)
                 && p.blockPosition().distSqr(g.pos) <= 64;
     }
 
@@ -380,7 +380,7 @@ public final class GraveManager {
         }
         if (!placed && !p.getInventory().add(s) && !s.isEmpty()) p.drop(s, false);
         GraveData.get(server).setDirty();
-        p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.2f);
+        p.level.playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.2f);
         if (g.items.isEmpty()) claim(server, g, p, mode);
     }
 

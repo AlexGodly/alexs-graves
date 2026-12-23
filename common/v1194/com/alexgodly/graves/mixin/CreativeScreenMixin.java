@@ -57,8 +57,8 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
     @Unique
     private static boolean ag$ours() {
         if (selectedTab == null) return false;
-        ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(selectedTab);
-        return id != null && id.getNamespace().equals(Graves.MODID);
+        return selectedTab.getDisplayName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().startsWith("itemGroup." + Graves.MODID);
     }
 
     @Unique

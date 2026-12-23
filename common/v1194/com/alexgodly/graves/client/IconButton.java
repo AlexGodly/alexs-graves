@@ -26,7 +26,7 @@ public class IconButton extends AbstractButton {
     }
 
     @Override
-    protected void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+    public void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
         GuiGraphics g = new GuiGraphics(ps);
         int c = selected ? 0xFFFFC040 : isHoveredOrFocused() ? 0xFFAAAAAA : 0xFF555555;
         g.fill(getX(), getY(), getX() + width, getY() + height, c);

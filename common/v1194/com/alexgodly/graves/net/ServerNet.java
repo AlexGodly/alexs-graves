@@ -182,7 +182,7 @@ public final class ServerNet {
         } else {
             p.displayClientMessage(Component.literal("Crafted " + made + " × ").withStyle(ChatFormatting.GREEN)
                     .append(e.result().getHoverName().copy().withStyle(ChatFormatting.GOLD)), true);
-            p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,
+            p.level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1f);
         }
     }

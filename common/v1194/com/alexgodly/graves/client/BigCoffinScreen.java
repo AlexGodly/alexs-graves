@@ -64,6 +64,6 @@ public class BigCoffinScreen extends AbstractContainerScreen<BigCoffinMenu> {
         GuiGraphics g = new GuiGraphics(ps);
         renderBackground(ps);
         super.render(ps, mx, my, pt);
-        renderTooltip(g, mx, my);
+        renderTooltip(ps, mx, my);
     }
 }

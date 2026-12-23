@@ -80,7 +80,7 @@ public class TombstoneBlockEntity extends BlockEntity {
             JsonObject o = JsonParser.parseString(json).getAsJsonObject();
             BlockPos pos = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
             if (p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 8 * 8) return;
-            if (!p.mayBuild() || !(p.level().getBlockEntity(pos) instanceof TombstoneBlockEntity be)) return;
+            if (!p.mayBuild() || !(p.level.getBlockEntity(pos) instanceof TombstoneBlockEntity be)) return;
             JsonArray a = o.getAsJsonArray("lines");
             for (int i = 0; i < LINES; i++) {
                 String l = i < a.size() ? a.get(i).getAsString() : "";

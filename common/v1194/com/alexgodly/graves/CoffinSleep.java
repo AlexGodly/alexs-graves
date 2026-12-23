@@ -34,7 +34,7 @@ public final class CoffinSleep {
 
     /** Is this entity lying in a coffin right now? */
     public static boolean inCoffin(LivingEntity e) {
-        return e.isSleeping() && e.getSleepingPos().map(p -> isCoffin(e.level(), p)).orElse(false);
+        return e.isSleeping() && e.getSleepingPos().map(p -> isCoffin(e.level, p)).orElse(false);
     }
 
     /** Can this coffin be slept in with the current settings? */

@@ -86,13 +86,6 @@ public final class GuiGraphics extends GuiComponent {
         mc.getItemRenderer().renderGuiItemDecorations(ps, font, stack, x, y);
     }
 
-    public void enableScissor(int x1, int y1, int x2, int y2) {
-        GuiComponent.enableScissor(x1, y1, x2, y2);
-    }
-
-    public void disableScissor() {
-        GuiComponent.disableScissor();
-    }
 
     public void renderTooltip(Font font, Component text, int x, int y) {
         if (mc.screen != null) mc.screen.renderTooltip(ps, text, x, y);

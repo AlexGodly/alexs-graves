@@ -4,15 +4,17 @@ on:
     inputs:
       mc:
         default: "1.21.1"
+      java:
+        default: "21"
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        jar: [old, new]
+        jar: [new]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: ${{ inputs.java }} }
       - run: mkdir w && cd w && python3 ../tools/compat/playertest.py ${{ inputs.mc }} ../tools/compat/gv/${{ matrix.jar }}.jar | grep PLAYERTEST

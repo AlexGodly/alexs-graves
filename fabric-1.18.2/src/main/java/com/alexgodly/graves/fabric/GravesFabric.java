@@ -35,11 +35,11 @@ public class GravesFabric implements ModInitializer {
     public void onInitialize() {
         Graves.init(FabricLoader.getInstance().getConfigDir());
         Block block = Registry.register(net.minecraft.core.Registry.BLOCK, id("grave"), new GraveBlock(BlockBehaviour.Properties.of(Material.HEAVY_METAL, MaterialColor.STONE)
-                .strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                .strength(-1.0F, 3600000.0F).noDrops().noOcclusion()
                 .sound(SoundType.STONE)
                 .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
         BlockEntityType<GraveBlockEntity> be = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("grave"),
-                BlockEntityType.Builder.of(GraveBlockEntity::new, block).build(null));
+                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(GraveBlockEntity::new, block).build());
         Item sealed = Registry.register(net.minecraft.core.Registry.ITEM, id("sealed_grave"), new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
         Graves.GRAVE_BLOCK = () -> block;
         Graves.GRAVE_BE = () -> be;
@@ -52,8 +52,8 @@ public class GravesFabric implements ModInitializer {
             Graves.STYLE_ITEMS.add(() -> si);
         }
         BlockEntityType<com.alexgodly.graves.TombstoneBlockEntity> tbe = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("tombstone"),
-                BlockEntityType.Builder.of(com.alexgodly.graves.TombstoneBlockEntity::new,
-                        Graves.STYLE_BLOCKS.stream().map(java.util.function.Supplier::get).toArray(Block[]::new)).build(null));
+                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.alexgodly.graves.TombstoneBlockEntity::new,
+                        Graves.STYLE_BLOCKS.stream().map(java.util.function.Supplier::get).toArray(Block[]::new)).build());
         Graves.TOMBSTONE_BE = () -> tbe;
         Item rg = Registry.register(net.minecraft.core.Registry.ITEM, id("random_grave"), Graves.newRandomGrave());
         Graves.RANDOM_GRAVE = () -> rg;
@@ -99,7 +99,7 @@ public class GravesFabric implements ModInitializer {
             }
         }
         BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity> sbe = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("skin_corpse"),
-                BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build(null));
+                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build());
         Graves.SKIN_CORPSE_BE = () -> sbe;
         net.minecraft.world.inventory.MenuType<com.alexgodly.graves.BigCoffinMenu> bigMenu = Registry.register(net.minecraft.core.Registry.MENU, id("big_coffin"),
                 new net.minecraft.world.inventory.MenuType<>(com.alexgodly.graves.BigCoffinMenu::new));
@@ -116,7 +116,7 @@ public class GravesFabric implements ModInitializer {
             Graves.COFFIN_ITEMS.add(() -> ci);
         }
         BlockEntityType<com.alexgodly.graves.CoffinBlockEntity> cbe = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("coffin"),
-                BlockEntityType.Builder.of(com.alexgodly.graves.CoffinBlockEntity::new, coffinBlocks.toArray(new Block[0])).build(null));
+                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.alexgodly.graves.CoffinBlockEntity::new, coffinBlocks.toArray(new Block[0])).build());
         Graves.COFFIN_BE = () -> cbe;
         net.minecraft.world.item.crafting.RecipeSerializer<com.alexgodly.graves.MaterialCoffinRecipe> mcr = Registry.register(
                 net.minecraft.core.Registry.RECIPE_SERIALIZER, id("material_coffin"), Graves.newMaterialCoffinSerializer());

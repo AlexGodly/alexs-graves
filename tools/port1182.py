@@ -18,6 +18,12 @@ SUBS = [
     (r'(?:net\.minecraft\.network\.chat\.)?Component\.empty\(\)', 'new net.minecraft.network.chat.TextComponent("")'),
     (r'import net\.minecraft\.network\.chat\.contents\.TranslatableContents;\n', ''),
     (r'\.getContents\(\) instanceof (?:net\.minecraft\.network\.chat\.contents\.)?TranslatableContents ', ' instanceof net.minecraft.network.chat.TranslatableComponent '),
+    (r'Items\.MUD_BRICKS', 'Items.BRICKS'),
+    (r'(?<![\w.])rebuildWidgets\(\);', 'this.init(this.minecraft, this.width, this.height);'),
+    # ModelPart had no scale or saved starting pose yet.
+    (r'(\w+(?:\.\w+)*)\.resetPose\(\);', r'Poses.reset(\1);'),
+    (r'\n[^\n]*\.xScale = [^\n]*\.zScale = [^;]*;', ''),
+    (r'\n[^\n]*\.[xyz]Scale = [^\n]*\.[xyz]Scale;', ''),
 ]
 
 
@@ -80,6 +86,45 @@ def main():
             text = messages(text)
             with open(dst, 'w') as fh:
                 fh.write(text)
+    shim = os.path.join(OUT, 'com/alexgodly/graves/client')
+    with open(os.path.join(shim, 'Poses.java'), 'w') as fh:
+        fh.write('''package com.alexgodly.graves.client;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+
+/** Puts model parts back where they started (ModelPart.resetPose arrived in 1.19). */
+final class Poses {
+    private static final Map<ModelPart, PartPose> START = new WeakHashMap<>();
+
+    private Poses() {}
+
+    static void reset(ModelPart p) {
+        PartPose start = START.computeIfAbsent(p, ModelPart::storePose);
+        p.loadPose(start);
+    }
+}
+''')
+    g = os.path.join(shim, 'GuiGraphics.java')
+    text = open(g).read().rstrip()
+    assert text.endswith('}')
+    text = text[:-1] + '''
+    public void enableScissor(int x1, int y1, int x2, int y2) {
+        var w = mc.getWindow();
+        double s = w.getGuiScale();
+        RenderSystem.enableScissor((int) (x1 * s), (int) (w.getHeight() - y2 * s),
+                (int) Math.max(0, (x2 - x1) * s), (int) Math.max(0, (y2 - y1) * s));
+    }
+
+    public void disableScissor() {
+        RenderSystem.disableScissor();
+    }
+}
+'''
+    open(g, 'w').write(text)
     print('v1182 written')
 
 

@@ -229,7 +229,7 @@ public class GravesMenuScreen extends Screen {
                 lastTab = t;
                 scroll = 0;
                 searchFocused = false;
-                rebuildWidgets();
+                this.init(this.minecraft, this.width, this.height);
             }).kind(HButton.Kind.TAB);
             b.selected = tab == i;
             addRenderableWidget(b);
@@ -249,7 +249,7 @@ public class GravesMenuScreen extends Screen {
             SEARCH.put(tab, s);
             scroll = 0;
             searchFocused = true;
-            rebuildWidgets();
+            this.init(this.minecraft, this.width, this.height);
         });
         addRenderableWidget(search);
         if (searchFocused) {
@@ -274,7 +274,7 @@ public class GravesMenuScreen extends Screen {
             addRenderableWidget(new HButton.Cycle(fx + 144, top + 46, 56, 18, "", new String[] {"All", "Craftable"}, canCraftOnly ? 1 : 0, v -> {
                 canCraftOnly = v == 1;
                 scroll = 0;
-                rebuildWidgets();
+                this.init(this.minecraft, this.width, this.height);
             }).tip("Show everything, or only what you can craft right now"));
         }
         refresh();
@@ -327,7 +327,7 @@ public class GravesMenuScreen extends Screen {
         return new HButton.Cycle(x, top + 46, w, 18, label, names, value, v -> {
             set.accept(v);
             scroll = 0;
-            rebuildWidgets();
+            this.init(this.minecraft, this.width, this.height);
         });
     }
 
@@ -520,7 +520,7 @@ public class GravesMenuScreen extends Screen {
                 ClientPrefs p = ClientPrefs.get();
                 if (!p.favourites.remove(k)) p.favourites.add(k);
                 p.save();
-                if (filter() == 1) rebuildWidgets();
+                if (filter() == 1) this.init(this.minecraft, this.width, this.height);
                 return true;
             }
             if (i >= 0 && button == 0 && i != m.style()) {
@@ -537,7 +537,7 @@ public class GravesMenuScreen extends Screen {
                 if (!p.favourites.remove(k)) p.favourites.add(k);
                 p.save();
                 click();
-                if (SORT.getOrDefault(RECIPES, 0) == 1) rebuildWidgets();
+                if (SORT.getOrDefault(RECIPES, 0) == 1) this.init(this.minecraft, this.width, this.height);
                 return true;
             }
         }
@@ -546,7 +546,7 @@ public class GravesMenuScreen extends Screen {
             if (e != null) {
                 selected = e;
                 click();
-                rebuildWidgets();
+                this.init(this.minecraft, this.width, this.height);
                 return true;
             }
         }
@@ -577,7 +577,7 @@ public class GravesMenuScreen extends Screen {
         if (tab == RECIPES && ++tickCount % 10 == 0) {
             int before = canMake;
             updateSelected();
-            if ((before > 0) != (canMake > 0) || (canCraftOnly && tickCount % 40 == 0)) rebuildWidgets();
+            if ((before > 0) != (canMake > 0) || (canCraftOnly && tickCount % 40 == 0)) this.init(this.minecraft, this.width, this.height);
         }
     }
 
@@ -606,7 +606,7 @@ public class GravesMenuScreen extends Screen {
         if (ns != scroll) {
             scroll = ns;
             searchFocused = search != null && search.isFocused();
-            rebuildWidgets();
+            this.init(this.minecraft, this.width, this.height);
         }
         return true;
     }

@@ -78,9 +78,8 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
 
     private static void reset(PlayerModel<LivingEntity> m) {
         for (ModelPart p : parts(m)) {
-            p.resetPose();
+            Poses.reset(p);
             p.visible = true;
-            p.xScale = p.yScale = p.zScale = 1f;
         }
     }
 
@@ -122,11 +121,9 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         // grown-up by default: Minecraft draws a player model as a baby unless told otherwise
         model.young = false;
         if (baby) {
-            model.head.xScale = model.head.yScale = model.head.zScale = 1.45f;
         }
         copyLayers(model);
         if (baby) {
-            model.hat.xScale = model.hat.yScale = model.hat.zScale = 1.45f;
         }
         int look = Math.max(0, Math.min(TINT.length - 1, be.look));
         boolean head = (be.hide & 1) == 0, rArm = (be.hide & 2) == 0, lArm = (be.hide & 4) == 0, legs = (be.hide & 8) == 0;
@@ -147,9 +144,6 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
                 ModelPart[] src = parts(model), dst = parts(over);
                 for (int i = 0; i < src.length; i++) {
                     dst[i].copyFrom(src[i]);
-                    dst[i].xScale = src[i].xScale;
-                    dst[i].yScale = src[i].yScale;
-                    dst[i].zScale = src[i].zScale;
                     dst[i].visible = src[i].visible && i % 2 == 0;   // base layer only
                 }
                 Skins.render(over, ps, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(OVER[look]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
@@ -244,16 +238,13 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         if (i == 2) k *= 1.2f;   // wither skeletons are taller, like in the game
         ps.scale(k, k, k);
         for (ModelPart p : humanoidParts(model)) {
-            p.resetPose();
+            Poses.reset(p);
             p.visible = true;
-            p.xScale = p.yScale = p.zScale = 1f;
         }
         model.young = false;
         pose(ps, model, block.pose);
         model.hat.copyFrom(model.head);
         if (baby) {
-            model.head.xScale = model.head.yScale = model.head.zScale = 1.45f;
-            model.hat.xScale = model.hat.yScale = model.hat.zScale = 1.45f;
         }
         Skins.render(model, ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         HumanoidModel<?> outer = mobOuter[i];
@@ -262,9 +253,6 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             ModelPart[] src = humanoidParts(model), dst = humanoidParts(outer);
             for (int j = 0; j < src.length; j++) {
                 dst[j].copyFrom(src[j]);
-                dst[j].xScale = src[j].xScale;
-                dst[j].yScale = src[j].yScale;
-                dst[j].zScale = src[j].zScale;
                 dst[j].visible = true;
             }
             Skins.render(outer, ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_OUTER_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

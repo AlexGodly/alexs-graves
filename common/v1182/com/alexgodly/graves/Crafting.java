@@ -47,7 +47,7 @@ public final class Crafting {
                 if (!MaterialCoffins.isMaterial(i)) continue;
                 Ingredient ring = CoffinStyles.MATERIAL[i] == 2
                         ? Ingredient.of(Items.STONE, Items.STONE_BRICKS, Items.DEEPSLATE_BRICKS, Items.POLISHED_BLACKSTONE_BRICKS, Items.SANDSTONE,
-                                Items.QUARTZ_BLOCK, Items.MUD_BRICKS, Items.END_STONE_BRICKS, Items.PURPUR_BLOCK)
+                                Items.QUARTZ_BLOCK, Items.BRICKS, Items.END_STONE_BRICKS, Items.PURPUR_BLOCK)
                         : Ingredient.of(net.minecraft.tags.ItemTags.PLANKS);
                 Ingredient core = Ingredient.of(net.minecraft.core.Registry.ITEM.get(new ResourceLocation(CoffinStyles.CORE[i])));
                 out.add(new Entry(new ResourceLocation(Graves.MODID, "material/" + CoffinStyles.KEYS[i]),

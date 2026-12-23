@@ -98,4 +98,15 @@ public final class GuiGraphics extends GuiComponent {
     public void renderComponentTooltip(Font font, List<Component> lines, int x, int y) {
         if (mc.screen != null) mc.screen.renderComponentTooltip(ps, lines, x, y);
     }
+
+    public void enableScissor(int x1, int y1, int x2, int y2) {
+        var w = mc.getWindow();
+        double s = w.getGuiScale();
+        RenderSystem.enableScissor((int) (x1 * s), (int) (w.getHeight() - y2 * s),
+                (int) Math.max(0, (x2 - x1) * s), (int) Math.max(0, (y2 - y1) * s));
+    }
+
+    public void disableScissor() {
+        RenderSystem.disableScissor();
+    }
 }

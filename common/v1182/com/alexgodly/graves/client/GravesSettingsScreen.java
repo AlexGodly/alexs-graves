@@ -128,7 +128,7 @@ public class GravesSettingsScreen extends Screen {
             for (Runnable r : apply) r.run();
             page = 1 - page;
             scroll = 0;
-            rebuildWidgets();
+            this.init(this.minecraft, this.width, this.height);
         }));
         if (page == 1) coffinPage();
         else gravePage();

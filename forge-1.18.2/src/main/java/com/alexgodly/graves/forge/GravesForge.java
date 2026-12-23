@@ -51,10 +51,10 @@ import net.minecraftforge.registries.RegistryObject;
 public class GravesForge {
     static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Graves.MODID);
     static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Graves.MODID);
-    static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Graves.MODID);
+    static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITIES, Graves.MODID);
 
     static final RegistryObject<Block> GRAVE = BLOCKS.register("grave", () -> new GraveBlock(BlockBehaviour.Properties.of(Material.HEAVY_METAL, MaterialColor.STONE)
-            .strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(SoundType.STONE)
+            .strength(-1.0F, 3600000.0F).noDrops().noOcclusion().sound(SoundType.STONE)
             .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
     static final RegistryObject<BlockEntityType<GraveBlockEntity>> GRAVE_BE = BES.register("grave",
             () -> BlockEntityType.Builder.of(GraveBlockEntity::new, GRAVE.get()).build(null));
@@ -62,7 +62,7 @@ public class GravesForge {
     static RegistryObject<BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity>> SKIN_BE;
     static RegistryObject<BlockEntityType<com.alexgodly.graves.TombstoneBlockEntity>> TOMBSTONE_BE;
     static RegistryObject<BlockEntityType<com.alexgodly.graves.CoffinBlockEntity>> COFFIN_BE;
-    static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, Graves.MODID);
+    static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.CONTAINERS, Graves.MODID);
     static final RegistryObject<net.minecraft.world.inventory.MenuType<com.alexgodly.graves.BigCoffinMenu>> BIG_COFFIN =
             MENUS.register("big_coffin", () -> new net.minecraft.world.inventory.MenuType<>(com.alexgodly.graves.BigCoffinMenu::new));
     static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
@@ -251,25 +251,31 @@ public class GravesForge {
         Graves.SEALED_GRAVE = SEALED::get;
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GravesCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
-            if (e.phase == TickEvent.Phase.END) GraveManager.tick(e.getServer());
+            if (e.phase == TickEvent.Phase.END) GraveManager.tick(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
         });
         CHANNEL.messageBuilder(Payloads.Action.class, 0, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Payloads.Action::write).decoder(Payloads.Action::read)
-                .consumerMainThread((p, ctx) -> {
+                .consumer((p, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
                     ServerPlayer sp = ctx.get().getSender();
                     if (sp != null) ServerNet.handle(sp, p);
+                    });
                     ctx.get().setPacketHandled(true);
                 }).add();
         CHANNEL.messageBuilder(Payloads.Menu.class, 1, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Payloads.Menu::write).decoder(Payloads.Menu::read)
-                .consumerMainThread((p, ctx) -> {
+                .consumer((p, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
                     DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientNet.onMenu(p));
+                    });
                     ctx.get().setPacketHandled(true);
                 }).add();
         CHANNEL.messageBuilder(Payloads.View.class, 2, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Payloads.View::write).decoder(Payloads.View::read)
-                .consumerMainThread((p, ctx) -> {
+                .consumer((p, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
                     DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientNet.onView(p));
+                    });
                     ctx.get().setPacketHandled(true);
                 }).add();
         Payloads.toClient = (p, pl) -> CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), pl);

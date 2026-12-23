@@ -1,0 +1,165 @@
+package com.alexgodly.graves;
+
+import java.util.Optional;
+
+import com.mojang.authlib.properties.PropertyMap;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * A corpse drawn with a real player model and any player's skin.
+ * Player head or name tag: use that player's skin. Sneak with an empty hand: your own skin. Rotten flesh: change the look.
+ */
+public class SkinCorpseBlock extends HorizontalDirectionalBlock implements EntityBlock {
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return simpleCodec(p -> new SkinCorpseBlock(p, 0));
+    }
+    public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged", "chained", "slumped"};
+    public static final String[] LOOKS = {"Fresh", "Pale", "Rotting", "Bloody", "Burnt", "Frozen", "Drowned", "Skeleton", "Wither skeleton",
+            "Prisoner", "Rotting prisoner", "Knight"};
+    /** A baby-sized player (big head, small body) instead of a grown-up one. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty BABY =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("baby");
+    public final int pose;
+    /** Without a player skin it shows Alex (slim arms) instead of Steve. */
+    public final boolean alex;
+
+    public SkinCorpseBlock(Properties props, int pose) {
+        this(props, pose, false);
+    }
+
+    public SkinCorpseBlock(Properties props, int pose, boolean alex) {
+        super(props);
+        this.pose = pose;
+        this.alex = alex;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(BABY, false));
+    }
+
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, BABY);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockState st = defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        var props = ctx.getItemInHand().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        return props != null && Boolean.TRUE.equals(props.get(BABY)) ? st.setValue(BABY, true) : st;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SkinCorpseBlockEntity(pos, state);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return pose <= 1 ? Block.box(0, 0, 0, 16, 5, 16) : pose == 2 || pose == 6 ? Block.box(2, 0, 0, 14, 14, 16) : Shapes.block();
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        ResolvableProfile prof = profileFrom(stack);
+        if (prof != null) {
+            if (!level.isClientSide()) be.setProfile(prof);
+            return done(level, pos, player, "Skin changed.");
+        }
+        if (stack.is(Items.BONE) && be.original >= 0 && be.original < CorpseStyles.COUNT) {
+            if (!level.isClientSide()) {
+                level.setBlock(pos, Graves.CORPSE_BLOCKS.get(be.original).get().defaultBlockState().setValue(FACING, state.getValue(FACING))
+                        .setValue(CorpseBlock.SIZE, CorpseSize.values()[Math.max(0, Math.min(2, be.size))]), 3);
+            }
+            return done(level, pos, player, "Back to normal.");
+        }
+        if (stack.is(Items.EGG)) {
+            boolean baby = !state.getValue(BABY);
+            if (!level.isClientSide()) level.setBlock(pos, state.setValue(BABY, baby), 3);
+            return done(level, pos, player, baby ? "Baby." : "Grown-up.");
+        }
+        if (stack.is(Items.ROTTEN_FLESH)) {
+            if (!level.isClientSide()) {
+                be.look = (be.look + 1) % LOOKS.length;
+                be.sync();
+            }
+            return done(level, pos, player, "Look: " + LOOKS[(be.look + (level.isClientSide() ? 1 : 0)) % LOOKS.length]);
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof SkinCorpseBlockEntity be)) return InteractionResult.PASS;
+        if (!player.isShiftKeyDown()) {
+            if (!level.isClientSide()) {
+                be.size = (be.size + 1) % 3;
+                be.sync();
+                player.displayClientMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (!level.isClientSide()) {
+            be.setProfile(new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()));
+            player.displayClientMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** A skin from a player head or a name tag with a player's name, or null. */
+    public static ResolvableProfile profileFrom(ItemStack stack) {
+        if (stack.is(Items.PLAYER_HEAD) && stack.has(DataComponents.PROFILE)) return stack.get(DataComponents.PROFILE);
+        if (stack.is(Items.NAME_TAG) && stack.has(DataComponents.CUSTOM_NAME)) {
+            String name = stack.getHoverName().getString().trim();
+            if (name.matches("[A-Za-z0-9_]{1,16}")) return new net.minecraft.world.item.component.ResolvableProfile(java.util.Optional.of(name), java.util.Optional.empty(), new com.mojang.authlib.properties.PropertyMap());
+        }
+        return null;
+    }
+
+    private static InteractionResult done(Level level, BlockPos pos, Player player, String msg) {
+        if (!level.isClientSide()) {
+            player.displayClientMessage(Component.literal(msg).withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** The baby version of a Steve or Alex corpse item, for the creative tab. */
+    public static ItemStack babyStack(net.minecraft.world.item.Item item) {
+        ItemStack s = new ItemStack(item);
+        s.set(net.minecraft.core.component.DataComponents.BLOCK_STATE,
+                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(BABY, true));
+        s.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                Component.literal("Baby ").append(Component.translatable(item.getDescriptionId())));
+        return s;
+    }
+}

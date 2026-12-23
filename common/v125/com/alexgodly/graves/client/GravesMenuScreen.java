@@ -377,10 +377,10 @@ public class GravesMenuScreen extends Screen {
                 } else {
                     g.renderItem(new ItemStack(Graves.STYLE_ITEMS.get(cell - 1).get()), x + 2, y + 2);
                     if (ClientPrefs.get().favourites.contains(GraveStyles.KEYS[cell - 1])) {
-                        g.pose().pushMatrix();
-                        g.pose().translate(0, 0);
+                        g.pose().pushPose();
+                        g.pose().translate(0, 0, 0);
                         g.drawString(font, "★", x + 12, y, 0xFFFFD700);
-                        g.pose().popMatrix();
+                        g.pose().popPose();
                     }
                 }
             }
@@ -401,7 +401,7 @@ public class GravesMenuScreen extends Screen {
                 tip.add(Component.literal(themeName(GraveStyles.THEME[hover - 1])).withStyle(ChatFormatting.DARK_PURPLE));
                 tip.add(Component.literal("Click: use it • Right-click: favourite").withStyle(ChatFormatting.DARK_GRAY));
             }
-            g.setComponentTooltipForNextFrame(font, tip, mx, my);
+            g.renderComponentTooltip(font, tip, mx, my);
         }
     }
 
@@ -461,10 +461,10 @@ public class GravesMenuScreen extends Screen {
                 if (e == selected) Theme.outline(g, x - 1, y - 1, RCELL, RCELL, 0xFFFFC040);
                 g.renderItem(e.result(), x + 1, y + 1);
                 if (ClientPrefs.get().favourites.contains(favKey(e.result()))) {
-                    g.pose().pushMatrix();
-                    g.pose().translate(0, 0);
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, 0);
                     g.drawString(font, "★", x + RCELL - 9, y - 1, 0xFFFFD700);
-                    g.pose().popMatrix();
+                    g.pose().popPose();
                 }
             }
         }
@@ -504,9 +504,9 @@ public class GravesMenuScreen extends Screen {
             g.drawString(font, Component.literal("Nothing found").withStyle(ChatFormatting.GRAY), px + 6, listTop + 6, 0xFFFFFF);
         }
         if (!hoverIng.isEmpty()) {
-            g.setTooltipForNextFrame(font, hoverIng, mx, my);
+            g.renderTooltip(font, hoverIng, mx, my);
         } else if (hover != null) {
-            g.setTooltipForNextFrame(font, hover.result(), mx, my);
+            g.renderTooltip(font, hover.result(), mx, my);
         }
     }
 

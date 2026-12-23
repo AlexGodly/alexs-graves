@@ -36,8 +36,8 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
+        super.saveAdditional(tag, reg);
         tag.putInt("grave", graveId);
         if (owner != null) tag.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         tag.putString("name", ownerName);
@@ -50,8 +50,8 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
-        super.loadAdditional(tag);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
+        super.loadAdditional(tag, reg);
         graveId = tag.getIntOr("grave", 0);
         owner = tag.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         ownerName = tag.getStringOr("name", "");

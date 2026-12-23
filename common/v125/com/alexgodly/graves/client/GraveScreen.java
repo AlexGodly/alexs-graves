@@ -117,7 +117,7 @@ public class GraveScreen extends Screen {
             String d = Theme.fit(font, v.death(), W - 16);
             g.drawString(font, d, x, y + 20, Theme.BLOOD, false);
             if (!d.equals(v.death()) && my >= y + 19 && my < y + 29 && mx >= x && mx < left + W - 8) {
-                g.setTooltipForNextFrame(font, Component.literal(v.death()), mx, my);
+                g.renderTooltip(font, Component.literal(v.death()), mx, my);
             }
         }
 
@@ -158,7 +158,7 @@ public class GraveScreen extends Screen {
             g.renderItemDecorations(font, s, sx + 1, sy + 1);
             if (hot) hovered = s;
         }
-        if (!hovered.isEmpty()) g.setTooltipForNextFrame(font, hovered, mx, my);
+        if (!hovered.isEmpty()) g.renderTooltip(font, hovered, mx, my);
     }
 
     @Override

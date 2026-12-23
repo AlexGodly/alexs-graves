@@ -69,17 +69,17 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
-        super.saveAdditional(tag);
-        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
+        super.saveAdditional(tag, reg);
+        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, reg);
         if (!material.isEmpty()) tag.putString("material", material);
     }
 
     @Override
-    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
-        super.loadAdditional(tag);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
+        super.loadAdditional(tag, reg);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items);
+        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, reg);
         material = tag.getStringOr("material", "");
     }
 

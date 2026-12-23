@@ -48,11 +48,11 @@ public final class CoffinRest {
         String sub = day ? "You will rise at nightfall" : "You will wake at dawn";
         int alpha = (int) (255 * Math.min(1f, p.getSleepTimer() / 25f));
         if (alpha > 8) {
-            g.pose().pushMatrix();
-            g.pose().translate(w / 2f, h / 4f);
-            g.pose().scale(1.6f, 1.6f);
+            g.pose().pushPose();
+            g.pose().translate(w / 2f, h / 4f, 0);
+            g.pose().scale(1.6f, 1.6f, 1);
             g.drawString(font, title, -font.width(title) / 2, 0, alpha << 24 | (day ? 0xD23B3B : 0xE6DCC6), true);
-            g.pose().popMatrix();
+            g.pose().popPose();
             g.drawString(font, sub, (w - font.width(sub)) / 2, h / 4 + 20, alpha << 24 | 0x9A9086, true);
         }
     }

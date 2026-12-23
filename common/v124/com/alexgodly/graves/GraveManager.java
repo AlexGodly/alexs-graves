@@ -48,7 +48,7 @@ public final class GraveManager {
     /** Called from the player's death, right before vanilla would drop the inventory. */
     public static void onDeath(ServerPlayer p) {
         GravesConfig cfg = GravesConfig.get();
-        ServerLevel level = p.level();
+        ServerLevel level = p.serverLevel();
         if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
         if (cfg.disabledDimensions.contains(level.dimension().location().toString())) return;
         boolean inVoid = p.getY() < level.getMinY()

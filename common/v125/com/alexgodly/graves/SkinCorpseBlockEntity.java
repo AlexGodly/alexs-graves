@@ -40,8 +40,8 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
+        super.saveAdditional(tag, reg);
         tag.putInt("look", look);
         tag.putInt("hide", hide);
         tag.putInt("original", original);
@@ -52,8 +52,8 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
-        super.loadAdditional(tag);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
+        super.loadAdditional(tag, reg);
         look = tag.getIntOr("look", 0);
         hide = tag.getIntOr("hide", 0);
         original = tag.getIntOr("original", -1);

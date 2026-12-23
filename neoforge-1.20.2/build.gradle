@@ -1,0 +1,50 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev' version '[7.0.150,7.1)'
+}
+
+version = "${mod_version}+neoforge-${minecraft_version}"
+group = 'com.alexgodly'
+
+base {
+    archivesName = 'alexs-graves'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+sourceSets {
+    main {
+        java.srcDir '../common/v1202'
+        resources {
+            srcDir '../common/assets'
+            srcDir '../common/data120'
+            exclude 'data/alexs_graves/recipe/**', 'data/alexs_graves/loot_table/**', 'data/minecraft/tags/block/**'
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.shedaniel.me/' }
+}
+
+dependencies {
+    implementation "net.neoforged:neoforge:${neo_version}"
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    inputs.property 'version', mod_version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': mod_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes('MixinConfigs': 'alexs_graves.mixins.json')
+    }
+}

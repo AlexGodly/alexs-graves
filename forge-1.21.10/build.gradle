@@ -26,7 +26,7 @@ sourceSets {
             srcDir '../common/assets'
             srcDir '../common/res26'
             srcDir '../common/res1219'
-            exclude 'pack.mcmeta'
+            srcDir '../common/meta121'
         }
     }
 }
@@ -46,6 +46,7 @@ dependencies {
 processResources {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     eachFile {
+        if (it.path == 'pack.mcmeta' && !it.file.path.contains('meta121')) it.exclude()
         if (it.file.path.contains('common/assets') && (new File(file('../common/res26'), it.path).exists() || new File(file('../common/res1219'), it.path).exists())) it.exclude()
         if (it.file.path.contains('common/res26') && (new File(file('../common/res1219'), it.path).exists())) it.exclude()
     }

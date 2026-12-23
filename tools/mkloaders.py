@@ -108,6 +108,9 @@ def make(loader, ver):
     g = gradle(loader, ver, src, extra)
     g = re.sub(r'\n    compileOnly "me\.shedaniel\.cloth:cloth-config-neoforge:\$\{cloth_config_version\}"', '', g)
     if loader == 'forge':
+        # Forge needs a pack.mcmeta in the jar to load the mod's data; one that accepts every format.
+        g = g.replace("            exclude 'pack.mcmeta'", "            srcDir '../common/meta121'")
+        g = g.replace("    eachFile {\n", "    eachFile {\n        if (it.path == 'pack.mcmeta' && !it.file.path.contains('meta121')) it.exclude()\n", 1)
         # Forge 1.21.x has no MixinExtras: use a plain redirect for the one hook that needs it.
         g = g.replace("        java.srcDir '../common/%s'" % src, "        java {\n            srcDir '../common/%s'\n            exclude { it.file.path.contains('common/%s') && it.file.path.endsWith('mixin/PlayerMixin.java') }\n        }" % (src, src))
         mp = os.path.join(d, 'src', 'main', 'java', 'com', 'alexgodly', 'graves', 'mixin')

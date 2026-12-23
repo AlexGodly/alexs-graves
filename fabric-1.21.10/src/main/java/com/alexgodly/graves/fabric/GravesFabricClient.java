@@ -11,25 +11,25 @@ import com.alexgodly.graves.net.Payloads;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class GravesFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(Graves.MODID, "classic_flat"),
+        ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath(Graves.MODID, "classic_flat"),
                 FabricLoader.getInstance().getModContainer(Graves.MODID).orElseThrow(),
-                Component.literal("Alex's Graves: Classic Flat Models"), PackActivationType.NORMAL);
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Graves.MODID, "coffin_rest"),
+                Component.literal("Alex's Graves: Classic Flat Models"), ResourcePackActivationType.NORMAL);
+        HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(Graves.MODID, "coffin_rest"),
                 (g, dt) -> CoffinRest.render(g, dt.getGameTimeDeltaPartialTick(false)));
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> CoffinRest.afterInit(screen));
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
@@ -40,11 +40,11 @@ public class GravesFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Menu.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onMenu(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.View.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientNet.onView(p)));
         Payloads.toServer = ClientPlayNetworking::send;
-        KeyMappingHelper.registerKeyMapping(ClientNet.MENU_KEY);
+        KeyBindingHelper.registerKeyBinding(ClientNet.MENU_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(c -> ClientNet.tick());
     }
 
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(Graves.MODID, path);
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Graves.MODID, path);
     }
 }

@@ -9,7 +9,7 @@ import com.alexgodly.graves.net.ServerNet;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -31,12 +31,12 @@ public class GravesFabric implements ModInitializer {
         Content.blockEntities(r);
         Content.menus(r);
         Content.recipeSerializers(r);
-        Content.tabs(r, FabricCreativeModeTab::builder);
+        Content.tabs(r, FabricItemGroup::builder);
         CommandRegistrationCallback.EVENT.register((d, ctx, env) -> GravesCommands.register(d));
         ServerTickEvents.END_SERVER_TICK.register(GraveManager::tick);
-        PayloadTypeRegistry.serverboundPlay().register(Payloads.Action.TYPE, Payloads.Action.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(Payloads.Menu.TYPE, Payloads.Menu.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(Payloads.View.TYPE, Payloads.View.CODEC);
+        PayloadTypeRegistry.playC2S().register(Payloads.Action.TYPE, Payloads.Action.CODEC);
+        PayloadTypeRegistry.playS2C().register(Payloads.Menu.TYPE, Payloads.Menu.CODEC);
+        PayloadTypeRegistry.playS2C().register(Payloads.View.TYPE, Payloads.View.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Action.TYPE, (payload, ctx) -> ctx.server().execute(() -> ServerNet.handle(ctx.player(), payload)));
         Payloads.toClient = ServerPlayNetworking::send;
     }

@@ -11,8 +11,34 @@ SUBS = [
     (r'private static final TagKey<Block> ORES = TagKey\.create\([^;]*\);',
      'private static final ResourceLocation ORES = new ResourceLocation("c", "ores");'),
     (r's\.is\(ORES\)',
-     '(net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES) instanceof net.minecraft.tags.Tag<Block> ores && s.is(ores))'),
+     'java.util.Optional.ofNullable(net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES)).map(s::is).orElse(false)'),
+    (r'JsonParser\.parseString\(', 'new JsonParser().parse('),
+    (r'isHoveredOrFocused\(\)', 'isHovered()'),
+    # Block entities: save() returned the tag; update packets carried a type number.
+    (r'public CompoundTag getUpdateTag\(\) \{.*?\n    \}', 'public CompoundTag getUpdateTag() {\n        return save(new CompoundTag());\n    }'),
+    (r'public Packet<ClientGamePacketListener> getUpdatePacket\(\) \{\n\s*return ClientboundBlockEntityDataPacket\.create\(this\);\n    \}',
+     'public ClientboundBlockEntityDataPacket getUpdatePacket() {\n        return new ClientboundBlockEntityDataPacket(worldPosition, 127, getUpdateTag());\n    }\n\n'
+     '    /** Forge calls this; Fabric gets it from a client mixin. */\n'
+     '    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {\n        load(pkt.getTag());\n    }'),
 ]
+
+
+def saves(text):
+    m = re.search(r'protected void saveAdditional\(CompoundTag tag\) \{\n(\s*)super\.saveAdditional\(tag\);', text)
+    if not m:
+        return text
+    start = text.index('{', m.start())
+    depth = 0
+    for j in range(start, len(text)):
+        if text[j] == '{':
+            depth += 1
+        elif text[j] == '}':
+            depth -= 1
+            if depth == 0:
+                break
+    body = text[m.end():j]
+    return (text[:m.start()] + 'public CompoundTag save(CompoundTag tag) {\n' + m.group(1) + 'super.save(tag);'
+            + body.rstrip() + '\n' + m.group(1) + 'return tag;\n    ' + text[j:])
 
 
 def main():
@@ -25,6 +51,7 @@ def main():
             text = open(src).read()
             for a, b in SUBS:
                 text = re.sub(a, b, text, flags=re.S)
+            text = saves(text)
             with open(dst, 'w') as fh:
                 fh.write(text)
     print('v1171 written')

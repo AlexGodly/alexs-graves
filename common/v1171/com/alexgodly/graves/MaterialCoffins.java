@@ -56,7 +56,7 @@ public final class MaterialCoffins {
         ResourceLocation id = net.minecraft.core.Registry.BLOCK.getKey(b);
         if (id.getNamespace().equals(Graves.MODID) || c.materialCoffinBlacklist.contains(id.toString())) return false;
         BlockState s = b.defaultBlockState();
-        if (s.getRenderShape() != RenderShape.MODEL || !s.canOcclude() || (net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES) instanceof net.minecraft.tags.Tag<Block> ores && s.is(ores))) return false;
+        if (s.getRenderShape() != RenderShape.MODEL || !s.canOcclude() || java.util.Optional.ofNullable(net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES)).map(s::is).orElse(false)) return false;
         if (!s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) return false;
         return s.is(BlockTags.MINEABLE_WITH_AXE) || s.is(BlockTags.MINEABLE_WITH_PICKAXE);
     }

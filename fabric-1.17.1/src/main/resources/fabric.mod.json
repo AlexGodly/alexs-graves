@@ -26,7 +26,8 @@
   },
   "accessWidener": "alexs_graves.accesswidener",
   "mixins": [
-    "alexs_graves.mixins.json"
+    "alexs_graves.mixins.json",
+    "alexs_graves.fabric117.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.15.0",

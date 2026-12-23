@@ -42,8 +42,8 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
         tag.putInt("look", look);
         tag.putInt("hide", hide);
         tag.putInt("original", original);
@@ -51,6 +51,7 @@ public class SkinCorpseBlockEntity extends BlockEntity {
         if (profile != null) {
             tag.put("profile", profile.save());
         }
+        return tag;
     }
 
     @Override
@@ -65,11 +66,16 @@ public class SkinCorpseBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+        return save(new CompoundTag());
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return new ClientboundBlockEntityDataPacket(worldPosition, 127, getUpdateTag());
+    }
+
+    /** Forge calls this; Fabric gets it from a client mixin. */
+    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
+        load(pkt.getTag());
     }
 }

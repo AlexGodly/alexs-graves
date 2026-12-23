@@ -65,10 +65,11 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
         if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items);
         if (!material.isEmpty()) tag.putString("material", material);
+        return tag;
     }
 
     @Override
@@ -81,14 +82,17 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
 
     @Override
     public CompoundTag getUpdateTag() {
-        CompoundTag t = new CompoundTag();
-        if (!material.isEmpty()) t.putString("material", material);
-        return t;
+        return save(new CompoundTag());
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return new ClientboundBlockEntityDataPacket(worldPosition, 127, getUpdateTag());
+    }
+
+    /** Forge calls this; Fabric gets it from a client mixin. */
+    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
+        load(pkt.getTag());
     }
 
     /** NeoForge: coffins are bigger than one block, so don't hide them too early. */

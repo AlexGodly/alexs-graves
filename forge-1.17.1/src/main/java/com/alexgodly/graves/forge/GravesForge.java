@@ -251,7 +251,7 @@ public class GravesForge {
         Graves.SEALED_GRAVE = SEALED::get;
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GravesCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
-            if (e.phase == TickEvent.Phase.END) GraveManager.tick(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
+            if (e.phase == TickEvent.Phase.END) GraveManager.tick(net.minecraftforge.fmllegacy.server.ServerLifecycleHooks.getCurrentServer());
         });
         CHANNEL.messageBuilder(Payloads.Action.class, 0, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Payloads.Action::write).decoder(Payloads.Action::read)

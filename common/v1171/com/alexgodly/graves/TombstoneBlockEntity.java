@@ -37,11 +37,12 @@ public class TombstoneBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
         for (int i = 0; i < LINES; i++) tag.putString("line" + i, lines[i]);
         tag.putInt("color", color);
         tag.putBoolean("glow", glow);
+        return tag;
     }
 
     @Override
@@ -54,12 +55,17 @@ public class TombstoneBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+        return save(new CompoundTag());
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return new ClientboundBlockEntityDataPacket(worldPosition, 127, getUpdateTag());
+    }
+
+    /** Forge calls this; Fabric gets it from a client mixin. */
+    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
+        load(pkt.getTag());
     }
 
     /** Text the client sends for the editor: {"x":..,"y":..,"z":..,"lines":[...]}. */
@@ -77,7 +83,7 @@ public class TombstoneBlockEntity extends BlockEntity {
     /** A player saved the editor. Checked on the server: they must be close and the block must still be a writable grave. */
     public static void applyEdit(ServerPlayer p, String json) {
         try {
-            JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+            JsonObject o = new JsonParser().parse(json).getAsJsonObject();
             BlockPos pos = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
             if (p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 8 * 8) return;
             if (!p.mayBuild() || !(p.level.getBlockEntity(pos) instanceof TombstoneBlockEntity be)) return;

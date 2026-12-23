@@ -102,6 +102,7 @@ task downgrade8(type: xyz.wagyourtail.jvmdg.gradle.task.DowngradeJar) {
 }
 task shade8(type: xyz.wagyourtail.jvmdg.gradle.task.ShadeJar) {
     inputFile = downgrade8.archiveFile
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     downgradeTo = JavaVersion.VERSION_1_8
     archiveClassifier = ''
     manifest {

@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/werewolf_in_trap",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    -0.9,
+    1.95,
+    0
+   ],
+   "scale": [
+    0.424,
+    0.424,
+    0.424
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    4.41,
+    0
+   ],
+   "scale": [
+    0.35,
+    0.35,
+    0.35
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.61,
+    0
+   ],
+   "scale": [
+    0.65,
+    0.65,
+    0.65
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.54,
+    2.39,
+    0
+   ],
+   "scale": [
+    0.255,
+    0.255,
+    0.255
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.54,
+    2.39,
+    0
+   ],
+   "scale": [
+    0.255,
+    0.255,
+    0.255
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.66,
+    1.25,
+    0
+   ],
+   "scale": [
+    0.311,
+    0.311,
+    0.311
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    -0.66,
+    1.25,
+    0
+   ],
+   "scale": [
+    0.311,
+    0.311,
+    0.311
+   ]
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/warlock_corpse",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.52,
+    0
+   ],
+   "scale": [
+    0.331,
+    0.331,
+    0.331
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.87,
+    0
+   ],
+   "scale": [
+    0.219,
+    0.219,
+    0.219
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.62,
+    0
+   ],
+   "scale": [
+    0.406,
+    0.406,
+    0.406
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.91,
+    0
+   ],
+   "scale": [
+    0.199,
+    0.199,
+    0.199
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.91,
+    0
+   ],
+   "scale": [
+    0.199,
+    0.199,
+    0.199
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.97,
+    0
+   ],
+   "scale": [
+    0.243,
+    0.243,
+    0.243
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.97,
+    0
+   ],
+   "scale": [
+    0.243,
+    0.243,
+    0.243
+   ]
+  }
+ }
+}

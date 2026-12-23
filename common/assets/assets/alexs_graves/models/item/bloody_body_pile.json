@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/bloody_body_pile",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.02,
+    0
+   ],
+   "scale": [
+    0.442,
+    0.442,
+    0.442
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    4.17,
+    0
+   ],
+   "scale": [
+    0.292,
+    0.292,
+    0.292
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.17,
+    0
+   ],
+   "scale": [
+    0.542,
+    0.542,
+    0.542
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.05,
+    0
+   ],
+   "scale": [
+    0.265,
+    0.265,
+    0.265
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.05,
+    0
+   ],
+   "scale": [
+    0.265,
+    0.265,
+    0.265
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.3,
+    0
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.3,
+    0
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  }
+ }
+}

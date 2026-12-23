@@ -36,6 +36,11 @@ public class GravesFabricClient implements ClientModInitializer {
         Graves.SKIN_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         Graves.ALEX_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         BlockEntityRenderers.register(Graves.SKIN_CORPSE_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new);
+        Graves.MOB_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
+        for (var mi : Graves.MOB_CORPSE_ITEMS) {
+            net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(mi.get(),
+                    (stack, mode, ps, buffers, light, overlay) -> com.alexgodly.graves.client.SkinCorpseRenderer.renderItem(stack, ps, buffers, light, overlay));
+        }
         BlockEntityRenderers.register(Graves.COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new);
         for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
             if (!com.alexgodly.graves.MaterialCoffins.isMaterial(i)) continue;

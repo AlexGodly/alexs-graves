@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "group": "alexs_graves_corpse",
+ "pattern": [
+  " F ",
+  "RBR",
+  " G "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:stick"
+  },
+  "R": {
+   "item": "minecraft:rotten_flesh"
+  },
+  "B": {
+   "item": "minecraft:bone"
+  },
+  "G": {
+   "item": "minecraft:red_dye"
+  }
+ },
+ "result": {
+  "id": "alexs_graves:staked_vampire",
+  "count": 1
+ }
+}

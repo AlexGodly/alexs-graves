@@ -89,6 +89,18 @@ public class GravesFabric implements ModInitializer {
             Graves.ALEX_CORPSE_BLOCKS.add(() -> ab);
             Graves.ALEX_CORPSE_ITEMS.add(() -> ai);
         }
+        for (int m = 0; m < com.alexgodly.graves.MobCorpseBlock.MOBS.length; m++) {
+            for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
+                String key = com.alexgodly.graves.MobCorpseBlock.MOBS[m] + "_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
+                com.alexgodly.graves.MobCorpseBlock mb = Registry.register(BuiltInRegistries.BLOCK, id(key),
+                        new com.alexgodly.graves.MobCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F)
+                                .noOcclusion().sound(m < 4 ? SoundType.BONE_BLOCK : SoundType.WOOL), i, m));
+                Item mi = Registry.register(BuiltInRegistries.ITEM, id(key), new com.alexgodly.graves.MobCorpseItem(mb, new Item.Properties()));
+                skinBlocks.add(mb);
+                Graves.MOB_CORPSE_BLOCKS.add(() -> mb);
+                Graves.MOB_CORPSE_ITEMS.add(() -> mi);
+            }
+        }
         BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity> sbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("skin_corpse"),
                 BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build(null));
         Graves.SKIN_CORPSE_BE = () -> sbe;
@@ -156,6 +168,11 @@ public class GravesFabric implements ModInitializer {
                         out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(Graves.SKIN_CORPSE_ITEMS.get(i).get()));
                         out.accept(Graves.ALEX_CORPSE_ITEMS.get(i).get());
                         out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(Graves.ALEX_CORPSE_ITEMS.get(i).get()));
+                    }
+                    for (var s : Graves.MOB_CORPSE_ITEMS) {
+                        out.accept(s.get());
+                        int mob = ((com.alexgodly.graves.MobCorpseBlock) ((net.minecraft.world.item.BlockItem) s.get()).getBlock()).mob;
+                        if (com.alexgodly.graves.MobCorpseBlock.hasBaby(mob)) out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(s.get()));
                     }
                     for (var s : Graves.CORPSE_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());

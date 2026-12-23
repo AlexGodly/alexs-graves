@@ -488,6 +488,34 @@ def main():
             'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'alexs_graves_skin_corpse',
             'ingredients': [{'item': 'alexs_graves:alex_corpse_' + pose}, {'item': 'minecraft:light_blue_dye'}],
             'result': {'id': 'alexs_graves:skin_corpse_' + pose, 'count': 1}})
+    # Corpses drawn with the real vanilla mob models. Recipe: the Steve corpse of that pose plus something from the mob.
+    MOBS = [('skeleton', 'Skeleton', 'arrow'), ('stray', 'Stray', 'snowball'), ('wither_skeleton', 'Wither Skeleton', 'coal'),
+            ('bogged', 'Bogged', 'brown_mushroom'), ('zombie', 'Zombie', 'rotten_flesh'), ('husk', 'Husk', 'sand'),
+            ('drowned', 'Drowned', 'kelp'), ('zombie_villager', 'Zombie Villager', 'emerald')]
+    for mob, mname, extra in MOBS:
+        for i, pose in enumerate(SKIN_POSES):
+            k = '%s_corpse_%s' % (mob, pose)
+            write(os.path.join(A, 'models', 'block', 'corpse', k + '.json'),
+                  {'parent': 'minecraft:block/block', 'textures': {'particle': 'minecraft:block/bone_block_side' if 'skeleton' in mob or mob in ('stray', 'bogged')
+                                                                    else 'alexs_graves:block/zombie_skin'}, 'elements': []})
+            write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
+                'facing=' + f: dict({'model': 'alexs_graves:block/corpse/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
+            im = corpses.skin_item_model(pose, False)
+            if mob == 'wither_skeleton':
+                im = im.scaled(1.2)
+            write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:builtin/entity', 'gui_light': 'front',
+                                                                    'textures': {'particle': 'minecraft:block/bone_block_side'},
+                                                                    'display': display(im, lying=pose in ('lying', 'face_down'))})
+            lang['block.alexs_graves.' + k] = '%s Corpse (%s)' % (mname, SKIN_NAMES[i])
+            write(os.path.join(D, 'alexs_graves', 'loot_table', 'blocks', k + '.json'), {
+                'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'alexs_graves:' + k}],
+                    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+            write(os.path.join(D, 'alexs_graves', 'recipe', k + '.json'), {
+                'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'alexs_graves_mob_corpse',
+                'ingredients': [{'item': 'alexs_graves:skin_corpse_' + pose}, {'item': 'minecraft:' + extra}],
+                'result': {'id': 'alexs_graves:' + k, 'count': 1}})
+            keys.append(k)
+    lang['tooltip.alexs_graves.mob_corpse'] = 'The real mob model. Empty hand: size. Egg: baby or grown-up.'
     lang['tooltip.alexs_graves.skin'] = 'Real player model. Empty hand: size. Egg: baby or grown-up. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to the mini corpse.'
     lang['tooltip.alexs_graves.corpse'] = 'Mini corpse. Empty hand: change size. Player head, name tag or sneak + empty hand: switch to the full-size player model with that skin, keeping its pose and look.'
     write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))

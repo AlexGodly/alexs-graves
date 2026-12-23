@@ -8,7 +8,6 @@
   "t3": "alexs_graves:block/face8_blonde",
   "t4": "alexs_graves:block/skin_pale",
   "t5": "alexs_graves:block/shackle",
-  "t6": "minecraft:block/stone_bricks",
   "particle": "alexs_graves:block/pants_blue"
  },
  "elements": [
@@ -870,124 +869,6 @@
       1.5
      ],
      "texture": "#t5"
-    }
-   }
-  },
-  {
-   "from": [
-    -0.029,
-    -0.602,
-    15.527
-   ],
-   "to": [
-    16.029,
-    15.456,
-    16.029
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0.5,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      16,
-      0.5
-     ],
-     "texture": "#t6"
-    }
-   }
-  },
-  {
-   "from": [
-    -0.029,
-    15.456,
-    15.527
-   ],
-   "to": [
-    16.029,
-    31.514,
-    16.029
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0.5,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t6"
-    },
-    "up": {
-     "uv": [
-      0,
-      15.5,
-      16,
-      16
-     ],
-     "texture": "#t6"
     }
    }
   }

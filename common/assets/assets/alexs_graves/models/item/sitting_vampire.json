@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/sitting_vampire",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    -0.45,
+    -1.19,
+    0
+   ],
+   "scale": [
+    0.477,
+    0.477,
+    0.477
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.88,
+    0
+   ],
+   "scale": [
+    0.298,
+    0.298,
+    0.298
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.07,
+    0
+   ],
+   "scale": [
+    0.553,
+    0.553,
+    0.553
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.57,
+    2.51,
+    0
+   ],
+   "scale": [
+    0.359,
+    0.359,
+    0.359
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.57,
+    2.51,
+    0
+   ],
+   "scale": [
+    0.359,
+    0.359,
+    0.359
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.7,
+    -1.64,
+    0
+   ],
+   "scale": [
+    0.438,
+    0.438,
+    0.438
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    -0.7,
+    -1.64,
+    0
+   ],
+   "scale": [
+    0.438,
+    0.438,
+    0.438
+   ]
+  }
+ }
+}

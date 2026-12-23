@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -37,9 +38,36 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png"), null, null, null, PlayerSkin.Model.SLIM, true);
     private final PlayerModel<LivingEntity> wide, slim, wideOver, slimOver;
 
+    /** Vanilla mob models, in MobCorpseBlock.MOBS order, with their textures and optional outer layers. */
+    private final HumanoidModel<?>[] mobs, mobOuter;
+    private static final String[] MOB_TEX = {"skeleton/skeleton", "skeleton/stray", "skeleton/wither_skeleton", "skeleton/bogged",
+            "zombie/zombie", "zombie/husk", "zombie/drowned", "zombie_villager/zombie_villager"};
+    private static final String[] MOB_OUTER_TEX = {null, "skeleton/stray_overlay", null, "skeleton/bogged_overlay",
+            null, null, "zombie/drowned_outer_layer", null};
+
     public SkinCorpseRenderer(BlockEntityRendererProvider.Context ctx) {
-        wide = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false);
-        slim = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        this(ctx.getModelSet());
+    }
+
+    public SkinCorpseRenderer(net.minecraft.client.model.geom.EntityModelSet set) {
+        wide = new PlayerModel<>(set.bakeLayer(ModelLayers.PLAYER), false);
+        slim = new PlayerModel<>(set.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        mobs = new HumanoidModel<?>[] {
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.SKELETON)),
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.STRAY)),
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.WITHER_SKELETON)),
+                new net.minecraft.client.model.BoggedModel(set.bakeLayer(ModelLayers.BOGGED)),
+                new net.minecraft.client.model.ZombieModel<net.minecraft.world.entity.monster.Zombie>(set.bakeLayer(ModelLayers.ZOMBIE)),
+                new net.minecraft.client.model.ZombieModel<net.minecraft.world.entity.monster.Zombie>(set.bakeLayer(ModelLayers.HUSK)),
+                new net.minecraft.client.model.DrownedModel<net.minecraft.world.entity.monster.Drowned>(set.bakeLayer(ModelLayers.DROWNED)),
+                new net.minecraft.client.model.ZombieVillagerModel<net.minecraft.world.entity.monster.ZombieVillager>(set.bakeLayer(ModelLayers.ZOMBIE_VILLAGER))};
+        mobOuter = new HumanoidModel<?>[] {null,
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.STRAY_OUTER_LAYER)),
+                null,
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.BOGGED_OUTER_LAYER)),
+                null, null,
+                new net.minecraft.client.model.DrownedModel<net.minecraft.world.entity.monster.Drowned>(set.bakeLayer(ModelLayers.DROWNED_OUTER_LAYER)),
+                null};
         // a hair bigger, so the looks sit on top of the skin without flickering
         wideOver = new PlayerModel<>(net.minecraft.client.model.geom.builders.LayerDefinition.create(
                 PlayerModel.createMesh(new net.minecraft.client.model.geom.builders.CubeDeformation(0.04f), false), 64, 64).bakeRoot(), false);
@@ -72,6 +100,16 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     @Override
     public void render(SkinCorpseBlockEntity be, float pt, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         if (!(be.getBlockState().getBlock() instanceof SkinCorpseBlock block)) return;
+        if (block instanceof com.alexgodly.graves.MobCorpseBlock mob) {
+            Direction mf = be.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+            ps.pushPose();
+            ps.translate(0.5, 0, 0.5);
+            ps.mulPose(Axis.YP.rotationDegrees(-(mf.toYRot() + 180f)));
+            float mk = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.size))].scale;
+            drawMob(mob, be.getBlockState().getValue(SkinCorpseBlock.BABY), mk, ps, buffers, light);
+            ps.popPose();
+            return;
+        }
         PlayerSkin skin = be.profile != null ? Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile())
                 : block.alex ? ALEX : STEVE;
         PlayerModel<LivingEntity> model = skin.model() == PlayerSkin.Model.SLIM ? slim : wide;
@@ -84,7 +122,50 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         boolean baby = be.getBlockState().getValue(SkinCorpseBlock.BABY);
         if (baby) k *= 0.55f;
         ps.scale(k, k, k);
-        switch (block.pose) {
+        pose(ps, model, block.pose);
+        // grown-up by default: Minecraft draws a player model as a baby unless told otherwise
+        model.young = false;
+        if (baby) {
+            model.head.xScale = model.head.yScale = model.head.zScale = 1.45f;
+        }
+        copyLayers(model);
+        if (baby) {
+            model.hat.xScale = model.hat.yScale = model.hat.zScale = 1.45f;
+        }
+        int look = Math.max(0, Math.min(TINT.length - 1, be.look));
+        boolean head = (be.hide & 1) == 0, rArm = (be.hide & 2) == 0, lArm = (be.hide & 4) == 0, legs = (be.hide & 8) == 0;
+        model.head.visible = model.hat.visible = head;
+        model.rightArm.visible = model.rightSleeve.visible = rArm;
+        model.leftArm.visible = model.leftSleeve.visible = lArm;
+        model.rightLeg.visible = model.rightPants.visible = model.leftLeg.visible = model.leftPants.visible = legs;
+        if (look == 7 || look == 8) {
+            // a skeleton: bones only, with gaps between them
+            model.hat.visible = model.jacket.visible = model.rightSleeve.visible = model.leftSleeve.visible = false;
+            model.rightPants.visible = model.leftPants.visible = false;
+            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)), light, OverlayTexture.NO_OVERLAY, TINT[look]);
+        } else {
+            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light, OverlayTexture.NO_OVERLAY, TINT[look]);
+            if (OVER[look] != null) {
+                PlayerModel<LivingEntity> over = model == slim ? slimOver : wideOver;
+                over.young = false;
+                ModelPart[] src = parts(model), dst = parts(over);
+                for (int i = 0; i < src.length; i++) {
+                    dst[i].copyFrom(src[i]);
+                    dst[i].xScale = src[i].xScale;
+                    dst[i].yScale = src[i].yScale;
+                    dst[i].zScale = src[i].zScale;
+                    dst[i].visible = src[i].visible && i % 2 == 0;   // base layer only
+                }
+                over.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(OVER[look]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            }
+        }
+        ps.popPose();
+    }
+
+
+    /** Puts any humanoid model (player, skeleton, zombie...) into one of the corpse poses. */
+    static void pose(PoseStack ps, HumanoidModel<?> model, int pose) {
+        switch (pose) {
             case 0, 1 -> {
                 boolean up = block.pose == 0;
                 ps.translate(0, 0.25, up ? 0.5 : -0.5);
@@ -156,42 +237,63 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
                 model.rightLeg.xRot = 0.08f;
             }
         }
-        // grown-up by default: Minecraft draws a player model as a baby unless told otherwise
+    }
+
+    private void drawMob(com.alexgodly.graves.MobCorpseBlock block, boolean baby, float k, PoseStack ps, MultiBufferSource buffers, int light) {
+        int i = Math.max(0, Math.min(mobs.length - 1, block.mob));
+        HumanoidModel<?> model = mobs[i];
+        ps.pushPose();
+        if (baby) k *= 0.55f;
+        if (i == 2) k *= 1.2f;   // wither skeletons are taller, like in the game
+        ps.scale(k, k, k);
+        for (ModelPart p : humanoidParts(model)) {
+            p.resetPose();
+            p.visible = true;
+            p.xScale = p.yScale = p.zScale = 1f;
+        }
         model.young = false;
+        pose(ps, model, block.pose);
+        model.hat.copyFrom(model.head);
         if (baby) {
             model.head.xScale = model.head.yScale = model.head.zScale = 1.45f;
-        }
-        copyLayers(model);
-        if (baby) {
             model.hat.xScale = model.hat.yScale = model.hat.zScale = 1.45f;
         }
-        int look = Math.max(0, Math.min(TINT.length - 1, be.look));
-        boolean head = (be.hide & 1) == 0, rArm = (be.hide & 2) == 0, lArm = (be.hide & 4) == 0, legs = (be.hide & 8) == 0;
-        model.head.visible = model.hat.visible = head;
-        model.rightArm.visible = model.rightSleeve.visible = rArm;
-        model.leftArm.visible = model.leftSleeve.visible = lArm;
-        model.rightLeg.visible = model.rightPants.visible = model.leftLeg.visible = model.leftPants.visible = legs;
-        if (look == 7 || look == 8) {
-            // a skeleton: bones only, with gaps between them
-            model.hat.visible = model.jacket.visible = model.rightSleeve.visible = model.leftSleeve.visible = false;
-            model.rightPants.visible = model.leftPants.visible = false;
-            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)), light, OverlayTexture.NO_OVERLAY, TINT[look]);
-        } else {
-            model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light, OverlayTexture.NO_OVERLAY, TINT[look]);
-            if (OVER[look] != null) {
-                PlayerModel<LivingEntity> over = model == slim ? slimOver : wideOver;
-                over.young = false;
-                ModelPart[] src = parts(model), dst = parts(over);
-                for (int i = 0; i < src.length; i++) {
-                    dst[i].copyFrom(src[i]);
-                    dst[i].xScale = src[i].xScale;
-                    dst[i].yScale = src[i].yScale;
-                    dst[i].zScale = src[i].zScale;
-                    dst[i].visible = src[i].visible && i % 2 == 0;   // base layer only
-                }
-                over.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(OVER[look]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        model.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        HumanoidModel<?> outer = mobOuter[i];
+        if (outer != null) {
+            outer.young = false;
+            ModelPart[] src = humanoidParts(model), dst = humanoidParts(outer);
+            for (int j = 0; j < src.length; j++) {
+                dst[j].copyFrom(src[j]);
+                dst[j].xScale = src[j].xScale;
+                dst[j].yScale = src[j].yScale;
+                dst[j].zScale = src[j].zScale;
+                dst[j].visible = true;
             }
+            outer.renderToBuffer(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(mobTex(MOB_OUTER_TEX[i]))), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
+        ps.popPose();
+    }
+
+    private static ModelPart[] humanoidParts(HumanoidModel<?> m) {
+        return new ModelPart[] {m.head, m.hat, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+    }
+
+    private static net.minecraft.resources.ResourceLocation mobTex(String path) {
+        return net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/entity/" + path + ".png");
+    }
+
+    private static SkinCorpseRenderer forItems;
+
+    /** Draws a mob corpse item in the inventory, in hand, on the ground and in item frames. */
+    public static void renderItem(net.minecraft.world.item.ItemStack stack, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
+        if (!(stack.getItem() instanceof net.minecraft.world.item.BlockItem bi) || !(bi.getBlock() instanceof com.alexgodly.graves.MobCorpseBlock mob)) return;
+        if (forItems == null) forItems = new SkinCorpseRenderer(Minecraft.getInstance().getEntityModels());
+        var props = stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        boolean baby = props != null && Boolean.TRUE.equals(props.get(SkinCorpseBlock.BABY));
+        ps.pushPose();
+        ps.translate(0.5, 0, 0.5);
+        forItems.drawMob(mob, baby, 1f, ps, buffers, light);
         ps.popPose();
     }
 

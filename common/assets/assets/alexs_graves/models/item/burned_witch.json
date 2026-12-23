@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/burned_witch",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    0.4,
+    -2.44,
+    0
+   ],
+   "scale": [
+    0.445,
+    0.445,
+    0.445
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.22,
+    1.25,
+    0
+   ],
+   "scale": [
+    0.219,
+    0.219,
+    0.219
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.41,
+    -3.25,
+    0
+   ],
+   "scale": [
+    0.406,
+    0.406,
+    0.406
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.29,
+    2.23,
+    0
+   ],
+   "scale": [
+    0.412,
+    0.412,
+    0.412
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.29,
+    2.23,
+    0
+   ],
+   "scale": [
+    0.412,
+    0.412,
+    0.412
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.24,
+    -2.75,
+    0
+   ],
+   "scale": [
+    0.344,
+    0.344,
+    0.344
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.24,
+    -2.75,
+    0
+   ],
+   "scale": [
+    0.344,
+    0.344,
+    0.344
+   ]
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/witch_by_cauldron",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    -0.67,
+    -0.87,
+    0
+   ],
+   "scale": [
+    0.46,
+    0.46,
+    0.46
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.15,
+    1.89,
+    0
+   ],
+   "scale": [
+    0.297,
+    0.297,
+    0.297
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.28,
+    -2.06,
+    0
+   ],
+   "scale": [
+    0.552,
+    0.552,
+    0.552
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.4,
+    1.77,
+    0
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.4,
+    1.77,
+    0
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.56,
+    -1.68,
+    0
+   ],
+   "scale": [
+    0.451,
+    0.451,
+    0.451
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    -0.56,
+    -1.68,
+    0
+   ],
+   "scale": [
+    0.451,
+    0.451,
+    0.451
+   ]
+  }
+ }
+}

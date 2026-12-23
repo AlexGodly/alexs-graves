@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "facing=north,size=small": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_small"
+  },
+  "facing=east,size=small": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_small",
+   "y": 90
+  },
+  "facing=south,size=small": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_small",
+   "y": 180
+  },
+  "facing=west,size=small": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_small",
+   "y": 270
+  },
+  "facing=north,size=normal": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack"
+  },
+  "facing=east,size=normal": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack",
+   "y": 90
+  },
+  "facing=south,size=normal": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack",
+   "y": 180
+  },
+  "facing=west,size=normal": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack",
+   "y": 270
+  },
+  "facing=north,size=large": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_large"
+  },
+  "facing=east,size=large": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_large",
+   "y": 90
+  },
+  "facing=south,size=large": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_large",
+   "y": 180
+  },
+  "facing=west,size=large": {
+   "model": "alexs_graves:block/corpse/prisoner_on_rack_large",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/vampire_in_coffin",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    -0.68,
+    1.11,
+    0
+   ],
+   "scale": [
+    0.386,
+    0.386,
+    0.386
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.39,
+    3.39,
+    0
+   ],
+   "scale": [
+    0.389,
+    0.389,
+    0.389
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.72,
+    0.72,
+    0
+   ],
+   "scale": [
+    0.722,
+    0.722,
+    0.722
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.41,
+    2.8,
+    0
+   ],
+   "scale": [
+    0.231,
+    0.231,
+    0.231
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.41,
+    2.8,
+    0
+   ],
+   "scale": [
+    0.231,
+    0.231,
+    0.231
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.5,
+    0.28,
+    0
+   ],
+   "scale": [
+    0.283,
+    0.283,
+    0.283
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    -0.5,
+    0.28,
+    0
+   ],
+   "scale": [
+    0.283,
+    0.283,
+    0.283
+   ]
+  }
+ }
+}

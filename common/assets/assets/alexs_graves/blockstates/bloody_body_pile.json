@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "facing=north,size=small": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_small"
+  },
+  "facing=east,size=small": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_small",
+   "y": 90
+  },
+  "facing=south,size=small": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_small",
+   "y": 180
+  },
+  "facing=west,size=small": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_small",
+   "y": 270
+  },
+  "facing=north,size=normal": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile"
+  },
+  "facing=east,size=normal": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile",
+   "y": 90
+  },
+  "facing=south,size=normal": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile",
+   "y": 180
+  },
+  "facing=west,size=normal": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile",
+   "y": 270
+  },
+  "facing=north,size=large": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_large"
+  },
+  "facing=east,size=large": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_large",
+   "y": 90
+  },
+  "facing=south,size=large": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_large",
+   "y": 180
+  },
+  "facing=west,size=large": {
+   "model": "alexs_graves:block/corpse/bloody_body_pile_large",
+   "y": 270
+  }
+ }
+}

@@ -111,6 +111,19 @@ public class GravesNeoForge {
             Graves.ALEX_CORPSE_BLOCKS.add(ab::get);
             Graves.ALEX_CORPSE_ITEMS.add(ai::get);
         }
+        for (int m = 0; m < com.alexgodly.graves.MobCorpseBlock.MOBS.length; m++) {
+            for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
+                final int pose = i, mob = m;
+                String key = com.alexgodly.graves.MobCorpseBlock.MOBS[m] + "_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
+                DeferredBlock<com.alexgodly.graves.SkinCorpseBlock> mb = BLOCKS.register(key, () -> new com.alexgodly.graves.MobCorpseBlock(
+                        BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 3.0F).noOcclusion()
+                                .sound(mob < 4 ? SoundType.BONE_BLOCK : SoundType.WOOL), pose, mob));
+                DeferredItem<Item> mi = ITEMS.register(key, () -> new com.alexgodly.graves.MobCorpseItem((com.alexgodly.graves.MobCorpseBlock) mb.get(), new Item.Properties()));
+                skin.add(mb);
+                Graves.MOB_CORPSE_BLOCKS.add(mb::get);
+                Graves.MOB_CORPSE_ITEMS.add(mi::get);
+            }
+        }
         SKIN_BE = BES.register("skin_corpse", () -> BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new,
                 skin.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
         java.util.List<DeferredBlock<com.alexgodly.graves.CoffinBlock>> coffinBlocks = new java.util.ArrayList<>();
@@ -177,6 +190,11 @@ public class GravesNeoForge {
                         out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(Graves.SKIN_CORPSE_ITEMS.get(i).get()));
                         out.accept(Graves.ALEX_CORPSE_ITEMS.get(i).get());
                         out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(Graves.ALEX_CORPSE_ITEMS.get(i).get()));
+                    }
+                    for (var s : Graves.MOB_CORPSE_ITEMS) {
+                        out.accept(s.get());
+                        int mob = ((com.alexgodly.graves.MobCorpseBlock) ((net.minecraft.world.item.BlockItem) s.get()).getBlock()).mob;
+                        if (com.alexgodly.graves.MobCorpseBlock.hasBaby(mob)) out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(s.get()));
                     }
                     for (var s : Graves.CORPSE_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
@@ -264,6 +282,25 @@ public class GravesNeoForge {
                 for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
                     if (com.alexgodly.graves.MaterialCoffins.isMaterial(i)) e.registerItem(ext, Graves.COFFIN_ITEMS.get(i).get());
                 }
+                net.neoforged.neoforge.client.extensions.common.IClientItemExtensions mobExt = new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                    private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer r;
+
+                    @Override
+                    public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                        if (r == null) {
+                            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                            r = new net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
+                                @Override
+                                public void renderByItem(ItemStack stack, net.minecraft.world.item.ItemDisplayContext ctx, com.mojang.blaze3d.vertex.PoseStack ps,
+                                                         net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
+                                    com.alexgodly.graves.client.SkinCorpseRenderer.renderItem(stack, ps, buffers, light, overlay);
+                                }
+                            };
+                        }
+                        return r;
+                    }
+                };
+                for (var mi : Graves.MOB_CORPSE_ITEMS) e.registerItem(mobExt, mi.get());
             });
             bus.addListener((RegisterKeyMappingsEvent e) -> e.register(ClientNet.MENU_KEY));
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientNet.tick());

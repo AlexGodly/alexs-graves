@@ -7,7 +7,6 @@
   "t2": "alexs_graves:block/pr_torso",
   "t3": "alexs_graves:block/face_pr",
   "t4": "alexs_graves:block/shackle",
-  "t5": "minecraft:block/stone_bricks",
   "particle": "alexs_graves:block/loincloth"
  },
  "elements": [
@@ -715,124 +714,6 @@
       1.5
      ],
      "texture": "#t4"
-    }
-   }
-  },
-  {
-   "from": [
-    0,
-    0,
-    15.5
-   ],
-   "to": [
-    16,
-    16,
-    16
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0.5,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      16,
-      0.5
-     ],
-     "texture": "#t5"
-    }
-   }
-  },
-  {
-   "from": [
-    0,
-    16,
-    15.5
-   ],
-   "to": [
-    16,
-    32,
-    16
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0.5,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t5"
-    },
-    "up": {
-     "uv": [
-      0,
-      15.5,
-      16,
-      16
-     ],
-     "texture": "#t5"
     }
    }
   }

@@ -285,6 +285,74 @@ def main():
                                    ('frozen', (176, 206, 226), (220, 232, 244), DEAD), ('steve', (184, 134, 100), (60, 40, 22), DEAD),
                                    ('alex', (232, 186, 146), (226, 122, 40), DEAD)):
         T['face8_' + name] = face8(skin, hair, rows, 700 + len(name) * 7)
+    # ---- monsters: vampire, werewolf, witch, warlock and the really nasty ones
+    VAMP = ['HHHHHHHH', 'HHHSSHHH', 'HSSSSSSH', 'SSSSSSSS', 'SWRSSRWS', 'SSSNNSSS', 'SSWMMWSS', 'SSSWWSSS']
+    WOLF = ['HHHHHHHH', 'HHHHHHHH', 'HSSSSSSH', 'HYKSSKYH', 'SSSSSSSS', 'SSSSSSSS', 'SSSSSSSS', 'SSSSSSSS']
+    WITCH = ['HHHHHHHH', 'HHHHHHHH', 'HSSSSSSH', 'SKKSSKKS', 'SSSNNSSS', 'SSSNNSGS', 'SSMMMMSS', 'SSSSSSSS']
+    HOOD = ['HHHHHHHH', 'HHHHHHHH', 'HHSSSSHH', 'HSSSSSSH', 'HSGSSGSH', 'HSSSSSSH', 'HHSSSSHH', 'HHSSSSHH']
+    FLAY = ['SSSSSSSS', 'SNSNSNSS', 'SSSSSSSS', 'SWPSSPWS', 'SSSKKSSS', 'SSSSSSSS', 'SWWWWWWS', 'SKKKKKKS']
+    HOLLOW = ['HHHHHHHH', 'HHHHHHHH', 'HSSSSSSH', 'SKKSSKKS', 'SKKSSKKS', 'SSSSSSSS', 'SKKKKKKS', 'SSKKKKSS']
+    for name, skin, hair, rows, extra in (
+            ('vampire', (232, 230, 236), (22, 20, 26), VAMP, None),
+            ('wolf', (150, 136, 120), (92, 80, 70), WOLF, {'Y': (230, 190, 40, 255), 'K': (20, 16, 14, 255)}),
+            ('witch', (132, 162, 102), (44, 30, 54), WITCH, {'G': (84, 110, 60, 255)}),
+            ('warlock', (22, 16, 28), (46, 26, 64), HOOD, {'G': (196, 90, 255, 255)}),
+            ('flayed', (158, 48, 44), (120, 30, 30), FLAY, {'N': (110, 24, 24, 255)}),
+            ('hollow', (192, 190, 186), (18, 18, 20), HOLLOW, {'K': (6, 6, 8, 255)})):
+        T['face8_' + name] = face8(skin, hair, rows, 770 + len(name) * 5, extra)
+    T['skin_vampire'] = noise((232, 230, 236), 6, 780)
+    T['skin_witch'] = noise((132, 162, 102), 9, 781, (0.06, (100, 130, 74)))
+    T['skin_warlock'] = noise((84, 78, 92), 8, 782)
+    T['skin_hollow'] = noise((192, 190, 186), 7, 783, (0.05, (150, 150, 150)))
+    fl = noise((150, 40, 38), 10, 784)
+    rr = random.Random(795)
+    for x in range(16):
+        if x % 3 == 0:
+            for y in range(16):
+                fl.putpixel((x, y), (104, 20, 22, 255))
+        elif x % 3 == 1:
+            for y in range(16):
+                if rr.random() < 0.35:
+                    fl.putpixel((x, y), (186, 70, 64, 255))
+    for x in range(16):
+        if rr.random() < 0.3:
+            fl.putpixel((x, rr.randrange(16)), (220, 200, 176, 255))
+    T['skin_flayed'] = fl
+    T['fur'] = noise((98, 86, 76), 16, 785, (0.18, (64, 56, 50)))
+    T['fur_light'] = noise((150, 136, 120), 12, 786, (0.12, (120, 108, 94)))
+    T['cloth_vampire'] = noise((26, 24, 30), 6, 787, (0.05, (60, 14, 20)))
+    T['cape_red'] = noise((120, 14, 22), 8, 788, (0.08, (86, 8, 14)))
+    wr = noise((58, 30, 72), 9, 789, (0.08, (40, 20, 50)))
+    T['cloth_witch'] = wr
+    wl = noise((30, 20, 40), 7, 790)
+    for x in range(16):
+        wl.putpixel((x, 15), (190, 150, 60, 255))
+        wl.putpixel((x, 0), (190, 150, 60, 255))
+    T['cloth_warlock'] = wl
+    T['witch_hat'] = noise((30, 24, 36), 6, 791, (0.06, (58, 30, 72)))
+    T['ash'] = noise((70, 68, 66), 14, 792, (0.2, (120, 116, 110)))
+    gu = noise((196, 98, 110), 14, 793)
+    for y in range(16):
+        for x in range(16):
+            if ((x - 8) ** 2 + (y % 6 - 3) ** 2 * 3) % 11 < 2:
+                gu.putpixel((x, y), (130, 40, 52, 255))
+    T['guts'] = gu
+    T['stitches'] = noise((150, 140, 120), 10, 794)
+    st = T['stitches']
+    for y in range(16):
+        st.putpixel((8, y), (40, 30, 24, 255))
+        if y % 3 == 0:
+            st.putpixel((7, y), (40, 30, 24, 255))
+            st.putpixel((9, y), (40, 30, 24, 255))
+    rc = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if 6.6 < d < 7.6 or 4.2 < d < 4.9 or (d < 4.2 and (x == 7 or x == 8 or y == 7 or y == 8) and d > 1.2):
+                rc.putpixel((x, y), (176, 70, 236, 255))
+            elif 4.9 <= d <= 6.6 and (x + y * 3) % 5 == 0:
+                rc.putpixel((x, y), (120, 40, 170, 255))
+    T['rune_circle'] = rc
     sk8 = noise((226, 220, 196), 8, 720)
     art(sk8, 0, 0, ['WWWWWWWW', 'WWWWWWWW', 'WWWWWWWW', 'W..WW..W', 'W..WW..W', 'WWW..WWW', 'WSkSkSkW', '.WWWWWW.'],
         {'W': (232, 227, 204, 255), 'S': (196, 190, 164, 255), '.': (28, 22, 22, 255), 'k': (82, 70, 62, 255)})

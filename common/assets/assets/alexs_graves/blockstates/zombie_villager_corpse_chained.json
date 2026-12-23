@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "alexs_graves:block/corpse/zombie_villager_corpse_chained"
+  },
+  "facing=east": {
+   "model": "alexs_graves:block/corpse/zombie_villager_corpse_chained",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "alexs_graves:block/corpse/zombie_villager_corpse_chained",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "alexs_graves:block/corpse/zombie_villager_corpse_chained",
+   "y": 270
+  }
+ }
+}

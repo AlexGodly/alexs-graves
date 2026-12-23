@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/prisoner_on_rack",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    -0.27,
+    0.54,
+    0
+   ],
+   "scale": [
+    0.379,
+    0.379,
+    0.379
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.39,
+    0
+   ],
+   "scale": [
+    0.389,
+    0.389,
+    0.389
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.72,
+    0
+   ],
+   "scale": [
+    0.722,
+    0.722,
+    0.722
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.16,
+    2.44,
+    0
+   ],
+   "scale": [
+    0.224,
+    0.224,
+    0.224
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.16,
+    2.44,
+    0
+   ],
+   "scale": [
+    0.224,
+    0.224,
+    0.224
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.2,
+    0.28,
+    0
+   ],
+   "scale": [
+    0.278,
+    0.278,
+    0.278
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    -0.2,
+    0.28,
+    0
+   ],
+   "scale": [
+    0.278,
+    0.278,
+    0.278
+   ]
+  }
+ }
+}

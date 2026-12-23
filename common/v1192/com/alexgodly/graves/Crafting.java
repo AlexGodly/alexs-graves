@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -50,7 +49,7 @@ public final class Crafting {
                         ? Ingredient.of(Items.STONE, Items.STONE_BRICKS, Items.DEEPSLATE_BRICKS, Items.POLISHED_BLACKSTONE_BRICKS, Items.SANDSTONE,
                                 Items.QUARTZ_BLOCK, Items.MUD_BRICKS, Items.END_STONE_BRICKS, Items.PURPUR_BLOCK)
                         : Ingredient.of(net.minecraft.tags.ItemTags.PLANKS);
-                Ingredient core = Ingredient.of(BuiltInRegistries.ITEM.get(new ResourceLocation(CoffinStyles.CORE[i])));
+                Ingredient core = Ingredient.of(net.minecraft.core.Registry.ITEM.get(new ResourceLocation(CoffinStyles.CORE[i])));
                 out.add(new Entry(new ResourceLocation(Graves.MODID, "material/" + CoffinStyles.KEYS[i]),
                         List.of(ring, ring, ring, ring, core, ring, ring, ring, ring), new ItemStack(Graves.COFFIN_ITEMS.get(i).get())));
             }
@@ -80,7 +79,7 @@ public final class Crafting {
         if (h instanceof net.minecraft.world.item.crafting.ShapelessRecipe sl) {
             NonNullList<Ingredient> ing = sl.getIngredients();
             for (int i = 0; i < Math.min(9, ing.size()); i++) grid.set(i, ing.get(i));
-            return new Entry(h.getId(), grid, sl.getResultItem(reg).copy());
+            return new Entry(h.getId(), grid, sl.getResultItem().copy());
         }
         if (!(h instanceof ShapedRecipe r)) return null;
         NonNullList<Ingredient> ing = r.getIngredients();
@@ -89,7 +88,7 @@ public final class Crafting {
                 grid.set(y * 3 + x, ing.get(y * r.getWidth() + x));
             }
         }
-        return new Entry(h.getId(), grid, r.getResultItem(reg).copy());
+        return new Entry(h.getId(), grid, r.getResultItem().copy());
     }
 
     public static Entry find(RecipeManager rm, net.minecraft.core.RegistryAccess reg, ResourceLocation id) {

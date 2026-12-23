@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -53,7 +52,7 @@ public final class GraveRecord {
         return items.size();
     }
 
-    public CompoundTag save(HolderLookup.Provider reg, boolean withItems) {
+    public CompoundTag save(Object reg, boolean withItems) {
         CompoundTag t = new CompoundTag();
         t.putInt("id", id);
         if (owner != null) t.putUUID("owner", owner);
@@ -87,7 +86,7 @@ public final class GraveRecord {
         return t;
     }
 
-    public static GraveRecord load(CompoundTag t, HolderLookup.Provider reg) {
+    public static GraveRecord load(CompoundTag t, Object reg) {
         GraveRecord g = new GraveRecord();
         g.id = t.getInt("id");
         if (t.hasUUID("owner")) g.owner = t.getUUID("owner");

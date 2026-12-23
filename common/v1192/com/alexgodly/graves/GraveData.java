@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -58,7 +57,7 @@ public final class GraveData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag) {
-        HolderLookup.Provider reg = null;
+        Object reg = null;
         tag.putInt("next", nextId);
         ListTag list = new ListTag();
         for (GraveRecord g : graves.values()) {
@@ -78,7 +77,7 @@ public final class GraveData extends SavedData {
         return tag;
     }
 
-    private static GraveData load(CompoundTag tag, HolderLookup.Provider reg) {
+    private static GraveData load(CompoundTag tag, Object reg) {
         GraveData d = new GraveData();
         d.nextId = Math.max(1, tag.getInt("next"));
         ListTag list = tag.getList("graves", Tag.TAG_COMPOUND);

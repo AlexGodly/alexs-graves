@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -38,7 +37,6 @@ public class HButton extends AbstractButton {
     }
 
     public HButton tip(String t) {
-        setTooltip(Tooltip.create(Component.literal(t)));
         return this;
     }
 

@@ -16,7 +16,7 @@ import com.alexgodly.graves.Graves;
 import com.alexgodly.graves.MaterialCoffins;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -113,7 +113,7 @@ public class MaterialCoffinRenderer implements BlockEntityRenderer<CoffinBlockEn
         VertexConsumer vc = buffers.getBuffer(Sheets.cutoutBlockSheet());
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(-(facing.toYRot() + 180f)));
+        ps.mulPose(Vector3f.YP.rotationDegrees(-(facing.toYRot() + 180f)));
         ps.translate(-0.5, 0, -0.5);
         for (Face f : faces) {
             TextureAtlasSprite sprite;
@@ -132,9 +132,9 @@ public class MaterialCoffinRenderer implements BlockEntityRenderer<CoffinBlockEn
                 ps.pushPose();
                 ps.translate(f.origin[0], f.origin[1], f.origin[2]);
                 ps.mulPose(switch (f.axis) {
-                    case 'x' -> Axis.XP.rotationDegrees(f.angle);
-                    case 'y' -> Axis.YP.rotationDegrees(f.angle);
-                    default -> Axis.ZP.rotationDegrees(f.angle);
+                    case 'x' -> Vector3f.XP.rotationDegrees(f.angle);
+                    case 'y' -> Vector3f.YP.rotationDegrees(f.angle);
+                    default -> Vector3f.ZP.rotationDegrees(f.angle);
                 });
                 ps.translate(-f.origin[0], -f.origin[1], -f.origin[2]);
             }

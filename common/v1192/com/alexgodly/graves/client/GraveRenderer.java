@@ -6,7 +6,7 @@ import com.alexgodly.graves.GraveBlock;
 import com.alexgodly.graves.GraveBlockEntity;
 import com.alexgodly.graves.GraveStyles;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
+import com.mojang.math.Matrix4f;
 
 /** Draws the owner's head on the grave and their name above it. */
 public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
@@ -48,7 +48,7 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
 
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(-(f.toYRot() + 180f)));
+        ps.mulPose(Vector3f.YP.rotationDegrees(-(f.toYRot() + 180f)));
         ps.translate(-0.5, 0, -0.5);
         if (be.corpse && be.profile != null) {
             renderBody(be, ps, buffers, light);
@@ -80,7 +80,7 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         float k = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.corpseSize))].scale;
         ps.pushPose();
         ps.translate(0.5, 0.25 * k, 0.12);
-        ps.mulPose(Axis.XP.rotationDegrees(90f));
+        ps.mulPose(Vector3f.XP.rotationDegrees(90f));
         // full player size: the model is 2 blocks tall at scale 1
         ps.scale(-k, -k, k);
         Skins.render(model, ps, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,

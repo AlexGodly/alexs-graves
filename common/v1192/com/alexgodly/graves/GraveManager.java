@@ -8,8 +8,6 @@ import java.util.UUID;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -69,7 +67,7 @@ public final class GraveManager {
                 inv.setItem(i, ItemStack.EMPTY); // curse of vanishing
                 continue;
             }
-            if (cfg.itemsNeverInGraves.contains(BuiltInRegistries.ITEM.getKey(s.getItem()).toString())) continue;
+            if (cfg.itemsNeverInGraves.contains(net.minecraft.core.Registry.ITEM.getKey(s.getItem()).toString())) continue;
             g.items.add(new GraveRecord.Entry("inv:" + i, s.copy()));
             inv.setItem(i, ItemStack.EMPTY);
         }
@@ -202,7 +200,7 @@ public final class GraveManager {
         BlockState b = level.getBlockState(below);
         if (b.isAir() || b.canBeReplaced() || level.getFluidState(below).is(net.minecraft.tags.FluidTags.LAVA)) {
             ResourceLocation id = ResourceLocation.tryParse(GravesConfig.get().supportBlock);
-            net.minecraft.world.level.block.Block block = id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
+            net.minecraft.world.level.block.Block block = id == null ? null : net.minecraft.core.Registry.BLOCK.getOptional(id).orElse(null);
             if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) block = net.minecraft.world.level.block.Blocks.COBBLESTONE;
             level.setBlock(below, block.defaultBlockState(), 3);
         }
@@ -473,7 +471,7 @@ public final class GraveManager {
 
     public static ServerLevel level(MinecraftServer server, String dim) {
         ResourceLocation id = ResourceLocation.tryParse(dim);
-        return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+        return id == null ? null : server.getLevel(ResourceKey.create(net.minecraft.core.Registry.DIMENSION_REGISTRY, id));
     }
 
     public static void tell(MinecraftServer server, UUID who, Component msg) {

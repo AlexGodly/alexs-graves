@@ -21,7 +21,6 @@ import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -178,7 +177,7 @@ public class GravesMenuScreen extends Screen {
     private static String category(ItemStack stack) {
         if (stack.getItem() instanceof Themed t) return t.category();
         if (stack.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof com.alexgodly.graves.SkinCorpseBlock) return Themed.CORPSE;
-        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        String id = net.minecraft.core.Registry.ITEM.getKey(stack.getItem()).getPath();
         if (id.contains("corpse")) return Themed.CORPSE;
         if (id.contains("coffin") || id.contains("casket") || id.contains("sarcophagus")) return Themed.COFFIN;
         if (id.contains("decor")) return Themed.DECOR;
@@ -188,7 +187,7 @@ public class GravesMenuScreen extends Screen {
     /** The key a favourite is saved under: the style key for styled items, the item id for everything else. */
     private static String favKey(ItemStack stack) {
         if (stack.getItem() instanceof Themed t) return t.key();
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return net.minecraft.core.Registry.ITEM.getKey(stack.getItem()).getPath();
     }
 
     private static boolean matchesRecipe(Crafting.Entry e, String q) {

@@ -3,7 +3,7 @@ package com.alexgodly.graves.client;
 import com.alexgodly.graves.SkinCorpseBlock;
 import com.alexgodly.graves.SkinCorpseBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -100,7 +100,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             Direction mf = be.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
             ps.pushPose();
             ps.translate(0.5, 0, 0.5);
-            ps.mulPose(Axis.YP.rotationDegrees(-(mf.toYRot() + 180f)));
+            ps.mulPose(Vector3f.YP.rotationDegrees(-(mf.toYRot() + 180f)));
             float mk = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.size))].scale;
             drawMob(mob, be.getBlockState().getValue(SkinCorpseBlock.BABY), mk, ps, buffers, light);
             ps.popPose();
@@ -113,7 +113,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         Direction f = be.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(-(f.toYRot() + 180f)));
+        ps.mulPose(Vector3f.YP.rotationDegrees(-(f.toYRot() + 180f)));
         float k = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.size))].scale;
         boolean baby = be.getBlockState().getValue(SkinCorpseBlock.BABY);
         if (baby) k *= 0.55f;
@@ -165,7 +165,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             case 0, 1 -> {
                 boolean up = pose == 0;
                 ps.translate(0, 0.25, up ? 0.5 : -0.5);
-                ps.mulPose(Axis.XP.rotationDegrees(up ? 90f : -90f));
+                ps.mulPose(Vector3f.XP.rotationDegrees(up ? 90f : -90f));
                 // full player size, the same as the craftable player corpses
                 ps.scale(-1f, -1f, 1f);
                 model.rightArm.zRot = 0.08f;
@@ -210,7 +210,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
             case 6 -> {
                 // Slumped against the wall: sitting, leaning to one side, head on the chest, arms limp.
                 ps.translate(0, 0, 0.2);
-                ps.mulPose(Axis.ZP.rotationDegrees(12f));
+                ps.mulPose(Vector3f.ZP.rotationDegrees(12f));
                 ps.scale(-0.95f, -0.95f, 0.95f);
                 ps.translate(0, -1.501 + 0.62, 0);
                 model.rightLeg.xRot = model.leftLeg.xRot = -1.4137f;

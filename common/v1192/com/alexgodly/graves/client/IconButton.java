@@ -2,7 +2,6 @@ package com.alexgodly.graves.client;
 
 import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +16,6 @@ public class IconButton extends AbstractButton {
         super(x, y, 20, 20, name);
         this.icon = icon;
         this.press = press;
-        setTooltip(Tooltip.create(name));
     }
 
     @Override

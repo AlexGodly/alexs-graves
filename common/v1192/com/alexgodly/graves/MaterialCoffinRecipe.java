@@ -2,7 +2,6 @@ package com.alexgodly.graves;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
@@ -16,8 +15,8 @@ import net.minecraft.world.level.block.Block;
  * chest = coffin (sarcophagus for stone), trapped chest = casket, barrel = small coffin, ladder = standing coffin.
  */
 public class MaterialCoffinRecipe extends CustomRecipe {
-    public MaterialCoffinRecipe(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public MaterialCoffinRecipe(ResourceLocation id) {
+        super(id);
     }
 
     private static int find(CraftingContainer in) {
@@ -38,7 +37,7 @@ public class MaterialCoffinRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingContainer in, RegistryAccess reg) {
+    public ItemStack assemble(CraftingContainer in) {
         int c = find(in);
         if (c < 0) return ItemStack.EMPTY;
         return MaterialCoffins.make(c, ((BlockItem) in.getItem(0).getItem()).getBlock());

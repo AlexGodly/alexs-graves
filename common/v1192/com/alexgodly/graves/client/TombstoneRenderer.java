@@ -4,7 +4,7 @@ import com.alexgodly.graves.GraveStyles;
 import com.alexgodly.graves.StyleBlock;
 import com.alexgodly.graves.TombstoneBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -47,10 +47,10 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
 
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(-(f.toYRot() + 180f)));
+        ps.mulPose(Vector3f.YP.rotationDegrees(-(f.toYRot() + 180f)));
         ps.translate(-0.5, 0, -0.5);
         ps.translate((p[0] + p[2]) / 32f, (p[1] + p[3]) / 32f, p[4] / 16f - 0.004f);
-        ps.mulPose(Axis.YP.rotationDegrees(180f));
+        ps.mulPose(Vector3f.YP.rotationDegrees(180f));
         ps.scale(k, -k, k);
         int textLight = be.glow ? 0xF000F0 : light;
         for (int i = 0; i < n; i++) {

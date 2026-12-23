@@ -11,7 +11,6 @@ import com.alexgodly.graves.net.Payloads;
 import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -85,7 +84,6 @@ public class GravesSettingsScreen extends Screen {
         e.setTextColor(Theme.BONE);
         e.setFilter(s -> s.matches("\\d{0,6}"));
         e.setValue(Integer.toString(value));
-        e.setTooltip(Tooltip.create(Component.literal(tip)));
         add(e, cursor + 5);
         fields.add(e);
         apply.add(() -> set.accept(e.getValue().isEmpty() ? 0 : Integer.parseInt(e.getValue())));
@@ -99,7 +97,6 @@ public class GravesSettingsScreen extends Screen {
         e.setTextColor(Theme.BONE);
         e.setMaxLength(4000);
         e.setValue(String.join(", ", value));
-        e.setTooltip(Tooltip.create(Component.literal(tip)));
         add(e, cursor + 5);
         fields.add(e);
         apply.add(() -> {

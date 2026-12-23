@@ -1,8 +1,6 @@
 package com.alexgodly.graves;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Coffins made of any wood or stone block, vanilla or modded. They draw themselves with that block's textures. */
 public final class MaterialCoffins {
-    private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, new ResourceLocation("c", "ores"));
+    private static final TagKey<Block> ORES = TagKey.create(net.minecraft.core.Registry.BLOCK_REGISTRY, new ResourceLocation("c", "ores"));
 
     private MaterialCoffins() {}
 
@@ -43,8 +41,8 @@ public final class MaterialCoffins {
     public static Block block(String material, int coffin) {
         if (material != null && !material.isEmpty()) {
             ResourceLocation rl = ResourceLocation.tryParse(material);
-            if (rl != null && BuiltInRegistries.BLOCK.containsKey(rl)) {
-                Block b = BuiltInRegistries.BLOCK.get(rl);
+            if (rl != null && net.minecraft.core.Registry.BLOCK.containsKey(rl)) {
+                Block b = net.minecraft.core.Registry.BLOCK.get(rl);
                 if (b != Blocks.AIR) return b;
             }
         }
@@ -56,7 +54,7 @@ public final class MaterialCoffins {
         if (b == null || b == Blocks.AIR || b instanceof EntityBlock) return false;
         GravesConfig c = GravesConfig.get();
         if (!c.materialCoffins) return false;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(b);
+        ResourceLocation id = net.minecraft.core.Registry.BLOCK.getKey(b);
         if (id.getNamespace().equals(Graves.MODID) || c.materialCoffinBlacklist.contains(id.toString())) return false;
         BlockState s = b.defaultBlockState();
         if (s.getRenderShape() != RenderShape.MODEL || !s.canOcclude() || s.is(ORES)) return false;
@@ -93,7 +91,7 @@ public final class MaterialCoffins {
     public static ItemStack make(int coffin, Block material) {
         ItemStack out = new ItemStack(Graves.COFFIN_ITEMS.get(coffin).get());
         CompoundTag t = new CompoundTag();
-        t.putString("material", BuiltInRegistries.BLOCK.getKey(material).toString());
+        t.putString("material", net.minecraft.core.Registry.BLOCK.getKey(material).toString());
         out.getOrCreateTag().put("BlockEntityTag", t);
         return out;
     }

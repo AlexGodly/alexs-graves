@@ -9,7 +9,6 @@ import com.alexgodly.graves.SealedGraveItem;
 import com.alexgodly.graves.GraveStyles;
 import com.alexgodly.graves.StyleBlock;
 import com.alexgodly.graves.StyleItem;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -22,7 +21,6 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -36,53 +34,53 @@ public class GravesFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Graves.init(FabricLoader.getInstance().getConfigDir());
-        Block block = Registry.register(BuiltInRegistries.BLOCK, id("grave"), new GraveBlock(BlockBehaviour.Properties.of(Material.HEAVY_METAL, MaterialColor.STONE)
+        Block block = Registry.register(net.minecraft.core.Registry.BLOCK, id("grave"), new GraveBlock(BlockBehaviour.Properties.of(Material.HEAVY_METAL, MaterialColor.STONE)
                 .strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
                 .sound(SoundType.STONE)
                 .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
-        BlockEntityType<GraveBlockEntity> be = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("grave"),
+        BlockEntityType<GraveBlockEntity> be = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("grave"),
                 BlockEntityType.Builder.of(GraveBlockEntity::new, block).build(null));
-        Item sealed = Registry.register(BuiltInRegistries.ITEM, id("sealed_grave"), new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
+        Item sealed = Registry.register(net.minecraft.core.Registry.ITEM, id("sealed_grave"), new SealedGraveItem(new Item.Properties().stacksTo(1).fireResistant()));
         Graves.GRAVE_BLOCK = () -> block;
         Graves.GRAVE_BE = () -> be;
         Graves.SEALED_GRAVE = () -> sealed;
         for (int i = 0; i < GraveStyles.COUNT; i++) {
             final int light = GraveStyles.LIGHT[i];
-            StyleBlock sb = Registry.register(BuiltInRegistries.BLOCK, id(GraveStyles.KEYS[i]), new StyleBlock(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).strength(1.5F, 6.0F).noOcclusion().sound(SoundType.STONE).lightLevel(s -> light), i));
-            Item si = Registry.register(BuiltInRegistries.ITEM, id(GraveStyles.KEYS[i]), new StyleItem(sb, new Item.Properties()));
+            StyleBlock sb = Registry.register(net.minecraft.core.Registry.BLOCK, id(GraveStyles.KEYS[i]), new StyleBlock(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).strength(1.5F, 6.0F).noOcclusion().sound(SoundType.STONE).lightLevel(s -> light), i));
+            Item si = Registry.register(net.minecraft.core.Registry.ITEM, id(GraveStyles.KEYS[i]), new StyleItem(sb, new Item.Properties()));
             Graves.STYLE_BLOCKS.add(() -> sb);
             Graves.STYLE_ITEMS.add(() -> si);
         }
-        BlockEntityType<com.alexgodly.graves.TombstoneBlockEntity> tbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("tombstone"),
+        BlockEntityType<com.alexgodly.graves.TombstoneBlockEntity> tbe = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("tombstone"),
                 BlockEntityType.Builder.of(com.alexgodly.graves.TombstoneBlockEntity::new,
                         Graves.STYLE_BLOCKS.stream().map(java.util.function.Supplier::get).toArray(Block[]::new)).build(null));
         Graves.TOMBSTONE_BE = () -> tbe;
-        Item rg = Registry.register(BuiltInRegistries.ITEM, id("random_grave"), Graves.newRandomGrave());
+        Item rg = Registry.register(net.minecraft.core.Registry.ITEM, id("random_grave"), Graves.newRandomGrave());
         Graves.RANDOM_GRAVE = () -> rg;
         for (int i = 0; i < com.alexgodly.graves.CorpseStyles.COUNT; i++) {
             final int light = com.alexgodly.graves.CorpseStyles.LIGHT[i];
-            com.alexgodly.graves.CorpseBlock cb = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.CorpseStyles.KEYS[i]),
+            com.alexgodly.graves.CorpseBlock cb = Registry.register(net.minecraft.core.Registry.BLOCK, id(com.alexgodly.graves.CorpseStyles.KEYS[i]),
                     new com.alexgodly.graves.CorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOL).lightLevel(s -> light), i));
-            Item ci = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.CorpseStyles.KEYS[i]), new com.alexgodly.graves.CorpseItem(cb, new Item.Properties()));
+            Item ci = Registry.register(net.minecraft.core.Registry.ITEM, id(com.alexgodly.graves.CorpseStyles.KEYS[i]), new com.alexgodly.graves.CorpseItem(cb, new Item.Properties()));
             Graves.CORPSE_BLOCKS.add(() -> cb);
             Graves.CORPSE_ITEMS.add(() -> ci);
         }
         java.util.List<Block> skinBlocks = new java.util.ArrayList<>();
         for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
             String key = "skin_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
-            com.alexgodly.graves.SkinCorpseBlock sb = Registry.register(BuiltInRegistries.BLOCK, id(key),
+            com.alexgodly.graves.SkinCorpseBlock sb = Registry.register(net.minecraft.core.Registry.BLOCK, id(key),
                     new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOL), i));
-            Item si = Registry.register(BuiltInRegistries.ITEM, id(key), new com.alexgodly.graves.SkinCorpseItem(sb, new Item.Properties()));
+            Item si = Registry.register(net.minecraft.core.Registry.ITEM, id(key), new com.alexgodly.graves.SkinCorpseItem(sb, new Item.Properties()));
             skinBlocks.add(sb);
             Graves.SKIN_CORPSE_BLOCKS.add(() -> sb);
             Graves.SKIN_CORPSE_ITEMS.add(() -> si);
             String akey = "alex_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
-            com.alexgodly.graves.SkinCorpseBlock ab = Registry.register(BuiltInRegistries.BLOCK, id(akey),
+            com.alexgodly.graves.SkinCorpseBlock ab = Registry.register(net.minecraft.core.Registry.BLOCK, id(akey),
                     new com.alexgodly.graves.SkinCorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOL), i, true));
-            Item ai = Registry.register(BuiltInRegistries.ITEM, id(akey), new com.alexgodly.graves.SkinCorpseItem(ab, new Item.Properties()));
+            Item ai = Registry.register(net.minecraft.core.Registry.ITEM, id(akey), new com.alexgodly.graves.SkinCorpseItem(ab, new Item.Properties()));
             skinBlocks.add(ab);
             Graves.ALEX_CORPSE_BLOCKS.add(() -> ab);
             Graves.ALEX_CORPSE_ITEMS.add(() -> ai);
@@ -91,44 +89,43 @@ public class GravesFabric implements ModInitializer {
             if (com.alexgodly.graves.MobCorpseBlock.MOBS[m].equals("bogged")) continue;   // no bogged in 1.20.1
             for (int i = 0; i < com.alexgodly.graves.SkinCorpseBlock.POSES.length; i++) {
                 String key = com.alexgodly.graves.MobCorpseBlock.MOBS[m] + "_corpse_" + com.alexgodly.graves.SkinCorpseBlock.POSES[i];
-                com.alexgodly.graves.MobCorpseBlock mb = Registry.register(BuiltInRegistries.BLOCK, id(key),
+                com.alexgodly.graves.MobCorpseBlock mb = Registry.register(net.minecraft.core.Registry.BLOCK, id(key),
                         new com.alexgodly.graves.MobCorpseBlock(BlockBehaviour.Properties.of(Material.WOOL, MaterialColor.WOOL).strength(1.0F, 3.0F)
                                 .noOcclusion().sound(m < 4 ? SoundType.BONE_BLOCK : SoundType.WOOL), i, m));
-                Item mi = Registry.register(BuiltInRegistries.ITEM, id(key), new com.alexgodly.graves.MobCorpseItem(mb, new Item.Properties()));
+                Item mi = Registry.register(net.minecraft.core.Registry.ITEM, id(key), new com.alexgodly.graves.MobCorpseItem(mb, new Item.Properties()));
                 skinBlocks.add(mb);
                 Graves.MOB_CORPSE_BLOCKS.add(() -> mb);
                 Graves.MOB_CORPSE_ITEMS.add(() -> mi);
             }
         }
-        BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity> sbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("skin_corpse"),
+        BlockEntityType<com.alexgodly.graves.SkinCorpseBlockEntity> sbe = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("skin_corpse"),
                 BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build(null));
         Graves.SKIN_CORPSE_BE = () -> sbe;
-        net.minecraft.world.inventory.MenuType<com.alexgodly.graves.BigCoffinMenu> bigMenu = Registry.register(BuiltInRegistries.MENU, id("big_coffin"),
+        net.minecraft.world.inventory.MenuType<com.alexgodly.graves.BigCoffinMenu> bigMenu = Registry.register(net.minecraft.core.Registry.MENU, id("big_coffin"),
                 new net.minecraft.world.inventory.MenuType<>(com.alexgodly.graves.BigCoffinMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
         Graves.BIG_COFFIN_MENU = () -> bigMenu;
         java.util.List<Block> coffinBlocks = new java.util.ArrayList<>();
         for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
             final int light = com.alexgodly.graves.CoffinStyles.LIGHT[i];
-            com.alexgodly.graves.CoffinBlock cb = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.CoffinStyles.KEYS[i]),
+            com.alexgodly.graves.CoffinBlock cb = Registry.register(net.minecraft.core.Registry.BLOCK, id(com.alexgodly.graves.CoffinStyles.KEYS[i]),
                     new com.alexgodly.graves.CoffinBlock(BlockBehaviour.Properties.of(Material.WOOD, MaterialColor.WOOD).strength(2.0F, 3.0F)
                             .noOcclusion().sound(SoundType.WOOD).lightLevel(s -> light), i));
-            Item ci = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.CoffinStyles.KEYS[i]), new com.alexgodly.graves.CoffinItem(cb, new Item.Properties()));
+            Item ci = Registry.register(net.minecraft.core.Registry.ITEM, id(com.alexgodly.graves.CoffinStyles.KEYS[i]), new com.alexgodly.graves.CoffinItem(cb, new Item.Properties()));
             coffinBlocks.add(cb);
             Graves.COFFIN_BLOCKS.add(() -> cb);
             Graves.COFFIN_ITEMS.add(() -> ci);
         }
-        BlockEntityType<com.alexgodly.graves.CoffinBlockEntity> cbe = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("coffin"),
+        BlockEntityType<com.alexgodly.graves.CoffinBlockEntity> cbe = Registry.register(net.minecraft.core.Registry.BLOCK_ENTITY_TYPE, id("coffin"),
                 BlockEntityType.Builder.of(com.alexgodly.graves.CoffinBlockEntity::new, coffinBlocks.toArray(new Block[0])).build(null));
         Graves.COFFIN_BE = () -> cbe;
         net.minecraft.world.item.crafting.RecipeSerializer<com.alexgodly.graves.MaterialCoffinRecipe> mcr = Registry.register(
-                BuiltInRegistries.RECIPE_SERIALIZER, id("material_coffin"), Graves.newMaterialCoffinSerializer());
+                net.minecraft.core.Registry.RECIPE_SERIALIZER, id("material_coffin"), Graves.newMaterialCoffinSerializer());
         Graves.MATERIAL_COFFIN_RECIPE = () -> mcr;
-        Item rcof = Registry.register(BuiltInRegistries.ITEM, id("random_coffin"), Graves.newRandomCoffin());
+        Item rcof = Registry.register(net.minecraft.core.Registry.ITEM, id("random_coffin"), Graves.newRandomCoffin());
         Graves.RANDOM_COFFIN = () -> rcof;
-        FabricItemGroup.builder(id("coffins"))
-                .title(Component.translatable("itemGroup.alexs_graves.coffins"))
+        net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder.create(id("coffins"))
                 .icon(() -> new ItemStack(Graves.COFFIN_ITEMS.get(0).get()))
-                .displayItems((params, out) -> {
+                .appendItems(list -> { TabOut out = new TabOut(list);
                     out.accept(Graves.RANDOM_COFFIN.get());
                     for (var s : Graves.COFFIN_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
@@ -140,30 +137,28 @@ public class GravesFabric implements ModInitializer {
             BlockBehaviour.Properties dp = BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).strength(1.0F, 3.0F)
                     .noOcclusion().sound(SoundType.STONE).lightLevel(s -> light);
             if (!com.alexgodly.graves.DecorStyles.SOLID[i]) dp = dp.noCollission();
-            com.alexgodly.graves.DecorBlock db = Registry.register(BuiltInRegistries.BLOCK, id(com.alexgodly.graves.DecorStyles.KEYS[i]),
+            com.alexgodly.graves.DecorBlock db = Registry.register(net.minecraft.core.Registry.BLOCK, id(com.alexgodly.graves.DecorStyles.KEYS[i]),
                     new com.alexgodly.graves.DecorBlock(dp, i));
-            Item di = Registry.register(BuiltInRegistries.ITEM, id(com.alexgodly.graves.DecorStyles.KEYS[i]), new com.alexgodly.graves.DecorItem(db, new Item.Properties()));
+            Item di = Registry.register(net.minecraft.core.Registry.ITEM, id(com.alexgodly.graves.DecorStyles.KEYS[i]), new com.alexgodly.graves.DecorItem(db, new Item.Properties()));
             Graves.DECOR_BLOCKS.add(() -> db);
             Graves.DECOR_ITEMS.add(() -> di);
         }
-        Item rdec = Registry.register(BuiltInRegistries.ITEM, id("random_decor"), Graves.newRandomDecor());
+        Item rdec = Registry.register(net.minecraft.core.Registry.ITEM, id("random_decor"), Graves.newRandomDecor());
         Graves.RANDOM_DECOR = () -> rdec;
-        FabricItemGroup.builder(id("decor"))
-                .title(Component.translatable("itemGroup.alexs_graves.decor"))
+        net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder.create(id("decor"))
                 .icon(() -> new ItemStack(Graves.DECOR_ITEMS.get(0).get()))
-                .displayItems((params, out) -> {
+                .appendItems(list -> { TabOut out = new TabOut(list);
                     out.accept(Graves.RANDOM_DECOR.get());
                     for (var s : Graves.DECOR_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());
                     }
                 })
                 .build();
-        Item rc = Registry.register(BuiltInRegistries.ITEM, id("random_corpse"), Graves.newRandomCorpse());
+        Item rc = Registry.register(net.minecraft.core.Registry.ITEM, id("random_corpse"), Graves.newRandomCorpse());
         Graves.RANDOM_CORPSE = () -> rc;
-        FabricItemGroup.builder(id("corpses"))
-                .title(Component.translatable("itemGroup.alexs_graves.corpses"))
+        net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder.create(id("corpses"))
                 .icon(() -> new ItemStack(Graves.CORPSE_ITEMS.get(0).get()))
-                .displayItems((params, out) -> {
+                .appendItems(list -> { TabOut out = new TabOut(list);
                     out.accept(Graves.RANDOM_CORPSE.get());
                     for (int i = 0; i < Graves.SKIN_CORPSE_ITEMS.size(); i++) {
                         out.accept(Graves.SKIN_CORPSE_ITEMS.get(i).get());
@@ -181,10 +176,9 @@ public class GravesFabric implements ModInitializer {
                     }
                 })
                 .build();
-        FabricItemGroup.builder(id("main"))
-                .title(Component.translatable("itemGroup.alexs_graves"))
+        net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder.create(id("main"))
                 .icon(() -> new ItemStack(Graves.STYLE_ITEMS.get(1).get()))
-                .displayItems((params, out) -> {
+                .appendItems(list -> { TabOut out = new TabOut(list);
                     out.accept(Graves.RANDOM_GRAVE.get());
                     for (int i = 0; i < Graves.STYLE_ITEMS.size(); i++) {
                         if (com.alexgodly.graves.StylePicker.allowed(i)) out.accept(Graves.STYLE_ITEMS.get(i).get());
@@ -206,5 +200,10 @@ public class GravesFabric implements ModInitializer {
 
     private static ResourceLocation id(String path) {
         return new ResourceLocation(Graves.MODID, path);
+    }
+
+    private record TabOut(java.util.List<ItemStack> list) {
+        void accept(net.minecraft.world.level.ItemLike i) { list.add(new ItemStack(i)); }
+        void accept(ItemStack s) { list.add(s); }
     }
 }

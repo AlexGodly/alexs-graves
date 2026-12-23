@@ -92,11 +92,11 @@ public class PosedModel extends Model<PosedModel.Pose> {
             }
         }
         if (p.baby()) head.xScale = head.yScale = head.zScale = 1.45f;
-        head.setVisible((p.hide() & 1) == 0);
-        rightArm.setVisible((p.hide() & 2) == 0);
-        leftArm.setVisible((p.hide() & 4) == 0);
-        rightLeg.setVisible(leftLeg.visible = (p.hide() & 8) == 0);
-        body.setVisible((p.hide() & 16) == 0);
+        head.visible = (p.hide() & 1) == 0;
+        rightArm.visible = (p.hide() & 2) == 0;
+        leftArm.visible = (p.hide() & 4) == 0;
+        rightLeg.visible = leftLeg.visible = (p.hide() & 8) == 0;
+        body.visible = (p.hide() & 16) == 0;
     }
 
     /** The whole-body placement for each pose (the part angles are in setupAnim). */

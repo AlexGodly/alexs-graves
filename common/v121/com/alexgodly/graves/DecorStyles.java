@@ -13,7 +13,7 @@ public final class DecorStyles {
     /** false: you walk through it. */
     public static final boolean[] SOLID = {true, true, true, true, true, true, false, false, false, true, true, false, true, true, false, true, true, true, true, true, true, true, false, true, true, false, false, true, false, true, true, true, true, true, false, true, false, false, false, false, false, false, true, true, true, true, true};
     public static final double[][] SHAPE = {
-        {0, 0, 7.5, 16, 15.4, 8.5},
+        {0, 0, 7.46, 16, 15.4, 8.54},
         {0, 0, 6, 16, 16, 10},
         {3, 0, 3, 13, 16, 13},
         {3, 0, 3, 13, 16, 13},
@@ -40,7 +40,7 @@ public final class DecorStyles {
         {2, 0, 3, 14, 15, 13},
         {0.67, 0, 0.67, 15, 11, 15.83},
         {4.73, 0, 3.4, 11.27, 7, 10.77},
-        {3, 0, 3.68, 13, 16, 16},
+        {2.96, 0, 3.68, 13.02, 16, 16},
         {2.34, 0, 2.34, 13.66, 16, 13.66},
         {6, 0, 3.2, 10, 16, 13},
         {1, 0, 3.2, 15, 16, 13},

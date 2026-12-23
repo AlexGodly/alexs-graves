@@ -450,18 +450,19 @@ def extrude_model(model, depth=0.5, decal_depth=0.2):
                 edge_hi = [max(ub - 1 / k, ua), va, ub, vb]
                 strip = [ua, va, ub, min(va + 1 / k, vb)]
                 fs = {}
+                pair = ('n', 's') if ax == 2 else ('w', 'e')
+                other = pair[1] if f0 == pair[0] else pair[0]
+                fs[f0] = (t, uvf)                       # the side the picture was made to be seen from
+                if not decal:
+                    fs[other] = (t, uvb)                # the back shows the same pixels in the same places
                 if ax == 2:
                     box_a, box_b = (p1, q1, lo), (p2, q2, hi)
-                    fs['n'] = (t, uvf)
-                    fs['s'] = (t, uvb)
                     fs['w'] = (t, edge_hi if rev else edge_lo)
                     fs['e'] = (t, edge_lo if rev else edge_hi)
                 else:
                     box_a, box_b = (lo, q1, p1), (hi, q2, p2)
-                    fs['e'] = (t, uvf)
-                    fs['w'] = (t, uvb)
-                    fs['n'] = (t, edge_hi if not rev else edge_lo)
-                    fs['s'] = (t, edge_lo if not rev else edge_hi)
+                    fs['n'] = (t, edge_hi if rev else edge_lo)
+                    fs['s'] = (t, edge_lo if rev else edge_hi)
                 fs['u'] = (t, strip)
                 fs['d'] = (t, strip)
                 new = {'from': box_a, 'to': box_b, 'faces': {f: (tt, [round(v, 4) for v in u]) for f, (tt, u) in fs.items()},
@@ -471,3 +472,61 @@ def extrude_model(model, depth=0.5, decal_depth=0.2):
                 out.elements.append(new)
                 changed = True
     return out, changed
+
+
+# ---------------------------------------------------------------------------
+# Flicker: two faces in the same spot, facing the same way, fight over which one is drawn.
+_FACE_AXIS = {'u': (1, True), 'd': (1, False), 'n': (2, False), 's': (2, True), 'w': (0, False), 'e': (0, True)}
+
+
+def fix_flicker(model, eps=0.012):
+    """Moves one of every pair of overlapping, same-facing faces outward by a tiny step (inward if it would leave the
+    allowed space). Returns how many faces were moved."""
+    moved = 0
+    for _ in range(6):
+        changed = 0
+        planes = {}
+        for idx, el in enumerate(model.elements):
+            rot = repr(el.get('rot'))
+            for f in el['faces']:
+                ax, hi = _FACE_AXIS[f]
+                p = round((el['to'] if hi else el['from'])[ax], 3)
+                planes.setdefault((rot, f, p), []).append(idx)
+        for (rot, f, p), idxs in planes.items():
+            if len(idxs) < 2:
+                continue
+            ax, hi = _FACE_AXIS[f]
+            others = [k for k in range(3) if k != ax]
+            for j_pos in range(1, len(idxs)):
+                b = model.elements[idxs[j_pos]]
+                for i_pos in range(j_pos):
+                    a = model.elements[idxs[i_pos]]
+                    ov = 1.0
+                    for k in others:
+                        ov *= max(0.0, min(a['to'][k], b['to'][k]) - max(a['from'][k], b['from'][k]))
+                    if ov <= 0.01:
+                        continue
+                    fr, to = list(b['from']), list(b['to'])
+                    flat = abs(fr[ax] - to[ax]) < 1e-6
+                    step = eps * (1 + moved % 3)
+                    out = step if hi else -step
+                    if flat:
+                        if -16 <= fr[ax] + out <= 32:
+                            fr[ax] += out
+                            to[ax] += out
+                        else:
+                            fr[ax] -= out
+                            to[ax] -= out
+                    else:
+                        c = to if hi else fr
+                        if -16 <= c[ax] + out <= 32:
+                            c[ax] += out
+                        else:
+                            c[ax] -= out
+                    b['from'], b['to'] = tuple(fr), tuple(to)
+                    moved += 1
+                    changed += 1
+                    break
+        if not changed:
+            break
+    return moved

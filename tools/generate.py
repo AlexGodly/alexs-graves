@@ -20,7 +20,9 @@ FLAT = os.path.join(RES, 'resourcepacks', 'classic_flat')
 
 def write_model(cat, name, m, json_model=None):
     """Writes a block model in its 3D form; when that differs, the flat original goes into the classic flat pack."""
+    models.fix_flicker(m)
     e, changed = models.extrude_model(m)
+    models.fix_flicker(e)
     for el in e.elements:
         assert all(-16 <= a <= 32 for a in el['from'] + el['to']), (name, el['from'], el['to'])
     write(os.path.join(A, 'models', 'block', cat, name + '.json'), e.to_json())
@@ -262,6 +264,7 @@ def main():
             if s.get('material'):
                 main_t = models.tex_id(coffins.MAT_MAIN[s['material']])
                 trim_t = models.tex_id(coffins.MAT_TRIM[s['material']])
+                models.fix_flicker(m)
                 lines = []
                 for el in m.elements:
                     rot = el.get('rot')

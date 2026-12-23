@@ -23,7 +23,7 @@ neoForge {
 
 sourceSets {
     main {
-        java.srcDir '../common/v124'
+        java.srcDir '../common/v123'
         resources {
             srcDir '../common/assets'
             srcDir '../common/res26'

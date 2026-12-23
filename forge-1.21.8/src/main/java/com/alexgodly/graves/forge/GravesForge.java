@@ -69,7 +69,7 @@ public final class GravesForge {
             else if (key.equals(Registries.CREATIVE_MODE_TAB)) Content.tabs(r, CreativeModeTab::builder);
         });
         RegisterCommandsEvent.BUS.addListener(e -> GravesCommands.register(e.getDispatcher()));
-        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> GraveManager.tick(e.server()));
+        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> GraveManager.tick(e.getServer()));
         Payloads.toClient = (player, payload) -> CHANNEL.send(payload, PacketDistributor.PLAYER.with(player));
         if (FMLEnvironment.dist == Dist.CLIENT) GravesForgeClient.init(context);
     }

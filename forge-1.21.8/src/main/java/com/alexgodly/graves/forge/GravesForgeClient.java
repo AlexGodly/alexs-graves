@@ -42,17 +42,17 @@ final class GravesForgeClient {
     static void init(FMLJavaModLoadingContext context) {
         Payloads.toServer = payload -> GravesForge.CHANNEL.send(payload, PacketDistributor.SERVER.noArg());
         Graves.openTombstoneEditor = ClientNet::openTombstone;
-        net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers.BUS.addListener(e -> {
+        net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers.getBus(context.getModBusGroup()).addListener(e -> {
             e.registerBlockEntityRenderer(Graves.GRAVE_BE.get(), GraveRenderer::new);
             e.registerBlockEntityRenderer(Graves.TOMBSTONE_BE.get(), TombstoneRenderer::new);
             e.registerBlockEntityRenderer(Graves.SKIN_CORPSE_BE.get(), SkinCorpseRenderer::new);
         });
         net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(e ->
                 e.enqueueWork(() -> MenuScreens.register(Graves.BIG_COFFIN_MENU.get(), BigCoffinScreen::new)));
-        AddGuiOverlayLayersEvent.BUS.addListener(e -> e.getLayeredDraw().add(Content.id("coffin_rest"),
+        AddGuiOverlayLayersEvent.getBus(context.getModBusGroup()).addListener(e -> e.getLayeredDraw().add(Content.id("coffin_rest"),
                 (g, dt) -> CoffinRest.render(g, dt.getGameTimeDeltaPartialTick(false))));
         ScreenEvent.Init.Post.BUS.addListener(e -> CoffinRest.afterInit(e.getScreen()));
-        AddPackFindersEvent.BUS.addListener(e -> {
+        AddPackFindersEvent.getBus(context.getModBusGroup()).addListener(e -> {
             if (e.getPackType() != PackType.CLIENT_RESOURCES) return;
             var path = context.getContainer().getModInfo().getOwningFile().getFile().findResource("resourcepacks/classic_flat");
             PackLocationInfo info = new PackLocationInfo("alexs_graves:classic_flat", Component.literal("Alex's Graves: Classic Flat Models"),
@@ -61,7 +61,7 @@ final class GravesForgeClient {
                     new PackSelectionConfig(false, Pack.Position.TOP, false));
             if (pack != null) e.addRepositorySource(c -> c.accept(pack));
         });
-        RegisterKeyMappingsEvent.BUS.addListener(e -> e.register(ClientNet.MENU_KEY));
+        RegisterKeyMappingsEvent.getBus(context.getModBusGroup()).addListener(e -> e.register(ClientNet.MENU_KEY));
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> ClientNet.tick());
         context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> GravesSettingsScreen.local(parent)));

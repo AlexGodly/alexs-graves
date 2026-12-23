@@ -35,7 +35,7 @@ public abstract class PlayerMixin {
     /** Vampire mode: coffin sleepers wake at nightfall instead of at sunrise. */
     @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isBrightOutside()Z"), require = 0)
     private boolean alexsGraves$vampireDay(Level level) {
-        boolean day = level.isDay();
+        boolean day = level.isBrightOutside();
         Player p = (Player) (Object) this;
         if (GravesConfig.get().coffinVampire && CoffinSleep.inCoffin(p)) return !day;
         return day;

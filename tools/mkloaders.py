@@ -6,7 +6,7 @@ SMOOCH = os.path.join(os.path.dirname(ROOT), 'smooch')
 
 # folder version -> (common source, minecraft range for the toml, extra resource folders)
 VERSIONS = {
-    '1.21.3': ('v124', '[1.21.2,1.21.4)', ['res1219', 'res128']),
+    '1.21.3': ('v123', '[1.21.2,1.21.4)', ['res1219', 'res128']),
     '1.21.4': ('v124', '[1.21.4,1.21.5)', ['res1219', 'res128']),
     '1.21.5': ('v125', '[1.21.5,1.21.6)', ['res1219', 'res128']),
     '1.21.8': ('v128', '[1.21.6,1.21.9)', ['res1219', 'res128']),
@@ -75,8 +75,8 @@ def forge_player_mixin(src):
     text = text.replace('import com.llamalad7.mixinextras.injector.wrapoperation.Operation;\n', '')
     text = text.replace('import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;\n', '')
     text = text.replace('import org.spongepowered.asm.mixin.injection.Inject;', 'import org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.Redirect;')
-    text = re.sub(r'@WrapOperation\((.*?)\)\n(\s*)private boolean ([\w$]+)\(Level level, Operation<Boolean> original\) \{\n(\s*)boolean day = original\.call\(level\);',
-                  r'@Redirect(\1)\n\2private boolean \3(Level level) {\n\4boolean day = level.isDay();', text, flags=re.S)
+    text = re.sub(r'@WrapOperation\((.*?Level;(\w+)\(\)Z.*?)\)\n(\s*)private boolean ([\w$]+)\(Level level, Operation<Boolean> original\) \{\n(\s*)boolean day = original\.call\(level\);',
+                  r'@Redirect(\1)\n\3private boolean \4(Level level) {\n\5boolean day = level.\2();', text, flags=re.S)
     return text
 
 
@@ -91,6 +91,11 @@ def java_fix(text, ver, loader):
         text = text.replace('import net.neoforged.neoforge.client.network.ClientPacketDistributor;\n', '')
     if loader == 'forge' and ver in OLD_BUS:
         text = old_bus(text)
+    if loader == 'forge' and ver in OLD_BUS + ('1.21.8',):
+        text = text.replace('GraveManager.tick(e.server())', 'GraveManager.tick(e.getServer())')
+    if loader == 'forge' and ver == '1.21.8':
+        for ev in ('net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers', 'AddGuiOverlayLayersEvent', 'AddPackFindersEvent', 'RegisterKeyMappingsEvent'):
+            text = text.replace(ev + '.BUS.addListener(', ev + '.getBus(context.getModBusGroup()).addListener(')
     text = text.replace('import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;\n', '') if ver not in ('1.21.10', '1.21.11') else text
     return text
 

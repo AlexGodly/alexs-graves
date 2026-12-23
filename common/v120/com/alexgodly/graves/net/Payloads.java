@@ -19,7 +19,7 @@ public final class Payloads {
 
     /** A packet: its channel id and how to write it. */
     public interface Payload {
-        ResourceLocation id();
+        ResourceLocation channel();
 
         void write(FriendlyByteBuf b);
     }
@@ -28,7 +28,7 @@ public final class Payloads {
     public static BiConsumer<ServerPlayer, Payload> toClient;
     public static Consumer<Payload> toServer;
 
-    private static ResourceLocation id(String path) {
+    private static ResourceLocation key(String path) {
         return new ResourceLocation(Graves.MODID, path);
     }
 
@@ -37,14 +37,14 @@ public final class Payloads {
     public record Action(int action, int grave, int index, String text) implements Payload {
         public static final int OPEN_MENU = 0, VIEW = 1, TAKE = 2, TAKE_ALL = 3, TELEPORT = 4, OPEN_TO_ALL = 5, REVOKE = 6,
                 RESTORE = 7, DELETE = 8, SET_STYLE = 9, SAVE_SETTINGS = 10, CRAFT = 11, EDIT_TEXT = 12;
-        public static final ResourceLocation ID = id("action");
+        public static final ResourceLocation ID = key("action");
 
         public Action(int action, int grave, int index) {
             this(action, grave, index, "");
         }
 
         @Override
-        public ResourceLocation id() {
+        public ResourceLocation channel() {
             return ID;
         }
 
@@ -74,10 +74,10 @@ public final class Payloads {
     /** The graves menu: my graves, history and (admins) all graves. */
     public record Menu(boolean admin, boolean canTeleport, int style, List<Row> mine, List<Row> history, List<Row> all, String settingsJson)
             implements Payload {
-        public static final ResourceLocation ID = id("menu");
+        public static final ResourceLocation ID = key("menu");
 
         @Override
-        public ResourceLocation id() {
+        public ResourceLocation channel() {
             return ID;
         }
 
@@ -96,10 +96,10 @@ public final class Payloads {
     public record View(int id, String owner, String dimension, BlockPos pos, long ageMinutes, long protectedMinutes, int xpLevels,
                        String death, List<String> slots, List<ItemStack> items, boolean canTake, boolean isOwner, boolean admin,
                        boolean canTeleport) implements Payload {
-        public static final ResourceLocation ID = id("view");
+        public static final ResourceLocation ID = key("view");
 
         @Override
-        public ResourceLocation id() {
+        public ResourceLocation channel() {
             return ID;
         }
 

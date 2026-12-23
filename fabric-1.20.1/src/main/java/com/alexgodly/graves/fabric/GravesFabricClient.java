@@ -59,7 +59,7 @@ public class GravesFabricClient implements ClientModInitializer {
         Payloads.toServer = payload -> {
             net.minecraft.network.FriendlyByteBuf b = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
             payload.write(b);
-            ClientPlayNetworking.send(payload.id(), b);
+            ClientPlayNetworking.send(payload.channel(), b);
         };
         KeyBindingHelper.registerKeyBinding(ClientNet.MENU_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(c -> ClientNet.tick());

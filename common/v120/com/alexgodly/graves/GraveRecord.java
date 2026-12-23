@@ -93,7 +93,7 @@ public final class GraveRecord {
         if (t.hasUUID("owner")) g.owner = t.getUUID("owner");
         g.ownerName = t.getString("name");
         g.dimension = t.getString("dim");
-        g.pos = NbtUtils.readBlockPos(t, "pos").orElse(BlockPos.ZERO);
+        g.pos = t.contains("pos", 10) ? NbtUtils.readBlockPos(t.getCompound("pos")) : BlockPos.ZERO;
         g.created = t.getLong("created");
         g.protectedUntil = t.getLong("protected");
         g.expiresAt = t.getLong("expires");

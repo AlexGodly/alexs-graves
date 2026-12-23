@@ -201,7 +201,7 @@ public class GravesFabric implements ModInitializer {
         Payloads.toClient = (player, payload) -> {
             net.minecraft.network.FriendlyByteBuf b = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
             payload.write(b);
-            ServerPlayNetworking.send(player, payload.id(), b);
+            ServerPlayNetworking.send(player, payload.channel(), b);
         };
     }
 

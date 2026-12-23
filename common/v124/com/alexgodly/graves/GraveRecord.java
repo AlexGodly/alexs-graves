@@ -56,7 +56,7 @@ public final class GraveRecord {
     public CompoundTag save(HolderLookup.Provider reg, boolean withItems) {
         CompoundTag t = new CompoundTag();
         t.putInt("id", id);
-        if (owner != null) t.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
+        if (owner != null) Nbt.store(t, "owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         t.putString("name", ownerName);
         t.putString("dim", dimension);
         t.putIntArray("pos", new int[] {pos.getX(), pos.getY(), pos.getZ()});
@@ -89,34 +89,34 @@ public final class GraveRecord {
 
     public static GraveRecord load(CompoundTag t, HolderLookup.Provider reg) {
         GraveRecord g = new GraveRecord();
-        g.id = t.getIntOr("id", 0);
-        g.owner = t.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
-        g.ownerName = t.getStringOr("name", "");
-        g.dimension = t.getStringOr("dim", "");
-        int[] p = t.getIntArray("pos").orElse(new int[0]);
+        g.id = Nbt.intOr(t, "id", 0);
+        g.owner = Nbt.read(t, "owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        g.ownerName = Nbt.stringOr(t, "name", "");
+        g.dimension = Nbt.stringOr(t, "dim", "");
+        int[] p = t.getIntArray("pos");
         g.pos = p.length == 3 ? new BlockPos(p[0], p[1], p[2]) : BlockPos.ZERO;
-        g.created = t.getLongOr("created", 0L);
-        g.protectedUntil = t.getLongOr("protected", 0L);
-        g.expiresAt = t.getLongOr("expires", 0L);
-        g.xpLevel = t.getIntOr("xpLevel", 0);
-        g.xpProgress = t.getFloatOr("xpProgress", 0f);
-        g.xpTotal = t.getIntOr("xpTotal", 0);
-        g.xpVanilla = t.getIntOr("xpVanilla", 0);
-        g.style = t.getIntOr("style", 0);
-        g.deathMessage = t.getStringOr("death", "");
+        g.created = Nbt.longOr(t, "created", 0L);
+        g.protectedUntil = Nbt.longOr(t, "protected", 0L);
+        g.expiresAt = Nbt.longOr(t, "expires", 0L);
+        g.xpLevel = Nbt.intOr(t, "xpLevel", 0);
+        g.xpProgress = Nbt.floatOr(t, "xpProgress", 0f);
+        g.xpTotal = Nbt.intOr(t, "xpTotal", 0);
+        g.xpVanilla = Nbt.intOr(t, "xpVanilla", 0);
+        g.style = Nbt.intOr(t, "style", 0);
+        g.deathMessage = Nbt.stringOr(t, "death", "");
         try {
-            g.state = State.valueOf(t.getStringOr("state", ""));
+            g.state = State.valueOf(Nbt.stringOr(t, "state", ""));
         } catch (IllegalArgumentException e) {
             g.state = State.WAITING;
         }
-        ListTag list = t.getListOrEmpty("items");
+        ListTag list = t.getList("items", 10);
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag it = list.getCompoundOrEmpty(i);
+            CompoundTag it = list.getCompound(i);
             ItemStack s = it.get("item") == null ? ItemStack.EMPTY : ItemStack.OPTIONAL_CODEC.parse(reg.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), it.get("item")).result().orElse(ItemStack.EMPTY);
-            if (!s.isEmpty()) g.items.add(new Entry(it.getStringOr("slot", ""), s));
+            if (!s.isEmpty()) g.items.add(new Entry(Nbt.stringOr(it, "slot", ""), s));
         }
-        readUuids(t.getListOrEmpty("carry"), g.carry);
-        readUuids(t.getListOrEmpty("loot"), g.loot);
+        readUuids(t.getList("carry", 8), g.carry);
+        readUuids(t.getList("loot", 8), g.loot);
         return g;
     }
 
@@ -129,7 +129,7 @@ public final class GraveRecord {
     private static void readUuids(ListTag l, Set<UUID> out) {
         for (int i = 0; i < l.size(); i++) {
             try {
-                out.add(UUID.fromString(l.getStringOr(i, "")));
+                out.add(UUID.fromString(l.getString(i)));
             } catch (IllegalArgumentException ignored) {
             }
         }

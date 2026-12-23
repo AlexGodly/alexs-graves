@@ -97,13 +97,12 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(GraveBlockEntity be) {
         return true;
     }
 
     @Override
-    public void render(GraveBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
-        Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+    public void render(GraveBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, Vec3 cam) {
         State s = createRenderState();
         s.lightCoords = light;
         extractRenderState(be, s, pt, cam, null);

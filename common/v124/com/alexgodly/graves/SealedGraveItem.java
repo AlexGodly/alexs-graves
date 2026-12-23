@@ -26,7 +26,7 @@ public class SealedGraveItem extends Item {
         ItemStack s = new ItemStack(Graves.SEALED_GRAVE.get());
         CompoundTag t = new CompoundTag();
         t.putInt("grave", g.id);
-        if (g.owner != null) t.store("owner", net.minecraft.core.UUIDUtil.CODEC, g.owner);
+        if (g.owner != null) Nbt.store(t, "owner", net.minecraft.core.UUIDUtil.CODEC, g.owner);
         t.putString("name", g.ownerName);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
         s.set(DataComponents.CUSTOM_NAME, Component.literal("Sealed grave of " + g.ownerName).withStyle(s2 -> s2.withItalic(false).withColor(ChatFormatting.GOLD)));
@@ -43,7 +43,7 @@ public class SealedGraveItem extends Item {
         ItemStack s = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer sp) {
             CompoundTag t = data(s);
-            if (GraveManager.openSealed(sp, t.getIntOr("grave", -1), t.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null))) {
+            if (GraveManager.openSealed(sp, Nbt.intOr(t, "grave", -1), Nbt.read(t, "owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null))) {
                 s.shrink(1);
             }
         }
@@ -51,9 +51,9 @@ public class SealedGraveItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, java.util.List<Component> lines, TooltipFlag flag) {
         CompoundTag t = data(stack);
-        lines.accept(Component.literal("Holds the items of " + t.getString("name") + ".").withStyle(ChatFormatting.GRAY));
-        lines.accept(Component.literal("Only they can open it: right-click.").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.literal("Holds the items of " + t.getString("name") + ".").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.literal("Only they can open it: right-click.").withStyle(ChatFormatting.GRAY));
     }
 }

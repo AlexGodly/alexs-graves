@@ -468,7 +468,7 @@ public final class GraveManager {
             ItemStack s = e.stack();
             p.sendSystemMessage(Component.literal("  " + s.getCount() + "× ").withStyle(ChatFormatting.GRAY)
                     .append(s.getHoverName().copy().withStyle(st -> st.withColor(ChatFormatting.WHITE)
-                            .withHoverEvent(new HoverEvent.ShowItem(s)))));
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(s))))));
         }
     }
 
@@ -495,14 +495,14 @@ public final class GraveManager {
 
     public static MutableComponent button(String label, String command, String hover, ChatFormatting color) {
         return Component.literal("[" + label + "]").withStyle(s -> s.withColor(color)
-                .withClickEvent(new ClickEvent.RunCommand(command))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal(hover))));
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
     }
 
     public static MutableComponent coords(GraveRecord g) {
         return Component.literal(g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)
-                .withClickEvent(new ClickEvent.RunCommand("/graves tp " + g.id))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to teleport here (admins only)"))));
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/graves tp " + g.id))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to teleport here (admins only)"))));
     }
 
     public static String dimName(String dim) {

@@ -1,5 +1,6 @@
 package com.alexgodly.graves;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -80,14 +81,14 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
         super.loadAdditional(tag, reg);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, reg);
-        material = tag.getStringOr("material", "");
+        material = Nbt.stringOr(tag, "material", "");
     }
 
     @Override
-    protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter input) {
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         CustomData d = input.get(DataComponents.CUSTOM_DATA);
-        if (d != null) material = d.copyTag().getStringOr("material", "");
+        if (d != null) material = Nbt.stringOr(d.copyTag(), "material", "");
     }
 
     @Override

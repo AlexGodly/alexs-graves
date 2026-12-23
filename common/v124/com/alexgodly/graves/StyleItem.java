@@ -73,10 +73,10 @@ public class StyleItem extends BlockItem implements Themed {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, java.util.List<Component> lines, TooltipFlag flag) {
         String t = GraveStyles.THEMES[GraveStyles.THEME[style]];
-        lines.accept(Component.translatable("tooltip.alexs_graves.theme", Character.toUpperCase(t.charAt(0)) + t.substring(1)).withStyle(ChatFormatting.DARK_PURPLE));
-        lines.accept(Component.translatable("tooltip.alexs_graves.style").withStyle(ChatFormatting.GRAY));
-        if (GraveStyles.TEXT[style].length > 0) lines.accept(Component.translatable("tooltip.alexs_graves.engrave").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("tooltip.alexs_graves.theme", Character.toUpperCase(t.charAt(0)) + t.substring(1)).withStyle(ChatFormatting.DARK_PURPLE));
+        lines.add(Component.translatable("tooltip.alexs_graves.style").withStyle(ChatFormatting.GRAY));
+        if (GraveStyles.TEXT[style].length > 0) lines.add(Component.translatable("tooltip.alexs_graves.engrave").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -34,7 +34,7 @@ public abstract class PlayerMixin {
     }
 
     /** Vampire mode: coffin sleepers wake at nightfall instead of at sunrise. */
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isBrightOutside()Z"), require = 0)
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isDay()Z"), require = 0)
     private boolean alexsGraves$vampireDay(Level level, Operation<Boolean> original) {
         boolean day = original.call(level);
         Player p = (Player) (Object) this;

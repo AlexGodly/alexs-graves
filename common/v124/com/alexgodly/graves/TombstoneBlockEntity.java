@@ -48,9 +48,9 @@ public class TombstoneBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
         super.loadAdditional(tag, reg);
-        for (int i = 0; i < LINES; i++) lines[i] = tag.getStringOr("line" + i, "");
-        color = tag.getIntOr("color", -1);
-        glow = tag.getBooleanOr("glow", false);
+        for (int i = 0; i < LINES; i++) lines[i] = Nbt.stringOr(tag, "line" + i, "");
+        color = Nbt.intOr(tag, "color", -1);
+        glow = Nbt.boolOr(tag, "glow", false);
     }
 
     @Override

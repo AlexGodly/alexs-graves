@@ -85,7 +85,7 @@ public final class CoffinSleep {
             p.displayClientMessage(Component.translatable("block.minecraft.bed.too_far_away"), true);
             return true;
         }
-        boolean day = level.isBrightOutside();
+        boolean day = level.isDay();
         if (cfg.coffinVampire ? !day : day) {
             p.displayClientMessage(cfg.coffinVampire
                     ? Component.literal("Vampires only rest in coffins during the day.")
@@ -121,7 +121,7 @@ public final class CoffinSleep {
         GravesConfig cfg = GravesConfig.get();
         if (!cfg.coffinSleep || !cfg.coffinVampire || !cfg.coffinSkipNight) return;
         for (ServerLevel level : server.getAllLevels()) {
-            if (!level.isBrightOutside() || level.players().isEmpty()) continue;
+            if (!level.isDay() || level.players().isEmpty()) continue;
             int total = 0, resting = 0;
             for (ServerPlayer p : level.players()) {
                 if (p.isSpectator()) continue;

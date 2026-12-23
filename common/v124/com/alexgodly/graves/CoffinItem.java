@@ -33,23 +33,23 @@ public class CoffinItem extends BlockItem implements Themed {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, java.util.List<Component> lines, TooltipFlag flag) {
         if (MaterialCoffins.isMaterial(coffin)) {
             String m = MaterialCoffins.materialOf(stack);
             if (m.isEmpty()) {
-                lines.accept(Component.translatable("tooltip.alexs_graves.material_recipe",
+                lines.add(Component.translatable("tooltip.alexs_graves.material_recipe",
                         new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.parse("minecraft:" + CoffinStyles.CORE[coffin]))).getHoverName())
                         .withStyle(ChatFormatting.GRAY));
             } else {
-                lines.accept(Component.translatable("tooltip.alexs_graves.material", MaterialCoffins.block(m, coffin).getName()).withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("tooltip.alexs_graves.material", MaterialCoffins.block(m, coffin).getName()).withStyle(ChatFormatting.GRAY));
             }
         }
-        lines.accept(Component.literal(CoffinStyles.ROWS[coffin] * 9 + " slots").withStyle(ChatFormatting.GOLD));
+        lines.add(Component.literal(CoffinStyles.ROWS[coffin] * 9 + " slots").withStyle(ChatFormatting.GOLD));
         if (CoffinStyles.SLEEP[coffin] > 0 && GravesConfig.get().coffinSleep) {
-            lines.accept(Component.literal("Sneak + empty hand: sleep in it").withStyle(ChatFormatting.BLUE));
+            lines.add(Component.literal("Sneak + empty hand: sleep in it").withStyle(ChatFormatting.BLUE));
         }
         String t = GraveStyles.THEMES[theme()];
-        lines.accept(Component.translatable("tooltip.alexs_graves.theme", t.equals("aether") ? "Sky" : Character.toUpperCase(t.charAt(0)) + t.substring(1))
+        lines.add(Component.translatable("tooltip.alexs_graves.theme", t.equals("aether") ? "Sky" : Character.toUpperCase(t.charAt(0)) + t.substring(1))
                 .withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

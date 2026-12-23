@@ -47,22 +47,22 @@ public class SkinCorpseBlockEntity extends BlockEntity {
         tag.putInt("original", original);
         tag.putInt("size", size);
         if (profile != null) {
-            tag.store("profile", ResolvableProfile.CODEC, profile);
+            Nbt.store(tag, "profile", ResolvableProfile.CODEC, profile);
         }
     }
 
     @Override
     protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
         super.loadAdditional(tag, reg);
-        look = tag.getIntOr("look", 0);
-        hide = tag.getIntOr("hide", 0);
-        original = tag.getIntOr("original", -1);
-        size = tag.getIntOr("size", 1);
-        profile = tag.read("profile", ResolvableProfile.CODEC).orElse(null);
+        look = Nbt.intOr(tag, "look", 0);
+        hide = Nbt.intOr(tag, "hide", 0);
+        original = Nbt.intOr(tag, "original", -1);
+        size = Nbt.intOr(tag, "size", 1);
+        profile = Nbt.read(tag, "profile", ResolvableProfile.CODEC).orElse(null);
     }
 
     @Override
-    protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter input) {
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         ResolvableProfile p = input.get(DataComponents.PROFILE);
         if (p != null) this.profile = p;

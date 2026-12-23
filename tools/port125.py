@@ -21,9 +21,7 @@ SUBS = [
     (r'\.pose\(\)\.scale\(([^;,]+), ([^;,]+)\);', r'.pose().scale(\1, \2, 1);'),
     (r'\bg\.setTooltipForNextFrame\(', 'g.renderTooltip('),
     (r'\bg\.setComponentTooltipForNextFrame\(', 'g.renderComponentTooltip('),
-    # Block entity renderers got no camera position.
-    (r'public void render\((\w+) be, float pt, PoseStack ps, net\.minecraft\.client\.renderer\.MultiBufferSource buffers, int light, int overlay, Vec3 cam\) \{',
-     r'public void render(\1 be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {\n        Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();'),
+    # shouldRenderOffScreen took the block entity.
 ]
 
 
@@ -37,6 +35,9 @@ def main():
             text = open(src).read()
             for a, b in SUBS:
                 text = re.sub(a, b, text, flags=re.S)
+            m = re.search(r'implements BlockEntityRenderer<(\w+)>', text)
+            if m:
+                text = text.replace('public boolean shouldRenderOffScreen() {', 'public boolean shouldRenderOffScreen(%s be) {' % m.group(1))
             with open(dst, 'w') as fh:
                 fh.write(text)
     print('v125 written')

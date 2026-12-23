@@ -39,26 +39,26 @@ public class GraveBlockEntity extends BlockEntity {
     protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
         super.saveAdditional(tag, reg);
         tag.putInt("grave", graveId);
-        if (owner != null) tag.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
+        if (owner != null) Nbt.store(tag, "owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         tag.putString("name", ownerName);
         tag.putLong("protected", protectedUntil);
         tag.putBoolean("corpse", corpse);
         tag.putInt("csize", corpseSize);
         if (profile != null) {
-            tag.store("profile", ResolvableProfile.CODEC, profile);
+            Nbt.store(tag, "profile", ResolvableProfile.CODEC, profile);
         }
     }
 
     @Override
     protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
         super.loadAdditional(tag, reg);
-        graveId = tag.getIntOr("grave", 0);
-        owner = tag.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
-        ownerName = tag.getStringOr("name", "");
-        protectedUntil = tag.getLongOr("protected", 0L);
-        corpse = tag.getBooleanOr("corpse", false);
-        corpseSize = tag.getIntOr("csize", 1);
-        profile = tag.read("profile", ResolvableProfile.CODEC).orElse(null);
+        graveId = Nbt.intOr(tag, "grave", 0);
+        owner = Nbt.read(tag, "owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        ownerName = Nbt.stringOr(tag, "name", "");
+        protectedUntil = Nbt.longOr(tag, "protected", 0L);
+        corpse = Nbt.boolOr(tag, "corpse", false);
+        corpseSize = Nbt.intOr(tag, "csize", 1);
+        profile = Nbt.read(tag, "profile", ResolvableProfile.CODEC).orElse(null);
     }
 
     @Override

@@ -26,7 +26,7 @@ public final class CoffinRest {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         int w = g.guiWidth(), h = g.guiHeight();
-        boolean day = p.level().isBrightOutside();
+        boolean day = p.level().isDay();
         float t = (p.level().getGameTime() + partialTick) / 20f;
         float beat = (float) Math.pow(Math.max(0, Math.sin(t * 2.4)), 12) * 0.25f;      // a slow heartbeat
         float sink = Math.min(1f, p.getSleepTimer() / 60f);                              // the dark closes in

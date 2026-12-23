@@ -134,13 +134,12 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(SkinCorpseBlockEntity be) {
         return true;
     }
 
     @Override
-    public void render(SkinCorpseBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
-        Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+    public void render(SkinCorpseBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, Vec3 cam) {
         State s = createRenderState();
         s.lightCoords = light;
         extractRenderState(be, s, pt, cam, null);

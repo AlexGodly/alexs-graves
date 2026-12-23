@@ -61,6 +61,24 @@ def main():
                         fh.write(new)
                     fixed += 1
     print('26.x models with renamed textures:', fixed)
+    # 1.21.9-1.21.11 already have iron_chain but still the old pillar texture names.
+    old = {'minecraft:block/quartz_pillar_side': 'minecraft:block/quartz_pillar', 'minecraft:block/purpur_pillar_side': 'minecraft:block/purpur_pillar'}
+    r1219 = os.path.join(ROOT, 'common', 'res1219')
+    shutil.rmtree(os.path.join(r1219, 'assets'), ignore_errors=True)
+    mroot = os.path.join(OUT, 'assets', 'alexs_graves', 'models')
+    n1219 = 0
+    for dp, _, files in os.walk(mroot):
+        for f in files:
+            path = os.path.join(dp, f)
+            text = open(path).read()
+            new = renamed(text, old)
+            if new != text:
+                out = os.path.join(r1219, os.path.relpath(path, OUT))
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                with open(out, 'w') as fh:
+                    fh.write(new)
+                n1219 += 1
+    print('1.21.9-1.21.11 models with old pillar names:', n1219)
     idir = os.path.join(OUT, 'assets', 'alexs_graves', 'items')
     shutil.rmtree(idir, ignore_errors=True)
     os.makedirs(idir)

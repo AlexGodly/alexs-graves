@@ -13,13 +13,6 @@ SUBS = [
     (r's\.is\(ORES\)',
      'java.util.Optional.ofNullable(net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES)).map(s::is).orElse(false)'),
     (r'JsonParser\.parseString\(', 'new JsonParser().parse('),
-    (r'JsonParser\.parseString\(', 'new JsonParser().parse('),
-    # Forge 1.17 can't ship MixinExtras, so plain Redirects.
-    (r'import com\.llamalad7\.mixinextras\.injector\.wrapoperation\.Operation;\n', ''),
-    (r'import com\.llamalad7\.mixinextras\.injector\.wrapoperation\.WrapOperation;', 'import org.spongepowered.asm.mixin.injection.Redirect;'),
-    (r'@WrapOperation\(', '@Redirect('),
-    (r'private boolean alexsGraves\$vampireDay\(Level level, Operation<Boolean> original\) \{\n(\s*)boolean day = original\.call\(level\);',
-     r'private boolean alexsGraves$vampireDay(Level level) {\n\1boolean day = level.isDay();'),
     (r'isHoveredOrFocused\(\)', 'isHovered()'),
     # Block entities: save() returned the tag; update packets carried a type number.
     (r'public CompoundTag getUpdateTag\(\) \{.*?\n    \}', 'public CompoundTag getUpdateTag() {\n        return save(new CompoundTag());\n    }'),
@@ -31,6 +24,11 @@ SUBS = [
 
 
 FORGE_PLAYER = [
+    (r'import com\.llamalad7\.mixinextras\.injector\.wrapoperation\.Operation;\n', ''),
+    (r'import com\.llamalad7\.mixinextras\.injector\.wrapoperation\.WrapOperation;', 'import org.spongepowered.asm.mixin.injection.Redirect;'),
+    (r'@WrapOperation\(', '@Redirect('),
+    (r'private boolean alexsGraves\$vampireDay\(Level level, Operation<Boolean> original\) \{\n(\s*)boolean day = original\.call\(level\);',
+     r'private boolean alexsGraves$vampireDay(Level level) {\n\1boolean day = level.isDay();'),
 ]
 
 

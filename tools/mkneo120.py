@@ -50,6 +50,7 @@ NET_1204 = '''
 def convert(text, ver):
     for a, b in PKG:
         text = text.replace(a, b)
+    text = text.replace('id -> new PathPackResources(id, path, false)', 'new PathPackResources.PathResourcesSupplier(path, false)')
     text = text.replace('package com.alexgodly.graves.forge;', 'package com.alexgodly.graves.neoforge;')
     text = text.replace('GravesForgeClient', 'GravesNeoForgeClient').replace('GravesForge', 'GravesNeoForge').replace('ForgeItems', 'NeoForgeItems')
     text = text.replace('import net.neoforged.neoforge.registries.ForgeRegistries;', 'import net.minecraft.core.registries.Registries;')

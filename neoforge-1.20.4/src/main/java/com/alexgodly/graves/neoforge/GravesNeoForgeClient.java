@@ -44,7 +44,7 @@ final class GravesNeoForgeClient {
             if (e.getPackType() != PackType.CLIENT_RESOURCES) return;
             var path = ModList.get().getModFileById(Graves.MODID).getFile().findResource("resourcepacks/classic_flat");
             Pack pack = Pack.readMetaAndCreate("alexs_graves:classic_flat", Component.literal("Alex's Graves: Classic Flat Models"), false,
-                    id -> new PathPackResources(id, path, false), PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
+                    new PathPackResources.PathResourcesSupplier(path, false), PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
             if (pack != null) e.addRepositorySource(c -> c.accept(pack));
         });
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post e) -> com.alexgodly.graves.client.CoffinRest.render(e.getGuiGraphics(), e.getPartialTick()));

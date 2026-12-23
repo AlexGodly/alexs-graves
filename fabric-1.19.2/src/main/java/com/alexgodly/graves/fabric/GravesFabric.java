@@ -102,7 +102,7 @@ public class GravesFabric implements ModInitializer {
                 BlockEntityType.Builder.of(com.alexgodly.graves.SkinCorpseBlockEntity::new, skinBlocks.toArray(new Block[0])).build(null));
         Graves.SKIN_CORPSE_BE = () -> sbe;
         net.minecraft.world.inventory.MenuType<com.alexgodly.graves.BigCoffinMenu> bigMenu = Registry.register(net.minecraft.core.Registry.MENU, id("big_coffin"),
-                new net.minecraft.world.inventory.MenuType<>(com.alexgodly.graves.BigCoffinMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+                new net.minecraft.world.inventory.MenuType<>(com.alexgodly.graves.BigCoffinMenu::new));
         Graves.BIG_COFFIN_MENU = () -> bigMenu;
         java.util.List<Block> coffinBlocks = new java.util.ArrayList<>();
         for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {

@@ -26,6 +26,37 @@ SUBS = [
     # Widget tooltips arrived in 1.19.3.
     (r'\n\s*(?:e\.)?setTooltip\(Tooltip\.create\([^;]*\)\);', ''),
     (r'import net\.minecraft\.client\.gui\.components\.Tooltip;\n', ''),
+    # 1.19.2 damage sources were singletons.
+    (r'\.is\(net\.minecraft\.world\.damagesource\.DamageTypes\.(\w+)\)', r' == net.minecraft.world.damagesource.DamageSource.\1'),
+    (r'(\w+)\.canBeReplaced\(\)', r'\1.getMaterial().isReplaceable()'),
+    (r'BedBlock\.findStandUpPosition\(type, level, pos, state\.getValue\(CoffinBlock\.FACING\), yRot\)', 'BedBlock.findStandUpPosition(type, level, pos, yRot)'),
+    (r'slot\.setByPlayer\(', 'slot.set('),
+    (r'mc\.options\.updateResourcePacks\(repo\);',
+     'mc.options.resourcePacks.clear();\n        for (net.minecraft.server.packs.repository.Pack p : repo.getSelectedPacks())\n            if (!p.isFixedPosition()) mc.options.resourcePacks.add(p.getId());\n        mc.options.save();\n        mc.reloadResourcePacks();'),
+    (r'renderAndDecorateItem\(ps, ', 'renderAndDecorateItem('),
+    (r'renderGuiItemDecorations\(ps, ', 'renderGuiItemDecorations('),
+    (r'(\w+(?:\.\w+\(\))*)\.getCenter\(\)', r'net.minecraft.world.phys.Vec3.atCenterOf(\1)'),
+    (r'Font\.DisplayMode\.SEE_THROUGH', 'true'),
+    (r'Font\.DisplayMode\.(?:NORMAL|POLYGON_OFFSET)', 'false'),
+    # Widgets: plain x/y fields, renderButton, updateNarration.
+    (r'public void renderWidget\(com\.mojang\.blaze3d\.vertex\.PoseStack', 'public void renderButton(com.mojang.blaze3d.vertex.PoseStack'),
+    (r'protected void updateWidgetNarration\(NarrationElementOutput', 'public void updateNarration(NarrationElementOutput'),
+    (r'int x = getX\(\), y = getY\(\)', 'int x = this.x, y = this.y'),
+    (r'\b(e|w|b)\.getX\(\)', r'\1.x'),
+    (r'\b(e|w|b)\.getY\(\)', r'\1.y'),
+    (r'\b(e|w|b)\.setX\(([^;]*)\);', r'\1.x = \2;'),
+    (r'\b(e|w|b)\.setY\(([^;]*)\);', r'\1.y = \2;'),
+    (r'(?<![\w.])getX\(\)(?=[^;]*(?:width|height|\+ 2|getY))', 'x'),
+    (r'(?<![\w.])getY\(\)', 'y'),
+    (r'\n\s*(?:\w|\$)+\.setHint\([^;]*\);', ''),
+    (r'(\w|\$)(\w*)\.setFocused\((true|false)\)', r'\1\2.setFocus(\3)'),
+    # Creative tabs were indexed by number.
+    (r'private static CreativeModeTab selectedTab;', 'private static int selectedTab;'),
+    (r'selectedTab == null', 'selectedTab < 0'),
+    (r'selectedTab\.getDisplayItems\(\)', 'ag$items()'),
+    (r'selectedTab\.', 'CreativeModeTab.TABS[selectedTab].'),
+    (r'(    @Unique\n    private void ag\$apply\(\))',
+     '    @Unique\n    private java.util.List<ItemStack> ag$items() {\n        net.minecraft.core.NonNullList<ItemStack> l = net.minecraft.core.NonNullList.create();\n        CreativeModeTab.TABS[selectedTab].fillItemList(l);\n        return l;\n    }\n\n\\1'),
 ]
 
 

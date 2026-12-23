@@ -30,6 +30,10 @@ public final class ClientModels {
         if (flat) sel.add(id);
         else sel.remove(id);
         repo.setSelected(sel);
-        mc.options.updateResourcePacks(repo);
+        mc.options.resourcePacks.clear();
+        for (net.minecraft.server.packs.repository.Pack p : repo.getSelectedPacks())
+            if (!p.isFixedPosition()) mc.options.resourcePacks.add(p.getId());
+        mc.options.save();
+        mc.reloadResourcePacks();
     }
 }

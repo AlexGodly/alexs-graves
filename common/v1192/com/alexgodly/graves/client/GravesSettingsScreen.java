@@ -218,7 +218,7 @@ public class GravesSettingsScreen extends Screen {
         for (int i = 0; i < items.size(); i++) {
             AbstractWidget w = items.get(i);
             int y = viewTop + itemY.get(i) - scroll;
-            w.setY(y);
+            w.y = y;
             w.visible = y >= viewTop - 1 && y + w.getHeight() <= viewTop + viewH + 1;
         }
     }
@@ -262,7 +262,7 @@ public class GravesSettingsScreen extends Screen {
         Theme.panel(g, font, left, top, W, h, Component.literal(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings"));
         Theme.well(g, left + 4, viewTop - 4, W - 8, viewH + 8);
         for (EditBox e : fields) {
-            if (e.visible) Theme.field(g, e.getX() - 4, e.getY() - 5, e.getWidth() + 8, 18, e.isFocused());
+            if (e.visible) Theme.field(g, e.x - 4, e.y - 5, e.getWidth() + 8, 18, e.isFocused());
         }
     }
 

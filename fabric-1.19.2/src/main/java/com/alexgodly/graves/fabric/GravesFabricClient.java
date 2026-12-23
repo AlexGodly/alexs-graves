@@ -19,7 +19,6 @@ public class GravesFabricClient implements ClientModInitializer {
         net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(
                 new net.minecraft.resources.ResourceLocation(Graves.MODID, "classic_flat"),
                 net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Graves.MODID).orElseThrow(),
-                net.minecraft.network.chat.Component.literal("Alex's Graves: Classic Flat Models"),
                 net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL);
         net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((g, delta) ->
                 com.alexgodly.graves.client.CoffinRest.render(new com.alexgodly.graves.client.GuiGraphics(g), delta));

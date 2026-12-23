@@ -51,9 +51,9 @@ public class HButton extends AbstractButton {
     }
 
     @Override
-    public void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+    public void renderButton(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
         GuiGraphics g = new GuiGraphics(ps);
-        int x = getX(), y = getY(), w = width, h = height;
+        int x = this.x, y = this.y, w = width, h = height;
         boolean hot = active && isHoveredOrFocused();
         if (kind == Kind.TAB) {
             g.fill(x, y, x + w, y + h, selected ? 0xFF2A0C0D : hot ? 0xFF1E1415 : 0xFF120C0D);
@@ -78,7 +78,7 @@ public class HButton extends AbstractButton {
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput out) {
+    public void updateNarration(NarrationElementOutput out) {
         defaultButtonNarrationText(out);
     }
 
@@ -116,9 +116,9 @@ public class HButton extends AbstractButton {
         private final String label;
 
         @Override
-        public void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+        public void renderButton(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
             GuiGraphics g = new GuiGraphics(ps);
-            int x = getX(), y = getY(), w = width, h = height;
+            int x = this.x, y = this.y, w = width, h = height;
             boolean hot = active && isHoveredOrFocused();
             g.fill(x, y, x + w, y + h, hot ? 0xFFB02424 : 0xFF3E2C2E);
             g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, hot ? 0xFF3A1416 : 0xFF1C1416, hot ? 0xFF220A0C : 0xFF0E0A0B);

@@ -62,7 +62,7 @@ public final class CoffinSleep {
 
     /** Where you stand up: next to the coffin when there is room, else on top of it. */
     public static Vec3 standUp(EntityType<?> type, Level level, BlockPos pos, BlockState state, float yRot) {
-        Optional<Vec3> v = BedBlock.findStandUpPosition(type, level, pos, state.getValue(CoffinBlock.FACING), yRot);
+        Optional<Vec3> v = BedBlock.findStandUpPosition(type, level, pos, yRot);
         return v.orElseGet(() -> new Vec3(pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5));
     }
 

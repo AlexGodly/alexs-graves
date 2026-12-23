@@ -60,7 +60,7 @@ public class BigCoffinMenu extends AbstractContainerMenu {
             } else if (!moveItemStackTo(stack, 0, SIZE, false)) {
                 return ItemStack.EMPTY;
             }
-            if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+            if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
             else slot.setChanged();
         }
         return out;

@@ -75,8 +75,8 @@ public class GraveScreen extends Screen {
         int gap = 4, bw = (W - 16 - gap * (row.size() - 1)) / row.size();
         for (int i = 0; i < row.size(); i++) {
             HButton b = row.get(i);
-            b.setX(left + 8 + i * (bw + gap));
-            b.setY(top + h - 26);
+            b.x = left + 8 + i * (bw + gap);
+            b.y = top + h - 26;
             b.setWidth(bw);
             addRenderableWidget(b);
         }

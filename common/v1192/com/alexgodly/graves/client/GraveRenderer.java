@@ -96,7 +96,7 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         Matrix4f m = ps.last().pose();
         float x = -font.width(text) / 2f;
         int bg = (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.25f) * 255f) << 24;
-        font.drawInBatch(text, x, 0, 0xFFFFFFFF, false, m, buffers, Font.DisplayMode.NORMAL, bg, light);
+        font.drawInBatch(text, x, 0, 0xFFFFFFFF, false, m, buffers, false, bg, light);
         ps.popPose();
     }
 

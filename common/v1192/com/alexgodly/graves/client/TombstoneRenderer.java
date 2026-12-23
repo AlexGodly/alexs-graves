@@ -33,7 +33,7 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
         if (!(st.getBlock() instanceof StyleBlock sb) || !sb.writable()) return;
         float[] p = GraveStyles.TEXT[sb.style];
         if (Minecraft.getInstance().player != null
-                && Minecraft.getInstance().player.distanceToSqr(be.getBlockPos().getCenter()) > 32 * 32) return;
+                && Minecraft.getInstance().player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) > 32 * 32) return;
         Direction f = st.getValue(HorizontalDirectionalBlock.FACING);
         int n = 0;
         int widest = 1;
@@ -61,7 +61,7 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
                 int outline = color == 0 ? 0xF0EBCC : darker(color);
                 font.drawInBatch8xOutline(line, x, y, glowColor(color), outline, ps.last().pose(), buffers, textLight);
             } else {
-                font.drawInBatch(line, x, y, color, false, ps.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, textLight);
+                font.drawInBatch(line, x, y, color, false, ps.last().pose(), buffers, false, 0, textLight);
             }
         }
         ps.popPose();

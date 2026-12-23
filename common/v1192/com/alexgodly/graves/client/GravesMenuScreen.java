@@ -243,7 +243,6 @@ public class GravesMenuScreen extends Screen {
         search = new EditBox(font, left + 12, top + 50, 102, 10, Component.literal("Search"));
         search.setBordered(false);
         search.setTextColor(Theme.BONE);
-        search.setHint(Component.literal("Search… (Ctrl+F)").withStyle(st -> st.withColor(Theme.DIM)));
         search.setValue(SEARCH.getOrDefault(tab, ""));
         search.setResponder(s -> {
             if (s.equals(SEARCH.getOrDefault(tab, ""))) return;
@@ -255,7 +254,7 @@ public class GravesMenuScreen extends Screen {
         addRenderableWidget(search);
         if (searchFocused) {
             setFocused(search);
-            search.setFocused(true);
+            search.setFocus(true);
         }
         int fx = left + 124;
         if (tab == MINE || tab == HISTORY || tab == ALL) {
@@ -562,7 +561,7 @@ public class GravesMenuScreen extends Screen {
     public boolean keyPressed(int key, int scan, int mods) {
         if (search != null && key == GLFW.GLFW_KEY_F && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
             setFocused(search);
-            search.setFocused(true);
+            search.setFocus(true);
             searchFocused = true;
             return true;
         }

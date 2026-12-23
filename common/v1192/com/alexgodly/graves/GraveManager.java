@@ -49,11 +49,11 @@ public final class GraveManager {
         if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
         if (cfg.disabledDimensions.contains(level.dimension().location().toString())) return;
         boolean inVoid = p.getY() < level.getMinBuildHeight()
-                || (p.getLastDamageSource() != null && p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.OUT_OF_WORLD));
+                || (p.getLastDamageSource() != null && p.getLastDamageSource() == net.minecraft.world.damagesource.DamageSource.OUT_OF_WORLD);
         boolean inLava = p.isInLava() || p.isOnFire() && p.getLastDamageSource() != null
-                && (p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.LAVA)
-                || p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.IN_FIRE)
-                || p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE));
+                && (p.getLastDamageSource() == net.minecraft.world.damagesource.DamageSource.LAVA
+                || p.getLastDamageSource() == net.minecraft.world.damagesource.DamageSource.IN_FIRE
+                || p.getLastDamageSource() == net.minecraft.world.damagesource.DamageSource.ON_FIRE);
         if ((inVoid || inLava) && cfg.loseItemsInLavaOrVoid) return;
         MinecraftServer server = level.getServer();
         GraveData data = GraveData.get(server);
@@ -164,7 +164,7 @@ public final class GraveManager {
             BlockPos pos = p.blockPosition();
             pos = new BlockPos(pos.getX(), Math.max(level.getMinBuildHeight() + 1, Math.min(level.getMaxBuildHeight() - 2, pos.getY())), pos.getZ());
             BlockState here = level.getBlockState(pos);
-            if (!(here.isAir() || here.canBeReplaced())) pos = findSpot(level, pos);
+            if (!(here.isAir() || here.getMaterial().isReplaceable())) pos = findSpot(level, pos);
             support(level, pos);
             return pos;
         }
@@ -180,7 +180,7 @@ public final class GraveManager {
         net.minecraft.core.Direction f = graveState.getValue(GraveBlock.FACING);
         BlockPos at = grave.relative(f);
         BlockState here = level.getBlockState(at);
-        if (!(here.isAir() || here.canBeReplaced()) || !level.getFluidState(at).isEmpty()) return false;
+        if (!(here.isAir() || here.getMaterial().isReplaceable()) || !level.getFluidState(at).isEmpty()) return false;
         if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) return false;
         BlockState body = Graves.SKIN_CORPSE_BLOCKS.get(0).get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, f);
@@ -198,7 +198,7 @@ public final class GraveManager {
     private static void support(ServerLevel level, BlockPos pos) {
         BlockPos below = pos.below();
         BlockState b = level.getBlockState(below);
-        if (b.isAir() || b.canBeReplaced() || level.getFluidState(below).is(net.minecraft.tags.FluidTags.LAVA)) {
+        if (b.isAir() || b.getMaterial().isReplaceable() || level.getFluidState(below).is(net.minecraft.tags.FluidTags.LAVA)) {
             ResourceLocation id = ResourceLocation.tryParse(GravesConfig.get().supportBlock);
             net.minecraft.world.level.block.Block block = id == null ? null : net.minecraft.core.Registry.BLOCK.getOptional(id).orElse(null);
             if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) block = net.minecraft.world.level.block.Blocks.COBBLESTONE;
@@ -216,13 +216,13 @@ public final class GraveManager {
             for (int i = 0; i < 128 && pos.getY() > min; i++) {
                 BlockPos below = pos.below();
                 BlockState b = level.getBlockState(below);
-                if (!(b.isAir() || (b.canBeReplaced() && !level.getFluidState(below).is(net.minecraft.tags.FluidTags.LAVA)))) break;
+                if (!(b.isAir() || (b.getMaterial().isReplaceable() && !level.getFluidState(below).is(net.minecraft.tags.FluidTags.LAVA)))) break;
                 pos.move(0, -1, 0);
             }
         }
         for (int i = 0; i < 64 && pos.getY() < max; i++) {
             BlockState s = level.getBlockState(pos);
-            if (s.isAir() || s.canBeReplaced()) return pos.immutable();
+            if (s.isAir() || s.getMaterial().isReplaceable()) return pos.immutable();
             pos.move(0, 1, 0);
         }
         return pos.immutable();

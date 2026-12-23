@@ -24,16 +24,16 @@ public class IconButton extends AbstractButton {
     }
 
     @Override
-    public void renderWidget(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
+    public void renderButton(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my, float pt) {
         GuiGraphics g = new GuiGraphics(ps);
         int c = selected ? 0xFFFFC040 : isHoveredOrFocused() ? 0xFFAAAAAA : 0xFF555555;
-        g.fill(getX(), getY(), getX() + width, getY() + height, c);
-        g.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, selected ? 0xFF3A3020 : 0xFF1F2227);
-        g.renderItem(icon, getX() + 2, getY() + 2);
+        g.fill(x, y, x + width, y + height, c);
+        g.fill(x + 1, y + 1, x + width - 1, y + height - 1, selected ? 0xFF3A3020 : 0xFF1F2227);
+        g.renderItem(icon, x + 2, y + 2);
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput out) {
+    public void updateNarration(NarrationElementOutput out) {
         defaultButtonNarrationText(out);
     }
 }

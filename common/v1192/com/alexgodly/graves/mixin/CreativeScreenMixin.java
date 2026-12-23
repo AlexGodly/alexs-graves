@@ -35,7 +35,7 @@ import net.minecraft.world.item.Items;
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
     @Shadow
-    private static CreativeModeTab selectedTab;
+    private static int selectedTab;
     @Shadow
     private float scrollOffs;
 
@@ -55,8 +55,8 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
 
     @Unique
     private static boolean ag$ours() {
-        if (selectedTab == null) return false;
-        return selectedTab.getDisplayName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+        if (selectedTab < 0) return false;
+        return CreativeModeTab.TABS[selectedTab].getDisplayName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
                 && t.getKey().startsWith("itemGroup." + Graves.MODID);
     }
 
@@ -69,7 +69,6 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
     @Inject(method = "init", at = @At("TAIL"), require = 0)
     private void ag$init(CallbackInfo ci) {
         ag$search = new EditBox(font, leftPos + 82, topPos + 5, 86, 11, Component.literal("Search"));
-        ag$search.setHint(Component.literal("Search…").withStyle(ChatFormatting.DARK_GRAY));
         ag$search.setMaxLength(50);
         ag$search.setValue(ag$query);
         ag$search.setResponder(s -> {
@@ -106,7 +105,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
         boolean ours = ag$ours();
         if (ag$search != null) {
             ag$search.visible = ours;
-            if (!ours) ag$search.setFocused(false);
+            if (!ours) ag$search.setFocus(false);
         }
         for (int i = 0; i < ag$filters.size(); i++) {
             ag$filters.get(i).visible = ours;
@@ -115,12 +114,19 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
     }
 
     @Unique
+    private java.util.List<ItemStack> ag$items() {
+        net.minecraft.core.NonNullList<ItemStack> l = net.minecraft.core.NonNullList.create();
+        CreativeModeTab.TABS[selectedTab].fillItemList(l);
+        return l;
+    }
+
+    @Unique
     private void ag$apply() {
         ag$visibility();
         if (!ag$ours()) return;
         String q = ag$query.toLowerCase(Locale.ROOT).trim();
         menu.items.clear();
-        for (ItemStack s : selectedTab.getDisplayItems()) {
+        for (ItemStack s : ag$items()) {
             if (ag$theme != -2) {
                 if (!(s.getItem() instanceof Themed t)) continue;
                 String key = t.key();

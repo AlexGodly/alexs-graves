@@ -72,7 +72,7 @@ public class TombstoneScreen extends Screen {
         GuiGraphics g = new GuiGraphics(ps);
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, H, Component.literal("✝ Engrave the stone"));
-        for (EditBox e : boxes) Theme.field(g, e.getX() - 6, e.getY() - 5, e.getWidth() + 12, 18, e.isFocused());
+        for (EditBox e : boxes) Theme.field(g, e.x - 6, e.y - 5, e.getWidth() + 12, 18, e.isFocused());
     }
 
     @Override

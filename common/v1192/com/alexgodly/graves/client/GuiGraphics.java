@@ -79,11 +79,11 @@ public final class GuiGraphics extends GuiComponent {
     }
 
     public void renderItem(ItemStack stack, int x, int y) {
-        mc.getItemRenderer().renderAndDecorateItem(ps, stack, x, y);
+        mc.getItemRenderer().renderAndDecorateItem(stack, x, y);
     }
 
     public void renderItemDecorations(Font font, ItemStack stack, int x, int y) {
-        mc.getItemRenderer().renderGuiItemDecorations(ps, font, stack, x, y);
+        mc.getItemRenderer().renderGuiItemDecorations(font, stack, x, y);
     }
 
 

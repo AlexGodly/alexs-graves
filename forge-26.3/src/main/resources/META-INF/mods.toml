@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[67,)"
+loaderVersion = "[66,)"
 license = "All Rights Reserved"
 
 [[mods]]
@@ -13,7 +13,7 @@ description = '''Graves that keep every item when you die, with exact slot resto
 [[dependencies.alexs_graves]]
 modId = "forge"
 mandatory = true
-versionRange = "[67,)"
+versionRange = "[66,)"
 ordering = "NONE"
 side = "BOTH"
 

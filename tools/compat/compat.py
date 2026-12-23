@@ -38,6 +38,10 @@ if os.environ.get("LOCAL"):
     files = {}
     for n in os.listdir(os.path.join(here, "local")):
         if (n.endswith(".zip")) == kind.startswith("vanilla"):
+            # Mod jars named <mod>+<loader>-<mc>.jar only go to their own loader and version.
+            m = re.search(r"\+(fabric|neoforge|forge)-([\d.]+)\.jar$", n)
+            if m and (m.group(1) != kind or m.group(2) != mc):
+                continue
             files[n] = ("local", None)
 os.makedirs("dl", exist_ok=True)
 for name, (slug, url) in files.items():

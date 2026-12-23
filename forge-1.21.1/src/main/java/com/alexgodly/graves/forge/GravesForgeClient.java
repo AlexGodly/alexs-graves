@@ -14,7 +14,6 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddPackFindersEvent;
@@ -49,7 +48,9 @@ final class GravesForgeClient {
                     new net.minecraft.server.packs.PackSelectionConfig(false, Pack.Position.TOP, false));
             if (pack != null) e.addRepositorySource(c -> c.accept(pack));
         });
-        MinecraftForge.EVENT_BUS.addListener((RenderGuiEvent.Post e) -> com.alexgodly.graves.client.CoffinRest.render(e.getGuiGraphics(), e.getPartialTick()));
+        bus.addListener((net.minecraftforge.client.event.AddGuiOverlayLayersEvent e) -> e.getLayeredDraw().add(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Graves.MODID, "coffin_rest"),
+                (g, dt) -> com.alexgodly.graves.client.CoffinRest.render(g, dt.getGameTimeDeltaPartialTick(false))));
         MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> com.alexgodly.graves.client.CoffinRest.afterInit(e.getScreen()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END) ClientNet.tick();

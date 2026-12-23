@@ -29,8 +29,7 @@ public class GravesFabricClient implements ClientModInitializer {
         ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath(Graves.MODID, "classic_flat"),
                 FabricLoader.getInstance().getModContainer(Graves.MODID).orElseThrow(),
                 Component.literal("Alex's Graves: Classic Flat Models"), ResourcePackActivationType.NORMAL);
-        HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(Graves.MODID, "coffin_rest"),
-                (g, dt) -> CoffinRest.render(g, dt.getGameTimeDeltaPartialTick(false)));
+        HudRenderCallback.EVENT.register((g, dt) -> CoffinRest.render(g, dt.getGameTimeDeltaPartialTick(false)));
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> CoffinRest.afterInit(screen));
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(Graves.TOMBSTONE_BE.get(), TombstoneRenderer::new);

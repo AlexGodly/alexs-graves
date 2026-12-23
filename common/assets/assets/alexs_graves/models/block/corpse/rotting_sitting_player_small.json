@@ -6,7 +6,6 @@
   "t1": "alexs_graves:block/face8_rot",
   "t2": "alexs_graves:block/skin_rot",
   "t3": "alexs_graves:block/shoes",
-  "t4": "minecraft:block/mossy_cobblestone",
   "particle": "alexs_graves:block/rags"
  },
  "elements": [
@@ -696,124 +695,6 @@
       15.5
      ],
      "texture": "#t3"
-    }
-   }
-  },
-  {
-   "from": [
-    2.4,
-    0.0,
-    13.25
-   ],
-   "to": [
-    13.6,
-    11.2,
-    13.6
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0.5,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      16,
-      0.5
-     ],
-     "texture": "#t4"
-    }
-   }
-  },
-  {
-   "from": [
-    2.4,
-    11.2,
-    13.25
-   ],
-   "to": [
-    13.6,
-    16.8,
-    13.6
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      8,
-      16,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "south": {
-     "uv": [
-      0,
-      8,
-      16,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "east": {
-     "uv": [
-      0,
-      8,
-      0.5,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      8,
-      16,
-      16
-     ],
-     "texture": "#t4"
-    },
-    "up": {
-     "uv": [
-      0,
-      15.5,
-      16,
-      16
-     ],
-     "texture": "#t4"
     }
    }
   }

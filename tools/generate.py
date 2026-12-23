@@ -449,11 +449,11 @@ def main():
             sm.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
             sm.box(7.5, 26, 7.5, 8.5, 30, 8.5, 'ag:rope')
         elif pose == 'chained':
-            sm.box(0, 0, 15.5, 16, 32, 16, 'stone_bricks')
+            pass
             for x in (-3.5, 19.5):
                 sm.box(x - 1.5, 24.5, 14.5, x + 1.5, 27.5, 15.5, 'ag:shackle')
         elif pose == 'slumped':
-            sm.box(0, 0, 15.5, 16, 24, 16, 'cobblestone')
+            pass
         mj = sm.to_json() if sm.elements else {'parent': 'minecraft:block/block', 'textures': {'particle': 'alexs_graves:block/skin_tan'}, 'elements': []}
         f1, f2 = SKIN_RECIPES[i]
         for who, k in (('Steve', 'skin_corpse_' + pose), ('Alex', 'alex_corpse_' + pose)):

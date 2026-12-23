@@ -384,14 +384,12 @@ def _(m):
 @corpse('sitting_player_skeleton', 'Sitting Player Skeleton', 'spooky', C('bone', 'oak_planks'))
 def _(m):
     bones(m, PLAYER, 'sitting')
-    m.box(0, 0, 15.5, 16, 24, 16, 'stone_bricks')
 
 
 # ================================================================ PRISONERS (fresh, rotting and skeleton; sitting and hanging)
 @corpse('prisoner_corpse', 'Prisoner Corpse', 'horror', C('iron_bars', 'leather'))
 def _(m):
     sitting(m, GAUNT, PRISONER, knees_up=True)
-    m.box(0, 0, 15.5, 16, 20, 16, 'stone_bricks')
 
 
 @corpse('hanging_prisoner', 'Hanging Prisoner', 'horror', C('chain', 'leather'))
@@ -402,7 +400,6 @@ def _(m):
 @corpse('rotting_prisoner', 'Rotting Prisoner', 'horror', C('iron_bars', 'rotten_flesh'), gore=1, flies=True)
 def _(m):
     sitting(m, GAUNT, PR_ROT, knees_up=True, slump=-22.5)
-    m.box(0, 0, 15.5, 16, 20, 16, 'mossy_stone_bricks')
 
 
 @corpse('rotting_hanging_prisoner', 'Rotting Hanging Prisoner', 'horror', C('chain', 'rotten_flesh'), gore=1, flies=True)
@@ -413,7 +410,6 @@ def _(m):
 @corpse('prisoner_skeleton', 'Prisoner Skeleton', 'spooky', C('iron_bars', 'bone'))
 def _(m):
     bones(m, GAUNT, 'sitting')
-    m.box(0, 0, 15.5, 16, 20, 16, 'stone_bricks')
 
 
 @corpse('hanging_prisoner_skeleton', 'Hanging Prisoner Skeleton', 'spooky', C('chain', 'bone'))
@@ -434,13 +430,11 @@ def _(m):
 @corpse('slumped_prisoner', 'Slumped Prisoner', 'horror', C('cobblestone', 'leather'))
 def _(m):
     slumped(m, GAUNT, PRISONER)
-    m.box(0, 0, 15.5, 16, 20, 16, 'cobblestone')
 
 
 @corpse('rotting_slumped_prisoner', 'Rotting Slumped Prisoner', 'horror', C('cobblestone', 'rotten_flesh'), gore=1, flies=True)
 def _(m):
     slumped(m, GAUNT, PR_ROT)
-    m.box(0, 0, 15.5, 16, 20, 16, 'mossy_cobblestone')
 
 
 @corpse('hanged_prisoner', 'Hanged Prisoner', 'horror', C('lead', 'leather'))
@@ -517,7 +511,6 @@ def _(m):
 @corpse('rotting_sitting_player', 'Rotting Sitting Player Corpse', 'horror', C('oak_planks', 'rotten_flesh'), gore=1, flies=True)
 def _(m):
     sitting(m, PLAYER, ROTTEN, slump=22.5)
-    m.box(0, 0, 15.5, 16, 24, 16, 'mossy_cobblestone')
 
 
 @corpse('burnt_sitting_player', 'Burnt Sitting Player Corpse', 'nether', C('oak_planks', 'charcoal'))
@@ -605,7 +598,6 @@ def _(m):
 @corpse('slumped_player_corpse', 'Slumped Player Corpse', 'overworld', C('cobblestone', 'white_wool'))
 def _(m):
     slumped(m, PLAYER, SCHOLAR)
-    m.box(0, 0, 15.5, 16, 24, 16, 'cobblestone')
 
 
 def skin_item_model(pose, alex):
@@ -637,5 +629,4 @@ def skin_item_model(pose, alex):
         m.elements += shifted(sub, -0.6)
     else:
         slumped(m, B, L)
-        m.box(0, 0, 15.5, 16, 24, 16, 'cobblestone')
     return m

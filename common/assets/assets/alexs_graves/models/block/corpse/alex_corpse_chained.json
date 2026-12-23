@@ -2,129 +2,10 @@
  "parent": "minecraft:block/block",
  "render_type": "minecraft:cutout",
  "textures": {
-  "t0": "minecraft:block/stone_bricks",
-  "t1": "alexs_graves:block/shackle",
-  "particle": "minecraft:block/stone_bricks"
+  "t0": "alexs_graves:block/shackle",
+  "particle": "alexs_graves:block/shackle"
  },
  "elements": [
-  {
-   "from": [
-    0,
-    0,
-    15.5
-   ],
-   "to": [
-    16,
-    16,
-    16
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0.5,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      16,
-      0.5
-     ],
-     "texture": "#t0"
-    }
-   }
-  },
-  {
-   "from": [
-    0,
-    16,
-    15.5
-   ],
-   "to": [
-    16,
-    32,
-    16
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0.5,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "west": {
-     "uv": [
-      15.5,
-      0,
-      16,
-      16
-     ],
-     "texture": "#t0"
-    },
-    "up": {
-     "uv": [
-      0,
-      15.5,
-      16,
-      16
-     ],
-     "texture": "#t0"
-    }
-   }
-  },
   {
    "from": [
     -5.0,
@@ -144,7 +25,7 @@
       5.0,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "south": {
      "uv": [
@@ -153,7 +34,7 @@
       14.0,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "east": {
      "uv": [
@@ -162,7 +43,7 @@
       1.5,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "west": {
      "uv": [
@@ -171,7 +52,7 @@
       15.5,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "up": {
      "uv": [
@@ -180,7 +61,7 @@
       14.0,
       15.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "down": {
      "uv": [
@@ -189,7 +70,7 @@
       14.0,
       1.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     }
    }
   },
@@ -212,7 +93,7 @@
       14.0,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "south": {
      "uv": [
@@ -221,7 +102,7 @@
       5.0,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "east": {
      "uv": [
@@ -230,7 +111,7 @@
       1.5,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "west": {
      "uv": [
@@ -239,7 +120,7 @@
       15.5,
       7.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "up": {
      "uv": [
@@ -248,7 +129,7 @@
       5.0,
       15.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     },
     "down": {
      "uv": [
@@ -257,7 +138,7 @@
       5.0,
       1.5
      ],
-     "texture": "#t1"
+     "texture": "#t0"
     }
    }
   }

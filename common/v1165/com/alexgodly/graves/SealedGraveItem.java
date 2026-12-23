@@ -1,0 +1,57 @@
+package com.alexgodly.graves;
+
+import java.util.List;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+/** A grave picked up by a friend. Only its owner can open it (right-click). */
+public class SealedGraveItem extends Item {
+    public SealedGraveItem(Properties props) {
+        super(props);
+    }
+
+    public static ItemStack create(GraveRecord g) {
+        ItemStack s = new ItemStack(Graves.SEALED_GRAVE.get());
+        CompoundTag t = new CompoundTag();
+        t.putInt("grave", g.id);
+        if (g.owner != null) t.putUUID("owner", g.owner);
+        t.putString("name", g.ownerName);
+        s.setTag(t);
+        s.setHoverName(new net.minecraft.network.chat.TextComponent("Sealed grave of " + g.ownerName).withStyle(s2 -> s2.withItalic(false).withColor(ChatFormatting.GOLD)));
+        return s;
+    }
+
+    private static CompoundTag data(ItemStack s) {
+        CompoundTag t = s.getTag();
+        return t == null ? new CompoundTag() : t;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack s = player.getItemInHand(hand);
+        if (!level.isClientSide && player instanceof ServerPlayer sp) {
+            CompoundTag t = data(s);
+            if (GraveManager.openSealed(sp, t.getInt("grave"), t.hasUUID("owner") ? t.getUUID("owner") : null)) {
+                s.shrink(1);
+            }
+        }
+        return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level ctx, List<Component> lines, TooltipFlag flag) {
+        CompoundTag t = data(stack);
+        lines.add(new net.minecraft.network.chat.TextComponent("Holds the items of " + t.getString("name") + ".").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TextComponent("Only they can open it: right-click.").withStyle(ChatFormatting.GRAY));
+    }
+}

@@ -48,7 +48,7 @@ public final class Graves {
     public static Supplier<net.minecraft.world.item.crafting.RecipeSerializer<MaterialCoffinRecipe>> MATERIAL_COFFIN_RECIPE;
 
     public static net.minecraft.world.item.crafting.RecipeSerializer<MaterialCoffinRecipe> newMaterialCoffinSerializer() {
-        return new net.minecraft.world.item.crafting.CustomRecipe.Serializer<>(MaterialCoffinRecipe::new);
+        return new net.minecraft.world.item.crafting.RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(MaterialCoffinRecipe.INSTANCE), net.minecraft.network.codec.StreamCodec.unit(MaterialCoffinRecipe.INSTANCE));
     }
 
     public static Item newRandomCoffin(Item.Properties props) {

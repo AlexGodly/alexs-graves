@@ -59,15 +59,31 @@ public final class Payloads {
     }
 
     /** The graves menu: my graves, history and (admins) all graves. */
-    public record Menu(boolean admin, boolean canTeleport, int style, List<Row> mine, List<Row> history, List<Row> all, String settingsJson)
-            implements CustomPacketPayload {
+    public record Menu(boolean admin, boolean canTeleport, int style, List<Row> mine, List<Row> history, List<Row> all, String settingsJson,
+                       List<com.alexgodly.graves.Crafting.Entry> recipes) implements CustomPacketPayload {
         public static final Type<Menu> TYPE = typeOf("menu");
         public static final StreamCodec<RegistryFriendlyByteBuf, Menu> CODEC = StreamCodec.of(
                 (b, m) -> {
                     b.writeBoolean(m.admin); b.writeBoolean(m.canTeleport); b.writeVarInt(m.style);
                     rows(b, m.mine); rows(b, m.history); rows(b, m.all); b.writeUtf(m.settingsJson, 32767);
+                    b.writeVarInt(m.recipes.size());
+                    for (com.alexgodly.graves.Crafting.Entry e : m.recipes) {
+                        b.writeUtf(e.id().toString());
+                        for (int i = 0; i < 9; i++) net.minecraft.world.item.crafting.Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC.encode(b, java.util.Optional.ofNullable(e.grid().get(i)));
+                        ItemStack.OPTIONAL_STREAM_CODEC.encode(b, e.result());
+                    }
                 },
-                b -> new Menu(b.readBoolean(), b.readBoolean(), b.readVarInt(), rows(b), rows(b), rows(b), b.readUtf(32767)));
+                b -> {
+                    Menu m = new Menu(b.readBoolean(), b.readBoolean(), b.readVarInt(), rows(b), rows(b), rows(b), b.readUtf(32767), new ArrayList<>());
+                    int n = b.readVarInt();
+                    for (int k = 0; k < n; k++) {
+                        Identifier id = Identifier.parse(b.readUtf());
+                        List<net.minecraft.world.item.crafting.Ingredient> grid = new ArrayList<>();
+                        for (int i = 0; i < 9; i++) grid.add(net.minecraft.world.item.crafting.Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC.decode(b).orElse(null));
+                        m.recipes.add(new com.alexgodly.graves.Crafting.Entry(id, grid, ItemStack.OPTIONAL_STREAM_CODEC.decode(b)));
+                    }
+                    return m;
+                });
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

@@ -32,12 +32,6 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     public void setProfile(ResolvableProfile p) {
         this.profile = p;
         sync();
-        if (p != null && !p.isResolved() && level != null && level.getServer() != null) {
-            p.resolve().thenAcceptAsync(r -> {
-                this.profile = r;
-                sync();
-            }, level.getServer());
-        }
     }
 
     public void sync() {

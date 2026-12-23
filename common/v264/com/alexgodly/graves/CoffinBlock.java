@@ -1,6 +1,5 @@
 package com.alexgodly.graves;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +27,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** A coffin or urn you can store things in. */
 public class CoffinBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
-    public static final MapCodec<CoffinBlock> CODEC = simpleCodec(p -> new CoffinBlock(p, 0));
     public final int coffin;
     private final VoxelShape[] shapes = new VoxelShape[4];
 
@@ -39,10 +37,6 @@ public class CoffinBlock extends HorizontalDirectionalBlock implements EntityBlo
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -71,14 +65,8 @@ public class CoffinBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof CoffinBlockEntity be) {
-                Containers.dropContents(level, pos, be);
-                level.updateNeighbourForOutputSignal(pos, this);
-            }
-        }
-        super.onRemove(state, level, pos, newState, moved);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
+        net.minecraft.world.Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override
@@ -92,7 +80,7 @@ public class CoffinBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, net.minecraft.core.Direction dir) {
         return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 

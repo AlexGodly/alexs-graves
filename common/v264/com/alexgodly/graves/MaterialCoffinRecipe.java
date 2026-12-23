@@ -15,8 +15,10 @@ import net.minecraft.world.level.block.Block;
  * chest = coffin (sarcophagus for stone), trapped chest = casket, barrel = small coffin, ladder = standing coffin.
  */
 public class MaterialCoffinRecipe extends CustomRecipe {
-    public MaterialCoffinRecipe(CraftingBookCategory category) {
-        super(category);
+    public static final MaterialCoffinRecipe INSTANCE = new MaterialCoffinRecipe();
+
+    public MaterialCoffinRecipe() {
+        super();
     }
 
     private static int find(CraftingInput in) {
@@ -37,19 +39,14 @@ public class MaterialCoffinRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput in, HolderLookup.Provider reg) {
+    public ItemStack assemble(CraftingInput in) {
         int c = find(in);
         if (c < 0) return ItemStack.EMPTY;
         return MaterialCoffins.make(c, ((BlockItem) in.getItem(0).getItem()).getBlock());
     }
 
     @Override
-    public boolean canCraftInDimensions(int w, int h) {
-        return w >= 3 && h >= 3;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return Graves.MATERIAL_COFFIN_RECIPE.get();
     }
 }

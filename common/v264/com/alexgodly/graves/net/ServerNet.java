@@ -141,7 +141,8 @@ public final class ServerNet {
             for (GraveRecord g : act) all.add(row(server, g));
         }
         Payloads.toClient.accept(p, new Payloads.Menu(admin, admin || GravesConfig.get().playersCanTeleport,
-                data.styles.getOrDefault(p.getUUID(), 0), mine, history, all, admin ? GravesConfig.toJson() : ""));
+                data.styles.getOrDefault(p.getUUID(), 0), mine, history, all, admin ? GravesConfig.toJson() : "",
+                com.alexgodly.graves.Crafting.all(server.getRecipeManager(), server.registryAccess())));
     }
 
     public static void sendView(ServerPlayer p, GraveRecord g) {

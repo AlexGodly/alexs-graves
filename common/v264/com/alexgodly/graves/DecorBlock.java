@@ -1,6 +1,5 @@
 package com.alexgodly.graves;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,7 +15,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A graveyard decoration: fences, gates, lamps, candles, statues, trees and the rest. */
 public class DecorBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<DecorBlock> CODEC = simpleCodec(p -> new DecorBlock(p, 0));
     private static final VoxelShape[][] SHAPES = new VoxelShape[DecorStyles.COUNT][4];
 
     static {
@@ -33,10 +31,6 @@ public class DecorBlock extends HorizontalDirectionalBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

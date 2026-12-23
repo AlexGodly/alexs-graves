@@ -1,6 +1,5 @@
 package com.alexgodly.graves;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +29,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Styles with a flat stone face can be written on like a sign.
  */
 public class StyleBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<StyleBlock> CODEC = simpleCodec(p -> new StyleBlock(p, 0));
     public final int style;
 
     public StyleBlock(Properties props, int style) {
@@ -44,10 +42,6 @@ public class StyleBlock extends HorizontalDirectionalBlock implements EntityBloc
         return style >= 0 && style < GraveStyles.COUNT && GraveStyles.TEXT[style].length > 0;
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

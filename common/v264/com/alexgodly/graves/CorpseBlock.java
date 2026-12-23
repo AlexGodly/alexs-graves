@@ -1,6 +1,5 @@
 package com.alexgodly.graves;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +14,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A decorative corpse. Feet point the way the player was looking when placing it. */
 public class CorpseBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<CorpseBlock> CODEC = simpleCodec(p -> new CorpseBlock(p, 0));
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<CorpseSize> SIZE =
             net.minecraft.world.level.block.state.properties.EnumProperty.create("size", CorpseSize.class);
     public final int corpse;
@@ -33,10 +31,6 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIZE, CorpseSize.NORMAL));
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -70,7 +64,7 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
             return net.minecraft.world.InteractionResult.SUCCESS;
         }
         if (CorpseStyles.SKIN_POSE[corpse] < 0) return net.minecraft.world.InteractionResult.PASS;
-        if (!level.isClientSide()) toSkin(level, pos, state, new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()), player);
+        if (!level.isClientSide()) toSkin(level, pos, state, net.minecraft.world.item.component.ResolvableProfile.createResolved(player.getGameProfile()), player);
         return net.minecraft.world.InteractionResult.SUCCESS;
     }
 

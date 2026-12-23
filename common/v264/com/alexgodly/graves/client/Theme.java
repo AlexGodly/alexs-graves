@@ -129,7 +129,7 @@ public final class Theme {
 
     public static ItemStack head(String name) {
         ItemStack s = new ItemStack(Items.PLAYER_HEAD);
-        s.set(DataComponents.PROFILE, new ResolvableProfile(Optional.of(name), Optional.empty(), new PropertyMap()));
+        s.set(DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createUnresolved(name));
         return s;
     }
 }

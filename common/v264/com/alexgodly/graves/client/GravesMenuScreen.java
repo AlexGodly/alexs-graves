@@ -148,9 +148,7 @@ public class GravesMenuScreen extends Screen {
             }
             shownStyles = out;
         } else if (tab == RECIPES) {
-            if (recipes.isEmpty() && minecraft != null && minecraft.level != null) {
-                recipes = Crafting.all(minecraft.level.getRecipeManager(), minecraft.level.registryAccess());
-            }
+            if (recipes.isEmpty()) recipes = m.recipes();
             List<Crafting.Entry> out = new ArrayList<>();
             int cat = filter();
             int th = SORT.getOrDefault(RECIPES, 0);
@@ -194,7 +192,7 @@ public class GravesMenuScreen extends Screen {
     private static boolean matchesRecipe(Crafting.Entry e, String q) {
         if (e.result().getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) return true;
         for (Ingredient ing : e.grid()) {
-            for (ItemStack s : ing.getItems()) {
+            for (ItemStack s : Crafting.options(ing)) {
                 if (s.getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) return true;
             }
         }
@@ -488,8 +486,8 @@ public class GravesMenuScreen extends Screen {
                 int sx = gx + (k % 3) * 19, sy = gy + (k / 3) * 19;
                 Theme.slot(g, sx, sy);
                 Ingredient ing = selected.grid().get(k);
-                if (ing.isEmpty()) continue;
-                ItemStack[] opts = ing.getItems();
+                if (ing == null) continue;
+                ItemStack[] opts = Crafting.options(ing);
                 if (opts.length == 0) continue;
                 ItemStack show = opts[(int) (t % opts.length)];
                 g.fill(sx + 1, sy + 1, sx + 17, sy + 17, have[k] ? 0x3020C020 : 0x50C02020);

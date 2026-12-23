@@ -16,6 +16,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.crafting.CraftingInput;
 
 /** The mod's recipes as the Recipes tab shows them, and crafting straight from the player's inventory. */
 public final class Crafting {
@@ -27,8 +28,16 @@ public final class Crafting {
         return new Entry(RANDOM_CORPSE, List.of(b, f, b, f, e, f, b, f, b), new ItemStack(Graves.RANDOM_CORPSE.get()));
     }
 
-    /** One recipe: a 3x3 grid (empty ingredients for empty slots) and what it makes. */
+    /** One recipe: a 3x3 grid (null for empty slots) and what it makes. */
     public record Entry(Identifier id, List<Ingredient> grid, ItemStack result) {}
+
+    /** The items an ingredient accepts, for showing it. */
+    public static ItemStack[] options(Ingredient ing) {
+        return ing == null ? new ItemStack[0] : ing.items().map(h -> new ItemStack(h.value())).toArray(ItemStack[]::new);
+    }
+
+    /** Recipes as the client last received them from the server (26.x clients don't get recipes themselves). */
+    public static List<Entry> clientList = new ArrayList<>();
 
     private Crafting() {}
 
@@ -40,8 +49,8 @@ public final class Crafting {
 
     public static List<Entry> all(RecipeManager rm, HolderLookup.Provider reg) {
         List<Entry> out = new ArrayList<>();
-        for (RecipeHolder<CraftingRecipe> h : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
-            if (!h.id().getNamespace().equals(Graves.MODID)) continue;
+        for (RecipeHolder<?> h : rm.getRecipes()) {
+            if (!h.id().identifier().getNamespace().equals(Graves.MODID)) continue;
             Entry e = toEntry(h, reg);
             if (e != null && visible(e.result())) out.add(e);
         }
@@ -51,8 +60,8 @@ public final class Crafting {
                 Ingredient ring = CoffinStyles.MATERIAL[i] == 2
                         ? Ingredient.of(Items.STONE, Items.STONE_BRICKS, Items.DEEPSLATE_BRICKS, Items.POLISHED_BLACKSTONE_BRICKS, Items.SANDSTONE,
                                 Items.QUARTZ_BLOCK, Items.MUD_BRICKS, Items.END_STONE_BRICKS, Items.PURPUR_BLOCK, Items.TUFF_BRICKS)
-                        : Ingredient.of(net.minecraft.tags.ItemTags.PLANKS);
-                Ingredient core = Ingredient.of(BuiltInRegistries.ITEM.get(Identifier.withDefaultNamespace(CoffinStyles.CORE[i])));
+                        : Ingredient.of(reg.lookupOrThrow(net.minecraft.core.registries.Registries.ITEM).getOrThrow(net.minecraft.tags.ItemTags.PLANKS));
+                Ingredient core = Ingredient.of(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(CoffinStyles.CORE[i])));
                 out.add(new Entry(Identifier.fromNamespaceAndPath(Graves.MODID, "material/" + CoffinStyles.KEYS[i]),
                         List.of(ring, ring, ring, ring, core, ring, ring, ring, ring), new ItemStack(Graves.COFFIN_ITEMS.get(i).get())));
             }
@@ -76,22 +85,23 @@ public final class Crafting {
         return !(s.getItem() instanceof Themed t) || t.allowed();
     }
 
-    private static Entry toEntry(RecipeHolder<CraftingRecipe> h, HolderLookup.Provider reg) {
+    private static Entry toEntry(RecipeHolder<?> h, HolderLookup.Provider reg) {
         List<Ingredient> grid = new ArrayList<>();
-        for (int i = 0; i < 9; i++) grid.add(Ingredient.EMPTY);
+        for (int i = 0; i < 9; i++) grid.add(null);
+        Identifier id = h.id().identifier();
         if (h.value() instanceof net.minecraft.world.item.crafting.ShapelessRecipe sl) {
-            NonNullList<Ingredient> ing = sl.getIngredients();
+            List<Ingredient> ing = sl.placementInfo().ingredients();
             for (int i = 0; i < Math.min(9, ing.size()); i++) grid.set(i, ing.get(i));
-            return new Entry(h.id(), grid, sl.getResultItem(reg).copy());
+            return new Entry(id, grid, sl.assemble(CraftingInput.EMPTY).copy());
         }
         if (!(h.value() instanceof ShapedRecipe r)) return null;
-        NonNullList<Ingredient> ing = r.getIngredients();
+        List<java.util.Optional<Ingredient>> ing = r.getIngredients();
         for (int y = 0; y < r.getHeight(); y++) {
             for (int x = 0; x < r.getWidth(); x++) {
-                grid.set(y * 3 + x, ing.get(y * r.getWidth() + x));
+                grid.set(y * 3 + x, ing.get(y * r.getWidth() + x).orElse(null));
             }
         }
-        return new Entry(h.id(), grid, r.getResultItem(reg).copy());
+        return new Entry(id, grid, r.assemble(CraftingInput.EMPTY).copy());
     }
 
     public static Entry find(RecipeManager rm, HolderLookup.Provider reg, Identifier id) {
@@ -108,10 +118,11 @@ public final class Crafting {
     public static Entry specialize(Entry e, Inventory inv) {
         if (!e.id().getPath().startsWith("material/") || !MaterialCoffins.materialOf(e.result()).isEmpty()) return e;
         int c = MaterialCoffins.index(e.id().getPath().substring("material/".length()));
-        ItemStack coreStack = e.grid().get(4).getItems().length > 0 ? e.grid().get(4).getItems()[0] : ItemStack.EMPTY;
+        ItemStack[] core = options(e.grid().get(4));
+        ItemStack coreStack = core.length > 0 ? core[0] : ItemStack.EMPTY;
         java.util.Map<net.minecraft.world.item.Item, Integer> counts = new java.util.LinkedHashMap<>();
         for (int i = 0; i < 36; i++) {
-            ItemStack s = inv.items.get(i);
+            ItemStack s = inv.getItem(i);
             if (!s.isEmpty() && MaterialCoffins.valid(s)) counts.merge(s.getItem(), s.getCount(), Integer::sum);
         }
         for (var en : counts.entrySet()) {
@@ -129,7 +140,7 @@ public final class Crafting {
     public static int canMake(Entry e, Inventory inv) {
         e = specialize(e, inv);
         List<ItemStack> pool = new ArrayList<>();
-        for (int i = 0; i < 36; i++) pool.add(inv.items.get(i).copy());
+        for (int i = 0; i < 36; i++) pool.add(inv.getItem(i).copy());
         int n = 0;
         while (n < 64 && take(e, pool)) n++;
         return n;
@@ -139,11 +150,11 @@ public final class Crafting {
     public static boolean[] have(Entry e, Inventory inv) {
         e = specialize(e, inv);
         List<ItemStack> pool = new ArrayList<>();
-        for (int i = 0; i < 36; i++) pool.add(inv.items.get(i).copy());
+        for (int i = 0; i < 36; i++) pool.add(inv.getItem(i).copy());
         boolean[] out = new boolean[9];
         for (int k = 0; k < 9; k++) {
             Ingredient ing = e.grid().get(k);
-            if (ing.isEmpty()) {
+            if (ing == null) {
                 out[k] = true;
                 continue;
             }
@@ -162,7 +173,7 @@ public final class Crafting {
         List<ItemStack> copy = new ArrayList<>();
         for (ItemStack s : pool) copy.add(s.copy());
         for (Ingredient ing : e.grid()) {
-            if (ing.isEmpty()) continue;
+            if (ing == null) continue;
             boolean found = false;
             for (ItemStack s : copy) {
                 if (!s.isEmpty() && ing.test(s)) {
@@ -181,9 +192,9 @@ public final class Crafting {
     public static boolean craftOnce(Entry e, Inventory inv) {
         e = specialize(e, inv);
         List<ItemStack> pool = new ArrayList<>();
-        for (int i = 0; i < 36; i++) pool.add(inv.items.get(i).copy());
+        for (int i = 0; i < 36; i++) pool.add(inv.getItem(i).copy());
         if (!take(e, pool)) return false;
-        for (int i = 0; i < 36; i++) inv.items.set(i, pool.get(i));
+        for (int i = 0; i < 36; i++) inv.setItem(i, pool.get(i));
         return true;
     }
 }

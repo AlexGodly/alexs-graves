@@ -3,7 +3,6 @@ package com.alexgodly.graves;
 import java.util.Optional;
 
 import com.mojang.authlib.properties.PropertyMap;
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -40,7 +39,6 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
     public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged", "chained", "slumped"};
     public static final String[] LOOKS = {"Fresh", "Pale", "Rotting", "Bloody", "Burnt", "Frozen", "Drowned", "Skeleton", "Wither skeleton",
             "Prisoner", "Rotting prisoner", "Knight"};
-    public static final MapCodec<SkinCorpseBlock> CODEC = simpleCodec(p -> new SkinCorpseBlock(p, 0));
     /** A baby-sized player (big head, small body) instead of a grown-up one. */
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty BABY =
             net.minecraft.world.level.block.state.properties.BooleanProperty.create("baby");
@@ -59,10 +57,6 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(BABY, false));
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -129,7 +123,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
             return InteractionResult.SUCCESS;
         }
         if (!level.isClientSide()) {
-            be.setProfile(new ResolvableProfile(player.getGameProfile()));
+            be.setProfile(net.minecraft.world.item.component.ResolvableProfile.createResolved(player.getGameProfile()));
             player.sendOverlayMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY));
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
         }
@@ -141,7 +135,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
         if (stack.is(Items.PLAYER_HEAD) && stack.has(DataComponents.PROFILE)) return stack.get(DataComponents.PROFILE);
         if (stack.is(Items.NAME_TAG) && stack.has(DataComponents.CUSTOM_NAME)) {
             String name = stack.getHoverName().getString().trim();
-            if (name.matches("[A-Za-z0-9_]{1,16}")) return new ResolvableProfile(Optional.of(name), Optional.empty(), new PropertyMap());
+            if (name.matches("[A-Za-z0-9_]{1,16}")) return net.minecraft.world.item.component.ResolvableProfile.createUnresolved(name);
         }
         return null;
     }

@@ -27,6 +27,7 @@ sourceSets {
         resources {
             srcDir '../common/assets'
             srcDir '../common/data1206'
+            srcDir '../common/res26items'
             exclude { it.file.path.contains('common/assets/data/') }
         }
     }
@@ -41,6 +42,8 @@ dependencies {
 }
 
 processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    eachFile { if (it.file.path.contains('common/assets') && new File(file('../common/res26items'), it.path).exists()) it.exclude() }
     inputs.property 'version', mod_version
     filesMatching('META-INF/neoforge.mods.toml') {
         expand 'version': mod_version

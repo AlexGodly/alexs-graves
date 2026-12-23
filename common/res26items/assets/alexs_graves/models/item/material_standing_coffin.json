@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/coffin/material_standing_coffin",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    0.89,
+    -3.64,
+    0
+   ],
+   "scale": [
+    0.511,
+    0.511,
+    0.511
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.5,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.79,
+    0
+   ],
+   "scale": [
+    0.464,
+    0.464,
+    0.464
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.55,
+    3.11,
+    0
+   ],
+   "scale": [
+    0.515,
+    0.515,
+    0.515
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.55,
+    3.11,
+    0
+   ],
+   "scale": [
+    0.515,
+    0.515,
+    0.515
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.18,
+    -2.36,
+    0
+   ],
+   "scale": [
+    0.393,
+    0.393,
+    0.393
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    1.18,
+    -2.36,
+    0
+   ],
+   "scale": [
+    0.393,
+    0.393,
+    0.393
+   ]
+  }
+ }
+}

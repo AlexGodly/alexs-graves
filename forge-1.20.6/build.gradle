@@ -20,7 +20,7 @@ sourceSets {
     main {
         java {
             srcDir '../common/v1206'
-            exclude { it.file.path.contains('common/v121') && (it.file.path.endsWith('mixin/PlayerMixin.java')) }
+            exclude { it.file.path.contains('common/v1206') && it.file.path.endsWith('mixin/PlayerMixin.java') }
         }
         resources {
             srcDir '../common/assets'

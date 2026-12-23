@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/coffin/material_sarcophagus",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.53,
+    0
+   ],
+   "scale": [
+    0.571,
+    0.571,
+    0.571
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.93,
+    0
+   ],
+   "scale": [
+    0.467,
+    0.467,
+    0.467
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.73,
+    0
+   ],
+   "scale": [
+    0.867,
+    0.867,
+    0.867
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.83,
+    0
+   ],
+   "scale": [
+    0.277,
+    0.277,
+    0.277
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.83,
+    0
+   ],
+   "scale": [
+    0.277,
+    0.277,
+    0.277
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.69,
+    0
+   ],
+   "scale": [
+    0.346,
+    0.346,
+    0.346
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.69,
+    0
+   ],
+   "scale": [
+    0.346,
+    0.346,
+    0.346
+   ]
+  }
+ }
+}

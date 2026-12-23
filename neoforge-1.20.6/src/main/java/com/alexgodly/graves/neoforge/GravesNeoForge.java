@@ -255,7 +255,7 @@ public class GravesNeoForge {
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new));
             Graves.openTombstoneEditor = ClientNet::openTombstone;
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Post e) ->
-                    com.alexgodly.graves.client.CoffinRest.render(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+                    com.alexgodly.graves.client.CoffinRest.render(e.getGuiGraphics(), e.getPartialTick()));
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) ->
                     com.alexgodly.graves.client.CoffinRest.afterInit(e.getScreen()));
             bus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(
@@ -266,48 +266,7 @@ public class GravesNeoForge {
                     net.minecraft.server.packs.repository.Pack.Position.TOP));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(SKIN_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new));
             bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new));
-            bus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
-                net.neoforged.neoforge.client.extensions.common.IClientItemExtensions ext = new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-                    private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer r;
-
-                    @Override
-                    public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                        if (r == null) {
-                            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-                            r = new net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
-                                @Override
-                                public void renderByItem(ItemStack stack, net.minecraft.world.item.ItemDisplayContext ctx, com.mojang.blaze3d.vertex.PoseStack ps,
-                                                         net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
-                                    com.alexgodly.graves.client.MaterialCoffinRenderer.renderItem(stack, ps, buffers, light, overlay);
-                                }
-                            };
-                        }
-                        return r;
-                    }
-                };
-                for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
-                    if (com.alexgodly.graves.MaterialCoffins.isMaterial(i)) e.registerItem(ext, Graves.COFFIN_ITEMS.get(i).get());
-                }
-                net.neoforged.neoforge.client.extensions.common.IClientItemExtensions mobExt = new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-                    private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer r;
-
-                    @Override
-                    public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                        if (r == null) {
-                            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-                            r = new net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
-                                @Override
-                                public void renderByItem(ItemStack stack, net.minecraft.world.item.ItemDisplayContext ctx, com.mojang.blaze3d.vertex.PoseStack ps,
-                                                         net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
-                                    com.alexgodly.graves.client.SkinCorpseRenderer.renderItem(stack, ps, buffers, light, overlay);
-                                }
-                            };
-                        }
-                        return r;
-                    }
-                };
-                for (var mi : Graves.MOB_CORPSE_ITEMS) e.registerItem(mobExt, mi.get());
-            });
+            // Material coffin and mob corpse items use static 3D models on this version (common/res26items).
             bus.addListener((RegisterKeyMappingsEvent e) -> e.register(ClientNet.MENU_KEY));
             bus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) -> e.register(BIG_COFFIN.get(), com.alexgodly.graves.client.BigCoffinScreen::new));
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientNet.tick());

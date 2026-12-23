@@ -50,7 +50,7 @@ final class GravesForgeClient {
         });
         bus.addListener((net.minecraftforge.client.event.AddGuiOverlayLayersEvent e) -> e.getLayeredDraw().add(
                 new net.minecraft.resources.ResourceLocation(Graves.MODID, "coffin_rest"),
-                (g, dt) -> com.alexgodly.graves.client.CoffinRest.render(g, dt.getGameTimeDeltaPartialTick(false))));
+                (g, dt) -> com.alexgodly.graves.client.CoffinRest.render(g, dt)));
         MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> com.alexgodly.graves.client.CoffinRest.afterInit(e.getScreen()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END) ClientNet.tick();

@@ -103,6 +103,19 @@ def main():
                             fh.write(new)
                         n128 += 1
     print('1.21.8 and older files with old names:', n128)
+    # Static 3D item models (no item renderer needed), with pre-26 texture names, for loaders without item renderers.
+    items = os.path.join(ROOT, 'common', 'res26items')
+    shutil.rmtree(items, ignore_errors=True)
+    for base in (OUT, r128):
+        mroot = os.path.join(base, 'assets', 'alexs_graves', 'models')
+        for dp, _, files in os.walk(mroot):
+            for f in files:
+                path = os.path.join(dp, f)
+                out = os.path.join(items, os.path.relpath(path, base))
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                text = renamed(open(path).read(), older)
+                with open(out, 'w') as fh:
+                    fh.write(text)
     idir = os.path.join(OUT, 'assets', 'alexs_graves', 'items')
     shutil.rmtree(idir, ignore_errors=True)
     os.makedirs(idir)

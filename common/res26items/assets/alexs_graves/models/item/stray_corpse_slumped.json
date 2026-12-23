@@ -1,0 +1,124 @@
+{
+ "parent": "alexs_graves:block/corpse/stray_corpse_slumped_item",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    0.7,
+    -1.46,
+    0
+   ],
+   "scale": [
+    0.578,
+    0.578,
+    0.578
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.14,
+    0
+   ],
+   "scale": [
+    0.328,
+    0.328,
+    0.328
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -1.6,
+    0
+   ],
+   "scale": [
+    0.609,
+    0.609,
+    0.609
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.53,
+    3.93,
+    0
+   ],
+   "scale": [
+    0.527,
+    0.527,
+    0.527
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.53,
+    3.93,
+    0
+   ],
+   "scale": [
+    0.527,
+    0.527,
+    0.527
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.52,
+    -1.36,
+    0
+   ],
+   "scale": [
+    0.516,
+    0.516,
+    0.516
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.52,
+    -1.36,
+    0
+   ],
+   "scale": [
+    0.516,
+    0.516,
+    0.516
+   ]
+  }
+ }
+}

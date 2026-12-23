@@ -20,7 +20,7 @@ sourceSets {
     main {
         java {
             srcDir '../common/v121'
-            exclude { it.file.path.contains('common/v121') && it.file.path.endsWith('mixin/ServerPlayerMixin.java') }
+            exclude { it.file.path.contains('common/v121') && (it.file.path.endsWith('mixin/ServerPlayerMixin.java') || it.file.path.endsWith('mixin/PlayerMixin.java')) }
         }
         resources.srcDir '../common/assets'
     }
@@ -36,7 +36,6 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
-    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
 }
 
 processResources {

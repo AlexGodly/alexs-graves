@@ -29,7 +29,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -51,8 +51,8 @@ public class GravesNeoForgeClient {
                 screen(e, "big_coffin", BigCoffinScreen::new);
             }
         });
-        NeoForge.EVENT_BUS.addListener(RenderGuiEvent.Post.class, e ->
-                CoffinRest.render(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+        NeoForge.EVENT_BUS.addListener(RenderHudEvent.Post.class, e ->
+                CoffinRest.render(e.getGuiGraphics(), net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class, e -> CoffinRest.afterInit(e.getScreen()));
         bus.addListener(AddPackFindersEvent.class, e -> e.addPackFinders(Content.id("resourcepacks/classic_flat"),
                 PackType.CLIENT_RESOURCES, Component.literal("Alex's Graves: Classic Flat Models"),

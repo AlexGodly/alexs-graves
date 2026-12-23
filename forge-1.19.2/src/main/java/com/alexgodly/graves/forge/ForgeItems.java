@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
@@ -29,7 +29,7 @@ final class ForgeItems {
                     Minecraft mc = Minecraft.getInstance();
                     r = new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
                         @Override
-                        public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
+                        public void renderByItem(ItemStack stack, ItemTransforms.TransformType ctx, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
                             draw.draw(stack, ps, buffers, light, overlay);
                         }
                     };

@@ -10,6 +10,7 @@ buildscript {
 
 plugins {
     id 'eclipse'
+    id 'xyz.wagyourtail.jvmdowngrader' version '2.0.1'
     id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
 }
 
@@ -69,7 +70,7 @@ processResources {
     }
     eachFile { if (it.path == 'resourcepacks/classic_flat/pack.mcmeta' && it.file.path.contains('common/assets')) it.exclude() }
     doLast { project.copy { from '../common/tex1165'; into destinationDir } }
-    filesMatching('alexs_graves.mixins.json') { filter { it.replace('JAVA_17', 'JAVA_17') } }
+    filesMatching('alexs_graves.mixins.json') { filter { it.replace('JAVA_17', 'JAVA_8') } }
     def drop = file('../common/drop1165.txt').readLines().findAll { it } as Set
     eachFile {
         if (drop.contains(it.path)) it.exclude()
@@ -80,15 +81,36 @@ processResources {
     }
 }
 
+def tmpJars = layout.buildDirectory.dir('tmp-jars')
 tasks.named('jar', Jar).configure {
-    archiveClassifier = ''
+    archiveClassifier = 'java17'
+    destinationDirectory = tmpJars
     manifest {
         attributes(['Specification-Title': 'alexs_graves', 'Specification-Vendor': 'Alex Godly',
                     'Implementation-Title': "Alex's Graves", 'Implementation-Version': mod_version,
                     'Implementation-Vendor': 'Alex Godly', 'MixinConfigs': 'alexs_graves.mixins.json'])
     }
-    finalizedBy 'reobfJar'
 }
+
+// Built with Java 17, then turned into Java 8 classes: Forge 1.16.5 servers and launchers run on Java 8.
+task downgrade8(type: xyz.wagyourtail.jvmdg.gradle.task.DowngradeJar) {
+    inputFile = tasks.jar.archiveFile
+    downgradeTo = JavaVersion.VERSION_1_8
+    classpath = sourceSets.main.compileClasspath
+    archiveClassifier = 'java8'
+    destinationDirectory = tmpJars
+}
+task shade8(type: xyz.wagyourtail.jvmdg.gradle.task.ShadeJar) {
+    inputFile = downgrade8.archiveFile
+    downgradeTo = JavaVersion.VERSION_1_8
+    archiveClassifier = ''
+    manifest {
+        attributes(['MixinConfigs': 'alexs_graves.mixins.json'])
+    }
+}
+reobf { shade8 { } }
+shade8.finalizedBy('reobfShade8')
+build.dependsOn shade8
 
 
 tasks.withType(JavaCompile).configureEach {

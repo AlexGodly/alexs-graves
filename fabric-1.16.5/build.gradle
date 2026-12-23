@@ -1,5 +1,6 @@
 plugins {
     id 'fabric-loom' version '1.10-SNAPSHOT'
+    id 'xyz.wagyourtail.jvmdowngrader' version '2.0.1'
 }
 
 version = "${project.mod_version}+fabric-${project.minecraft_version}"
@@ -53,7 +54,7 @@ processResources {
     }
     eachFile { if (it.path == 'resourcepacks/classic_flat/pack.mcmeta' && it.file.path.contains('common/assets')) it.exclude() }
     doLast { project.copy { from '../common/tex1165'; into destinationDir } }
-    filesMatching('alexs_graves.mixins.json') { filter { it.replace('JAVA_17', 'JAVA_17') } }
+    filesMatching('alexs_graves.mixins.json') { filter { it.replace('JAVA_17', 'JAVA_8') } }
     def drop = file('../common/drop1165.txt').readLines().findAll { it } as Set
     eachFile {
         if (drop.contains(it.path)) it.exclude()
@@ -71,4 +72,28 @@ tasks.withType(JavaCompile).configureEach {
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
+}
+
+// Built with Java 17, then turned into Java 8 classes so the mod runs on old launchers too.
+def tmpJars = layout.buildDirectory.dir('tmp-jars')
+tasks.named('jar', Jar).configure {
+    archiveClassifier = 'java17'
+    destinationDirectory = tmpJars
+}
+task downgrade8(type: xyz.wagyourtail.jvmdg.gradle.task.DowngradeJar) {
+    inputFile = tasks.jar.archiveFile
+    downgradeTo = JavaVersion.VERSION_1_8
+    classpath = sourceSets.main.compileClasspath
+    archiveClassifier = 'java8'
+    destinationDirectory = tmpJars
+}
+task shade8(type: xyz.wagyourtail.jvmdg.gradle.task.ShadeJar) {
+    inputFile = downgrade8.archiveFile
+    downgradeTo = JavaVersion.VERSION_1_8
+    archiveClassifier = 'java8-shaded'
+    destinationDirectory = tmpJars
+}
+remapJar {
+    dependsOn shade8
+    inputFile = shade8.archiveFile
 }

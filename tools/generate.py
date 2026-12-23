@@ -67,7 +67,7 @@ def skin_pose(k):
     return 0
 
 
-SKIN_POSES = ['lying', 'face_down', 'sitting', 'hanging', 'hanged', 'chained', 'slumped']
+SKIN_POSES = ['lying', 'face_down', 'sitting', 'hanging', 'hanged', 'chained', 'slumped', 'standing']
 # Looks of the full-size player corpses (SkinCorpseBlock.LOOKS has the names, in this order).
 SKIN_LOOKS = ['fresh', 'pale', 'rotting', 'bloody', 'burnt', 'frozen', 'drowned', 'skeleton', 'wither_skeleton', 'prisoner',
               'rotting_prisoner', 'knight']
@@ -90,9 +90,9 @@ def skin_look(k):
 def skin_hide(k):
     """Body parts the full-size corpse is missing: 1 head, 2 right arm, 4 left arm, 8 both legs."""
     return (1 if 'headless' in k else 0) | (6 if 'armless' in k else 0) | (8 if 'legless' in k else 0)
-SKIN_NAMES = ['Lying', 'Face Down', 'Sitting', 'Hanging', 'Hanged', 'Chained', 'Slumped']
+SKIN_NAMES = ['Lying', 'Face Down', 'Sitting', 'Hanging', 'Hanged', 'Chained', 'Slumped', 'Standing']
 SKIN_RECIPES = [('leather', 'stick'), ('leather', 'string'), ('leather', 'oak_planks'), ('leather', 'chain'), ('leather', 'lead'),
-                ('leather', 'stone_bricks'), ('leather', 'cobblestone')]
+                ('leather', 'stone_bricks'), ('leather', 'cobblestone'), ('leather', 'oak_fence')]
 
 
 def head_spot(m):

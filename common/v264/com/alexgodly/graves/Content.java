@@ -40,6 +40,10 @@ public final class Content {
                 .pushReaction(PushReaction.IMMOVEABLE).sound(BlockSoundSets.STONE)
                 .lightLevel(s -> GraveStyles.LIGHT[s.getValue(GraveBlock.STYLE)])));
         Graves.GRAVE_BLOCK = () -> grave;
+        Block corpseGrave = r.add(BuiltInRegistries.BLOCK, "corpse_grave", new CorpseGraveBlock(bp("corpse_grave")
+                .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                .pushReaction(PushReaction.IMMOVEABLE).sound(BlockSoundSets.STONE)));
+        Graves.CORPSE_GRAVE_BLOCK = () -> corpseGrave;
         for (int i = 0; i < GraveStyles.COUNT; i++) {
             final int light = GraveStyles.LIGHT[i];
             StyleBlock b = r.add(BuiltInRegistries.BLOCK, GraveStyles.KEYS[i], new StyleBlock(bp(GraveStyles.KEYS[i])
@@ -138,7 +142,7 @@ public final class Content {
 
     public static void blockEntities(Reg r) {
         BlockEntityType<GraveBlockEntity> grave = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "grave",
-                new BlockEntityType<>(GraveBlockEntity::new, Set.of(Graves.GRAVE_BLOCK.get())));
+                new BlockEntityType<>(GraveBlockEntity::new, Set.of(Graves.GRAVE_BLOCK.get(), Graves.CORPSE_GRAVE_BLOCK.get())));
         Graves.GRAVE_BE = () -> grave;
         BlockEntityType<TombstoneBlockEntity> tomb = r.add(BuiltInRegistries.BLOCK_ENTITY_TYPE, "tombstone",
                 new BlockEntityType<>(TombstoneBlockEntity::new, blocks(Graves.STYLE_BLOCKS)));

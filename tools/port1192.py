@@ -6,6 +6,9 @@ SRC = os.path.join(ROOT, 'common', 'v1194')
 OUT = os.path.join(ROOT, 'common', 'v1192')
 
 SUBS = [
+    # The default skins moved to textures/entity/player/{wide,slim}/ in 1.19.3.
+    (r'textures/entity/player/wide/steve\.png', 'textures/entity/steve.png'),
+    (r'textures/entity/player/slim/alex\.png', 'textures/entity/alex.png'),
     # One Registry class held every registry.
     (r'import net\.minecraft\.core\.registries\.BuiltInRegistries;\n', ''),
     (r'import net\.minecraft\.core\.registries\.Registries;\n', ''),

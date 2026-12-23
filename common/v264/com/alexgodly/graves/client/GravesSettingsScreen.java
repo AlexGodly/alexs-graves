@@ -118,22 +118,31 @@ public class GravesSettingsScreen extends Screen {
         fields.clear();
         texts.clear();
         cursor = 0;
-        h = Math.min(height - 12, 300);
+        h = Math.min(height - 12, 320);
         left = (width - W) / 2;
         top = (height - h) / 2;
-        viewTop = top + Theme.HEADER + 8;
-        viewH = h - Theme.HEADER - 8 - 32;
+        viewTop = top + Theme.HEADER + 8 + 24;
+        viewH = h - Theme.HEADER - 8 - 24 - 32;
+        String[] tabs = {"☠ Graves", "☺ Corpses", "⚰ Coffins"};
+        int tw = (W - 16 - 8) / 3;
+        for (int i = 0; i < 3; i++) {
+            final int to = i;
+            HButton b = HButton.of(left + 8 + i * (tw + 4), top + Theme.HEADER + 4, tw, 18, tabs[i], () -> {
+                if (page == to) return;
+                for (Runnable r : apply) r.run();
+                page = to;
+                scroll = 0;
+                rebuildWidgets();
+            });
+            if (i == page) b.kind(HButton.Kind.PRIMARY);
+            addRenderableWidget(b);
+        }
 
         int fy = top + h - 26;
         addRenderableWidget(HButton.of(left + 8, fy, 96, 20, "Save", this::save).kind(HButton.Kind.PRIMARY));
         addRenderableWidget(HButton.of(left + 108, fy, 96, 20, "Cancel", this::onClose));
-        addRenderableWidget(HButton.of(left + W - 112, fy, 104, 20, page == 0 ? "Coffins ▶" : "◀ Graves", () -> {
-            for (Runnable r : apply) r.run();
-            page = 1 - page;
-            scroll = 0;
-            rebuildWidgets();
-        }));
-        if (page == 1) coffinPage();
+        if (page == 2) coffinPage();
+        else if (page == 1) corpsePage();
         else gravePage();
         contentH = cursor + 4;
         scroll = Math.max(0, Math.min(scroll, contentH - viewH));
@@ -177,12 +186,6 @@ public class GravesSettingsScreen extends Screen {
                 new String[] {"Off", "Mild", "Full"}, c.goreLevel, v -> c.goreLevel = v);
         nextRow();
 
-        section("Your body");
-        toggle(0, "Corpse at grave", "Your body, with your skin, lies in front of your grave.", c.corpseAtGrave, v -> c.corpseAtGrave = v);
-        choice(1, "Corpse size", "How big your body is drawn. Large matches the large craftable corpses.",
-                new String[] {"Small", "Normal", "Large"}, c.corpseSize, v -> c.corpseSize = v);
-        nextRow();
-
         section("Random placers");
         toggle(0, "Work in survival", "Random Grave and the other random placers also work in survival. Off: creative only.", c.randomPlacersInSurvival, v -> c.randomPlacersInSurvival = v);
         toggle(1, "No repeats", "Random placers go through every model once before repeating one.", c.randomPlacersNoRepeat, v -> c.randomPlacersNoRepeat = v);
@@ -191,6 +194,54 @@ public class GravesSettingsScreen extends Screen {
             texts.add(new Object[] {left + 10, cursor + 4, "On a server, admins change these with /graves → Settings.", Theme.DIM, false, W - 20});
             cursor += 16;
         }
+    }
+
+    private void corpsePage() {
+        section("When you die, leave behind");
+        choice(0, "Death marker", "Grave: a gravestone holds your items. Corpse: your body (with your skin) holds them. "
+                + "Grave + corpse: both, and you can take your items from either one.",
+                new String[] {"Grave", "Corpse only", "Grave + corpse"}, c.deathMarker, v -> c.deathMarker = v);
+        choice(1, "Corpse size", "How big your body is. Large matches the large craftable corpses.",
+                new String[] {"Small", "Normal", "Large"}, c.corpseSize, v -> c.corpseSize = v);
+        nextRow();
+        note("Grave + corpse: the body lies next to the grave, head toward it, never inside it. "
+                + "Right-click either one to get your items back.");
+
+        section("Burying");
+        toggle(0, "Bury: grave + corpse", "With Grave + corpse: the body is buried under a dirt mound in front of the grave instead of lying on the ground.",
+                c.buryCorpseWithGrave, v -> c.buryCorpseWithGrave = v);
+        toggle(1, "Bury: corpse only", "With Corpse only: the body is buried under a dirt mound instead of lying on the ground.",
+                c.buryCorpseOnly, v -> c.buryCorpseOnly = v);
+        nextRow();
+        note("A buried corpse shows as a fresh dirt mound. It works just like the body: right-click it for your items.");
+
+        section("Picking up");
+        note("Friends you let carry your grave pick up the grave or corpse itself. They can place it down anywhere and "
+                + "it still holds your items until you take them. Only you can open it.");
+        if (!remote) {
+            texts.add(new Object[] {left + 10, cursor + 4, "On a server, admins change these with /graves → Settings.", Theme.DIM, false, W - 20});
+            cursor += 16;
+        }
+    }
+
+    /** A short explanation under a group of settings, wrapped to the panel width. */
+    private void note(String text) {
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            String next = line.length() == 0 ? word : line + " " + word;
+            if (font.width(next) > W - 24 && line.length() > 0) {
+                texts.add(new Object[] {left + 12, cursor + 2, line.toString(), Theme.ASH, false, W - 24});
+                cursor += 11;
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(next);
+            }
+        }
+        if (line.length() > 0) {
+            texts.add(new Object[] {left + 12, cursor + 2, line.toString(), Theme.ASH, false, W - 24});
+            cursor += 11;
+        }
+        cursor += 4;
     }
 
     private void coffinPage() {
@@ -261,7 +312,7 @@ public class GravesSettingsScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor g) {
         Theme.backdrop(g, width, height);
-        Theme.panel(g, font, left, top, W, h, Component.literal(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings"));
+        Theme.panel(g, font, left, top, W, h, Component.literal(page == 0 ? "☠ Graves settings" : page == 1 ? "☺ Corpse settings" : "⚰ Coffin settings"));
         Theme.well(g, left + 4, viewTop - 4, W - 8, viewH + 8);
         for (EditBox e : fields) {
             if (e.isVisible()) Theme.field(g, e.getX() - 4, e.getY() - 5, e.getWidth() + 8, 18, e.isFocused());

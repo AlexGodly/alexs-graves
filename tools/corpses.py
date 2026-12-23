@@ -172,6 +172,20 @@ def hanging_neck(m, B, L, feet=1, beam=True):
         m.box(0, 30, 7, 16, 32, 9, 'dark_oak_log')
 
 
+def standing(m, B, L):
+    """Standing upright, head hanging forward, arms limp at the sides."""
+    x1, x2 = 8 - B.tw / 2, 8 + B.tw / 2
+    z1 = 8 - B.td / 2
+    leg(m, (8 - B.lw, 0, z1), (8, B.ll, z1 + B.lw), L, 'y', True)
+    leg(m, (8, 0, z1), (8 + B.lw, B.ll, z1 + B.lw), L, 'y', True)
+    yt = B.ll
+    m.box(x1, yt, z1, x2, yt + B.th, z1 + B.td, L.torso)
+    top = yt + B.th
+    head(m, 8 - B.h / 2, top, z1 - (B.h - B.td) / 2, L, rot=('x', 22.5, (8, top, 8)))
+    arm(m, (x1 - B.aw, top - B.al, z1), (x1, top, z1 + B.aw), L, 'y', True)
+    arm(m, (x2, top - B.al, z1), (x2 + B.aw, top, z1 + B.aw), L, 'y', True)
+
+
 def chained_wall(m, B, L, wall=15.5):
     """Standing against a wall, arms chained up and out, head hanging."""
     zb = wall - B.td
@@ -626,6 +640,8 @@ def skin_item_model(pose, alex):
         sub = Model()
         chained_wall(sub, B, L)
         m.elements += shifted(sub, -0.6)
+    elif pose == 'standing':
+        _hung(m, lambda s: standing(s, B, L), k=0.9)
     else:
         slumped(m, B, L)
     return m
@@ -1117,6 +1133,8 @@ def mob_item_model(pose, mob):
         sub = Model()
         chained_wall(sub, B, look)
         m.elements += shifted(sub, -0.6)
+    elif pose == 'standing':
+        _hung(m, lambda s: standing(s, B, look), k=0.9)
     else:
         slumped(m, B, look)
     return m

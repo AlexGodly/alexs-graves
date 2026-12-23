@@ -19,8 +19,8 @@ public final class Skins {
 
     public record Skin(ResourceLocation texture, boolean slim) {}
 
-    public static final Skin STEVE = new Skin(new ResourceLocation("textures/entity/steve.png"), false);
-    public static final Skin ALEX = new Skin(new ResourceLocation("textures/entity/alex.png"), true);
+    public static final Skin STEVE = new Skin(new ResourceLocation("textures/entity/player/wide/steve.png"), false);
+    public static final Skin ALEX = new Skin(new ResourceLocation("textures/entity/player/slim/alex.png"), true);
 
     public static Skin of(GameProfile profile) {
         Minecraft mc = Minecraft.getInstance();

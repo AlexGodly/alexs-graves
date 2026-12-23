@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "buried=false,facing=north": {
+   "model": "alexs_graves:block/corpse_grave"
+  },
+  "buried=false,facing=east": {
+   "model": "alexs_graves:block/corpse_grave",
+   "y": 90
+  },
+  "buried=false,facing=south": {
+   "model": "alexs_graves:block/corpse_grave",
+   "y": 180
+  },
+  "buried=false,facing=west": {
+   "model": "alexs_graves:block/corpse_grave",
+   "y": 270
+  },
+  "buried=true,facing=north": {
+   "model": "alexs_graves:block/corpse_grave_buried"
+  },
+  "buried=true,facing=east": {
+   "model": "alexs_graves:block/corpse_grave_buried",
+   "y": 90
+  },
+  "buried=true,facing=south": {
+   "model": "alexs_graves:block/corpse_grave_buried",
+   "y": 180
+  },
+  "buried=true,facing=west": {
+   "model": "alexs_graves:block/corpse_grave_buried",
+   "y": 270
+  }
+ }
+}

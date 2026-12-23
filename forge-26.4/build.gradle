@@ -7,7 +7,7 @@ version = "${mod_version}+forge-${minecraft_version}"
 group = 'com.alexgodly'
 
 base {
-    archivesName = 'smooch'
+    archivesName = 'alexs-graves'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -18,10 +18,10 @@ minecraft {
 
 sourceSets {
     main {
-        java.srcDir '../common/v263'
-        resources.srcDir '../common/assets'
-        if (cloth_config_version == 'none') {
-            java.exclude '**/ConfigScreens.java', '**/ClothScreen.java'
+        java.srcDir '../common/v264'
+        resources {
+            srcDir '../common/assets'
+            srcDir '../common/res26'
         }
     }
 }
@@ -36,12 +36,12 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
-    if (cloth_config_version != 'none') {
-        compileOnly("me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}") { transitive = false }
-    }
 }
 
 processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    def res26 = file('../common/res26')
+    eachFile { if (it.file.path.contains('common/assets') && new File(res26, it.path).exists()) it.exclude() }
     inputs.property 'version', mod_version
     filesMatching('META-INF/mods.toml') {
         expand 'version': mod_version
@@ -50,4 +50,5 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '3000']
 }

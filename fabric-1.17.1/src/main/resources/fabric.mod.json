@@ -32,7 +32,7 @@
   "depends": {
     "fabricloader": ">=0.15.0",
     "minecraft": "1.17.x",
-    "fabric-api": "*",
+    "fabric": "*",
     "java": ">=16"
   },
   "breaks": {}

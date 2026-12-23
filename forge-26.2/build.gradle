@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+version = "${mod_version}+forge-${minecraft_version}"
+group = 'com.alexgodly'
+
+base {
+    archivesName = 'alexs-graves'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+minecraft {
+
+}
+
+sourceSets {
+    main {
+        java.srcDir '../common/v262'
+        resources {
+            srcDir '../common/assets'
+            srcDir '../common/res26'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    maven { url = 'https://maven.shedaniel.me/' }
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    def res26 = file('../common/res26')
+    eachFile { if (it.file.path.contains('common/assets') && new File(res26, it.path).exists()) it.exclude() }
+    inputs.property 'version', mod_version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': mod_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '3000']
+}
+
+jar {
+    manifest {
+        attributes('MixinConfigs': 'alexs_graves.mixins.json')
+    }
+}

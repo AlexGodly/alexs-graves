@@ -1,0 +1,112 @@
+package com.alexgodly.graves.client;
+
+import com.alexgodly.graves.GraveBlock;
+import com.alexgodly.graves.GraveBlockEntity;
+import com.alexgodly.graves.GraveStyles;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** The owner's head on top of the grave (or their whole body lying in front of it), with name and protection labels. */
+public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity, GraveRenderer.State> {
+    public static class State extends BlockEntityRenderState {
+        float yRot, bodyScale;
+        int style = -1;
+        boolean body, slim, labels, prot;
+        RenderType skin;
+        String owner = "";
+    }
+
+    private final PosedModel wide, slim;
+
+    public GraveRenderer(BlockEntityRendererProvider.Context ctx) {
+        wide = new PosedModel(ctx.bakeLayer(ModelLayers.PLAYER));
+        slim = new PosedModel(ctx.bakeLayer(ModelLayers.PLAYER_SLIM));
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(GraveBlockEntity be, State s, float pt, Vec3 cam, ModelFeatureRenderer.CrumblingOverlay crumbling) {
+        BlockEntityRenderState.extractBase(be, s, crumbling);
+        BlockState st = be.getBlockState();
+        s.style = st.hasProperty(GraveBlock.FACING) ? st.getValue(GraveBlock.STYLE) : -1;
+        if (s.style < 0) return;
+        Direction f = st.getValue(GraveBlock.FACING);
+        s.yRot = -(f.toYRot() + 180f);
+        s.body = be.corpse && be.profile != null;
+        s.bodyScale = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.corpseSize))].scale;
+        if (be.profile != null) {
+            var info = Minecraft.getInstance().playerSkinRenderCache().getOrDefault(be.profile);
+            s.skin = info.renderType();
+            s.slim = info.playerSkin().model() == PlayerModelType.SLIM;
+        } else {
+            s.skin = RenderTypes.entityTranslucent(Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png"));
+            s.slim = false;
+        }
+        s.owner = be.ownerName;
+        s.labels = !be.ownerName.isEmpty() && be.getLevel() != null && cam.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) <= 20 * 20;
+        s.prot = be.getLevel() != null && be.protectedUntil > be.getLevel().getGameTime();
+    }
+
+    @Override
+    public void submit(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam) {
+        if (s.style < 0) return;
+        float[] h = GraveStyles.HEAD[s.style];
+        PosedModel model = s.slim ? slim : wide;
+        ps.pushPose();
+        ps.translate(0.5, 0, 0.5);
+        ps.rotate(Axis.YP.rotationDegrees(s.yRot));
+        ps.translate(-0.5, 0, -0.5);
+        if (s.body) {
+            float k = s.bodyScale;
+            ps.pushPose();
+            ps.translate(0.5, 0.25 * k, 0.12);
+            ps.rotate(Axis.XP.rotationDegrees(90f));
+            ps.scale(-k, -k, k);
+            out.submitModel(model, new PosedModel.Pose(-1, 0, false, false), ps, s.skin, s.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, 0);
+            ps.popPose();
+        } else {
+            float k = h[3];
+            ps.pushPose();
+            ps.translate(h[0] / 16f, h[1] / 16f, h[2] / 16f);
+            ps.scale(-k, -k, k);
+            out.submitModel(model, new PosedModel.Pose(-1, 2 | 4 | 8 | 16, false, false), ps, s.skin, s.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, 0);
+            ps.popPose();
+        }
+        ps.popPose();
+        if (s.labels) {
+            out.submitNameTag(ps, new Vec3(0.5, GraveStyles.LABEL[s.style] + 0.27f, 0.5), 0,
+                    Component.literal(s.owner).withStyle(ChatFormatting.WHITE), false, s.lightCoords, cam);
+            out.submitNameTag(ps, new Vec3(0.5, GraveStyles.LABEL[s.style], 0.5), 0, s.prot
+                    ? Component.literal("Protected").withStyle(ChatFormatting.YELLOW)
+                    : Component.literal("Open to everyone").withStyle(ChatFormatting.GREEN), false, s.lightCoords, cam);
+        }
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
+    }
+}

@@ -2,15 +2,15 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "t0": "minecraft:block/cobbled_deepslate",
+    "t0": "minecraft:block/stone",
     "t1": "minecraft:block/black_concrete",
-    "t2": "minecraft:block/deepslate_tiles",
+    "t2": "minecraft:block/stone",
     "t3": "minecraft:block/black_concrete",
     "t4": "alexs_graves:block/engrave_glow",
-    "t5": "minecraft:block/sculk_sensor_side",
-    "t6": "minecraft:block/sculk_sensor_top",
-    "t7": "minecraft:block/sculk_sensor_tendril_inactive",
-    "particle": "minecraft:block/deepslate_tiles"
+    "t5": "minecraft:block/black_concrete",
+    "t6": "minecraft:block/black_concrete",
+    "t7": "minecraft:block/black_concrete",
+    "particle": "minecraft:block/stone"
   },
   "elements": [
     {

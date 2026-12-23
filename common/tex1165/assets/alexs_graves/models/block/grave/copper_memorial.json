@@ -2,13 +2,13 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "t0": "minecraft:block/weathered_cut_copper",
-    "t1": "minecraft:block/exposed_copper",
-    "t2": "minecraft:block/oxidized_cut_copper",
+    "t0": "minecraft:block/orange_terracotta",
+    "t1": "minecraft:block/orange_terracotta",
+    "t2": "minecraft:block/orange_terracotta",
     "t3": "minecraft:block/orange_terracotta",
-    "t4": "minecraft:block/lightning_rod",
+    "t4": "minecraft:block/stone",
     "t5": "alexs_graves:block/engrave_light",
-    "particle": "minecraft:block/weathered_cut_copper"
+    "particle": "minecraft:block/orange_terracotta"
   },
   "elements": [
     {

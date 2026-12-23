@@ -5,11 +5,11 @@
     "t0": "minecraft:block/oak_planks",
     "t1": "minecraft:block/red_terracotta",
     "t2": "minecraft:block/dark_oak_planks",
-    "t3": "minecraft:block/calcite",
+    "t3": "minecraft:block/diorite",
     "t4": "alexs_graves:block/engrave",
     "t5": "minecraft:block/pink_tulip",
-    "t6": "minecraft:block/pink_candle",
-    "t7": "minecraft:block/pink_candle_lit",
+    "t6": "minecraft:block/white_wool",
+    "t7": "minecraft:block/white_wool",
     "particle": "minecraft:block/oak_planks"
   },
   "elements": [

@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "t0": "minecraft:block/brown_terracotta",
-    "t1": "minecraft:block/rooted_dirt",
+    "t1": "minecraft:block/stone",
     "t2": "minecraft:block/dirt",
     "t3": "minecraft:block/polished_diorite",
     "t4": "alexs_graves:block/engrave",

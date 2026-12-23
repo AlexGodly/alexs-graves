@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "t0": "minecraft:block/dirt",
-    "t1": "minecraft:block/rooted_dirt",
+    "t1": "minecraft:block/stone",
     "t2": "minecraft:block/oak_log",
     "t3": "minecraft:block/oak_planks",
     "t4": "alexs_graves:block/engrave",

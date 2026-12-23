@@ -24,25 +24,40 @@ def convert(text, table):
     text = re.sub(r'L(com/mojang/[\w/$]+);', desc, text)
 
     imported = set(re.findall(r'^import ((?:net\.minecraft|com\.mojang)\.[\w.]+);', text, re.M))
-    # fully qualified names, longest first (inner classes written with dots)
-    full = sorted(table.items(), key=lambda kv: -len(kv[0]))
-    for a, b in full:
-        dotted_a, dotted_b = a.replace('$', '.'), b.replace('$', '.')
-        if dotted_a in text:
-            text = re.sub(r'(?<![\w.])' + re.escape(dotted_a) + r'\b', dotted_b, text)
-    # short names of imported classes, and their inner classes
+    # fully qualified names in one pass (inner classes written with dots)
+    fq = {a.replace('$', '.'): b.replace('$', '.') for a, b in table.items()}
+    pat = re.compile(r'(?<![\w.])((?:net\.minecraft|com\.mojang)(?:\.\w+)+)')
+
+    def fq_sub(m):
+        name = m.group(1)
+        # longest known prefix that is a class
+        parts = name.split('.')
+        for i in range(len(parts), 1, -1):
+            head = '.'.join(parts[:i])
+            if head in fq:
+                return fq[head] + ('.' + '.'.join(parts[i:]) if i < len(parts) else '')
+        return name
+    text = pat.sub(fq_sub, text)
+    # short names of imported classes (and Outer.Inner) in one pass
+    short = {}
     for imp in imported:
         if imp not in table:
             continue
         new = table[imp]
-        short_a, short_b = imp.rsplit('.', 1)[1], new.rsplit('.', 1)[1]
+        sa, sb = imp.rsplit('.', 1)[1], new.rsplit('.', 1)[1]
         for a, b in table.items():
             if a.startswith(imp + '$'):
                 ia, ib = a[len(imp) + 1:].replace('$', '.'), b[len(new) + 1:].replace('$', '.')
                 if ia != ib:
-                    text = re.sub(r'(?<![\w.])' + re.escape(short_a + '.' + ia) + r'\b', short_a + '.' + ib, text)
-        if short_a != short_b:
-            text = re.sub(r'(?<![\w."])' + short_a + r'\b', short_b, text)
+                    short[sa + '.' + ia] = sb + '.' + ib
+        if sa != sb:
+            short[sa] = sb
+    if short:
+        keys = sorted(short, key=len, reverse=True)
+        sp = re.compile(r'(?<![\w."])(' + '|'.join(re.escape(k) for k in keys) + r')\b')
+        lines = text.split('\n')
+        lines = [l if l.startswith('import ') or l.startswith('package ') else sp.sub(lambda m: short[m.group(1)], l) for l in lines]
+        text = '\n'.join(lines)
     return text
 
 

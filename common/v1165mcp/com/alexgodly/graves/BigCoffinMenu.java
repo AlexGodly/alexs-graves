@@ -9,14 +9,14 @@ import net.minecraft.inventory.container.Slot;
 import net.minecraft.item.ItemStack;
 
 /** The 108-slot storage of the vintage coffins: 18 columns by 6 rows, with the player's inventory below. */
-public class BigCoffinMenu extends IInventory {
+public class BigCoffinMenu extends Container {
     public static final int COLS = 18, ROWS = 6, SIZE = COLS * ROWS;
     /** Layout, shared with the screen. */
     public static final int GRID_X = 8, GRID_Y = 22, INV_X = 8 + 81, INV_Y = GRID_Y + ROWS * 18 + 16;
     private final IInventory container;
 
     public BigCoffinMenu(int id, PlayerInventory inv) {
-        this(id, inv, new PlayerInventory(SIZE));
+        this(id, inv, new Inventory(SIZE));
     }
 
     public BigCoffinMenu(int id, PlayerInventory inv, IInventory container) {

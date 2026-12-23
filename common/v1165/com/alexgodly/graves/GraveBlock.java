@@ -51,8 +51,9 @@ public class GraveBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new GraveBlockEntity(pos, state);
+    public BlockEntity newBlockEntity(net.minecraft.world.level.BlockGetter getter) {
+        BlockState state = defaultBlockState();
+        return new GraveBlockEntity(state);
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {

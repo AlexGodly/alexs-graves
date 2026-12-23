@@ -19,7 +19,6 @@ import com.alexgodly.graves.net.Payloads;
 import net.minecraft.ChatFormatting;
 import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -163,7 +162,7 @@ public class GravesMenuScreen extends Screen {
                 if (th == 1 && !ClientPrefs.get().favourites.contains(favKey(e.result()))) continue;
                 if (th > 1 && !(t != null && themedMatches(th, t))) continue;
                 if (!q.isEmpty() && !matchesRecipe(e, q)) continue;
-                if (canCraftOnly && minecraft.player != null && Crafting.canMake(e, minecraft.player.getInventory()) == 0) continue;
+                if (canCraftOnly && minecraft.player != null && Crafting.canMake(e, minecraft.player.inventory) == 0) continue;
                 out.add(e);
             }
             shownRecipes = out;
@@ -206,8 +205,8 @@ public class GravesMenuScreen extends Screen {
             have = new boolean[9];
             return;
         }
-        canMake = Crafting.canMake(selected, minecraft.player.getInventory());
-        have = Crafting.have(selected, minecraft.player.getInventory());
+        canMake = Crafting.canMake(selected, minecraft.player.inventory);
+        have = Crafting.have(selected, minecraft.player.inventory);
     }
 
     // ---------------------------------------------------------------- layout

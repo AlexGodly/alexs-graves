@@ -8,12 +8,10 @@ import com.mojang.math.Vector3f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.Direction;
@@ -21,7 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 
 /** Draws a player skin corpse: a real player model in a fixed pose. */
-public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEntity> {
+public class SkinCorpseRenderer extends BlockEntityRenderer<SkinCorpseBlockEntity> {
     /** Per look (SkinCorpseBlock.LOOKS): skin tint and the picture drawn over it (null: none). Skeletons draw bones instead of the skin. */
     private static final int[] TINT = {0xFFFFFFFF, 0xFFC8CCD4, 0xFF8FA878, 0xFFFFFFFF, 0xFF5A4A40, 0xFFB8D4EC, 0xFF8FB0A8,
             0xFFFFFFFF, 0xFF3A3A3E, 0xFFC8CCD4, 0xFF8FA878, 0xFFFFFFFF};
@@ -32,43 +30,47 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
         return new net.minecraft.resources.ResourceLocation("alexs_graves", "textures/entity/corpse/" + name + ".png");
     }
     private static final Skins.Skin STEVE = Skins.STEVE, ALEX = Skins.ALEX;
-    private final PlayerModel<LivingEntity> wide, slim, wideOver, slimOver;
+    private PlayerModel<LivingEntity> wide, slim, wideOver, slimOver;
 
     /** Vanilla mob models, in MobCorpseBlock.MOBS order, with their textures and optional outer layers. */
-    private final HumanoidModel<?>[] mobs, mobOuter;
+    private HumanoidModel<?>[] mobs, mobOuter;
     private static final String[] MOB_TEX = {"skeleton/skeleton", "skeleton/stray", "skeleton/wither_skeleton", "skeleton/bogged",
             "zombie/zombie", "zombie/husk", "zombie/drowned", "zombie_villager/zombie_villager"};
     private static final String[] MOB_OUTER_TEX = {null, "skeleton/stray_overlay", null, "skeleton/bogged_overlay",
             null, null, "zombie/drowned_outer_layer", null};
 
-    public SkinCorpseRenderer(BlockEntityRendererProvider.Context ctx) {
-        this(ctx.getModelSet());
+    public SkinCorpseRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher d) {
+        super(d);
+        build();
     }
 
-    public SkinCorpseRenderer(net.minecraft.client.model.geom.EntityModelSet set) {
-        wide = new PlayerModel<>(set.bakeLayer(ModelLayers.PLAYER), false);
-        slim = new PlayerModel<>(set.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+    private SkinCorpseRenderer() {
+        super(null);
+        build();
+    }
+
+    private void build() {
+        wide = new PlayerModel<>(0f, false);
+        slim = new PlayerModel<>(0f, true);
         mobs = new HumanoidModel<?>[] {
-                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.SKELETON)),
-                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.STRAY)),
-                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.WITHER_SKELETON)),
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(),
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(),
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(),
                 null,
-                new net.minecraft.client.model.ZombieModel<net.minecraft.world.entity.monster.Zombie>(set.bakeLayer(ModelLayers.ZOMBIE)),
-                new net.minecraft.client.model.ZombieModel<net.minecraft.world.entity.monster.Zombie>(set.bakeLayer(ModelLayers.HUSK)),
-                new net.minecraft.client.model.DrownedModel<net.minecraft.world.entity.monster.Drowned>(set.bakeLayer(ModelLayers.DROWNED)),
-                new net.minecraft.client.model.ZombieVillagerModel<net.minecraft.world.entity.monster.ZombieVillager>(set.bakeLayer(ModelLayers.ZOMBIE_VILLAGER))};
+                new net.minecraft.client.model.ZombieModel<net.minecraft.world.entity.monster.Zombie>(0f, false),
+                new net.minecraft.client.model.ZombieModel<net.minecraft.world.entity.monster.Zombie>(0f, false),
+                new net.minecraft.client.model.DrownedModel<net.minecraft.world.entity.monster.Drowned>(0f, 0f, 64, 64),
+                new net.minecraft.client.model.ZombieVillagerModel<net.minecraft.world.entity.monster.ZombieVillager>(0f, false)};
         mobOuter = new HumanoidModel<?>[] {null,
-                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(set.bakeLayer(ModelLayers.STRAY_OUTER_LAYER)),
+                new net.minecraft.client.model.SkeletonModel<net.minecraft.world.entity.monster.AbstractSkeleton>(0.25f, true),
                 null,
                 null,
                 null, null,
-                new net.minecraft.client.model.DrownedModel<net.minecraft.world.entity.monster.Drowned>(set.bakeLayer(ModelLayers.DROWNED_OUTER_LAYER)),
+                new net.minecraft.client.model.DrownedModel<net.minecraft.world.entity.monster.Drowned>(0.25f, 0f, 64, 64),
                 null};
         // a hair bigger, so the looks sit on top of the skin without flickering
-        wideOver = new PlayerModel<>(net.minecraft.client.model.geom.builders.LayerDefinition.create(
-                PlayerModel.createMesh(new net.minecraft.client.model.geom.builders.CubeDeformation(0.04f), false), 64, 64).bakeRoot(), false);
-        slimOver = new PlayerModel<>(net.minecraft.client.model.geom.builders.LayerDefinition.create(
-                PlayerModel.createMesh(new net.minecraft.client.model.geom.builders.CubeDeformation(0.04f), true), 64, 64).bakeRoot(), true);
+        wideOver = new PlayerModel<>(0.04f, false);
+        slimOver = new PlayerModel<>(0.04f, true);
     }
 
     private static ModelPart[] parts(PlayerModel<LivingEntity> m) {
@@ -273,7 +275,7 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     /** Draws a mob corpse item in the inventory, in hand, on the ground and in item frames. */
     public static void renderItem(net.minecraft.world.item.ItemStack stack, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         if (!(stack.getItem() instanceof net.minecraft.world.item.BlockItem bi) || !(bi.getBlock() instanceof com.alexgodly.graves.MobCorpseBlock mob)) return;
-        if (forItems == null) forItems = new SkinCorpseRenderer(Minecraft.getInstance().getEntityModels());
+        if (forItems == null) forItems = new SkinCorpseRenderer();
         net.minecraft.nbt.CompoundTag bs = stack.getTagElement("BlockStateTag");
         boolean baby = bs != null && "true".equals(bs.getString("baby"));
         ps.pushPose();

@@ -24,8 +24,8 @@ public class GraveBlockEntity extends BlockEntity {
     /** CorpseSize ordinal of that body. */
     public int corpseSize = 1;
 
-    public GraveBlockEntity(BlockPos pos, BlockState state) {
-        super(Graves.GRAVE_BE.get(), pos, state);
+    public GraveBlockEntity(BlockState state) {
+        super(Graves.GRAVE_BE.get());
     }
 
     public void sync() {
@@ -49,8 +49,8 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
         graveId = tag.getInt("grave");
         if (tag.hasUUID("owner")) owner = tag.getUUID("owner");
         ownerName = tag.getString("name");
@@ -74,6 +74,6 @@ public class GraveBlockEntity extends BlockEntity {
 
     /** Forge calls this; Fabric gets it from a client mixin. */
     public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        load(getBlockState(), pkt.getTag());
     }
 }

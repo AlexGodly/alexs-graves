@@ -14,6 +14,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** All graves and the death history, saved with the world. */
 public final class GraveData extends SavedData {
+    public GraveData() {
+        super(Graves.MODID);
+    }
 
     public int nextId = 1;
     /** Every grave ever made, newest last. Claimed graves keep their info (without items) for the history. */
@@ -26,7 +29,7 @@ public final class GraveData extends SavedData {
     public final Map<String, List<Integer>> bags = new LinkedHashMap<>();
 
     public static GraveData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(t -> load(t, null), GraveData::new, Graves.MODID);
+        return server.overworld().getDataStorage().computeIfAbsent(GraveData::new, Graves.MODID);
     }
 
     public List<GraveRecord> active() {
@@ -77,10 +80,12 @@ public final class GraveData extends SavedData {
         return tag;
     }
 
-    private static GraveData load(CompoundTag tag, Object reg) {
-        GraveData d = new GraveData();
+    @Override
+    public void load(CompoundTag tag) {
+        Object reg = null;
+        GraveData d = this;
         d.nextId = Math.max(1, tag.getInt("next"));
-        ListTag list = tag.getList("graves", Tag.TAG_COMPOUND);
+        ListTag list = tag.getList("graves", 10);
         for (int i = 0; i < list.size(); i++) {
             GraveRecord g = GraveRecord.load(list.getCompound(i), reg);
             d.graves.put(g.id, g);
@@ -95,6 +100,5 @@ public final class GraveData extends SavedData {
             for (int v : bg.getIntArray(k)) l.add(v);
             d.bags.put(k, l);
         }
-        return d;
     }
 }

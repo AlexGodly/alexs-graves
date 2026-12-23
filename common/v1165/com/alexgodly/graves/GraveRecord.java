@@ -107,14 +107,14 @@ public final class GraveRecord {
         } catch (IllegalArgumentException e) {
             g.state = State.WAITING;
         }
-        ListTag list = t.getList("items", Tag.TAG_COMPOUND);
+        ListTag list = t.getList("items", 10);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag it = list.getCompound(i);
             ItemStack s = ItemStack.of(it.getCompound("item"));
             if (!s.isEmpty()) g.items.add(new Entry(it.getString("slot"), s));
         }
-        readUuids(t.getList("carry", Tag.TAG_STRING), g.carry);
-        readUuids(t.getList("loot", Tag.TAG_STRING), g.loot);
+        readUuids(t.getList("carry", 8), g.carry);
+        readUuids(t.getList("loot", 8), g.loot);
         return g;
     }
 

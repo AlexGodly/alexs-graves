@@ -25,7 +25,7 @@ public class MaterialCoffinRecipe extends CustomRecipe {
         if (!MaterialCoffins.valid(ring)) return -1;
         for (int i = 0; i < 9; i++) {
             if (i == 4) continue;
-            if (!ItemStack.isSameItemSameTags(in.getItem(i), ring)) return -1;
+            if (!(ItemStack.isSame(in.getItem(i), ring) && ItemStack.tagMatches(in.getItem(i), ring))) return -1;
         }
         Block b = ((BlockItem) ring.getItem()).getBlock();
         return MaterialCoffins.shapeFor(in.getItem(4).getItem(), b);

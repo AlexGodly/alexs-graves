@@ -48,7 +48,7 @@ public final class GraveManager {
         ServerLevel level = p.getLevel();
         if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
         if (cfg.disabledDimensions.contains(level.dimension().location().toString())) return;
-        boolean inVoid = p.getY() < level.getMinBuildHeight()
+        boolean inVoid = p.getY() < 0
                 || (p.getLastDamageSource() != null && p.getLastDamageSource() == net.minecraft.world.damagesource.DamageSource.OUT_OF_WORLD);
         boolean inLava = p.isInLava() || p.isOnFire() && p.getLastDamageSource() != null
                 && (p.getLastDamageSource() == net.minecraft.world.damagesource.DamageSource.LAVA
@@ -59,7 +59,7 @@ public final class GraveManager {
         GraveData data = GraveData.get(server);
 
         GraveRecord g = new GraveRecord();
-        Inventory inv = p.getInventory();
+        Inventory inv = p.inventory;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
             if (s.isEmpty()) continue;
@@ -141,7 +141,7 @@ public final class GraveManager {
     public static void trackSafeGround(MinecraftServer server) {
         if (server.getTickCount() % 10 != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.isOnGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.level.getMinBuildHeight()) {
+            if (p.isOnGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.0) {
                 LAST_SAFE.put(p.getUUID(), Map.entry(p.level.dimension().location().toString(), p.blockPosition()));
             }
         }
@@ -155,14 +155,14 @@ public final class GraveManager {
             return findSpot(level, safe.getValue());
         }
         if (inVoid) {
-            int y = safeHere ? safe.getValue().getY() : level.getMinBuildHeight() + 1;
-            BlockPos pos = new BlockPos(p.getBlockX(), Math.max(level.getMinBuildHeight() + 1, Math.min(level.getMaxBuildHeight() - 2, y)), p.getBlockZ());
+            int y = safeHere ? safe.getValue().getY() : 0 + 1;
+            BlockPos pos = new BlockPos(p.blockPosition().getX(), Math.max(0 + 1, Math.min(level.getMaxBuildHeight() - 2, y)), p.blockPosition().getZ());
             support(level, pos);
             return pos;
         }
         if (inLava) {
             BlockPos pos = p.blockPosition();
-            pos = new BlockPos(pos.getX(), Math.max(level.getMinBuildHeight() + 1, Math.min(level.getMaxBuildHeight() - 2, pos.getY())), pos.getZ());
+            pos = new BlockPos(pos.getX(), Math.max(0 + 1, Math.min(level.getMaxBuildHeight() - 2, pos.getY())), pos.getZ());
             BlockState here = level.getBlockState(pos);
             if (!(here.isAir() || here.getMaterial().isReplaceable())) pos = findSpot(level, pos);
             support(level, pos);
@@ -208,7 +208,7 @@ public final class GraveManager {
 
     /** A free spot near the death position that is not in the void, in lava or in the air. */
     static BlockPos findSpot(ServerLevel level, BlockPos start) {
-        int min = level.getMinBuildHeight() + 1, max = level.getMaxBuildHeight() - 2;
+        int min = 0 + 1, max = level.getMaxBuildHeight() - 2;
         BlockPos.MutableBlockPos pos = start.mutable();
         pos.setY(Math.max(min, Math.min(max, pos.getY())));
         for (int i = 0; i < 128 && pos.getY() < max && level.getFluidState(pos).is(net.minecraft.tags.FluidTags.LAVA); i++) pos.move(0, 1, 0);
@@ -270,7 +270,7 @@ public final class GraveManager {
     /** Give everything in grave g to player p. */
     public static void claim(MinecraftServer server, GraveRecord g, ServerPlayer p, Mode mode) {
         GravesConfig cfg = GravesConfig.get();
-        Inventory inv = p.getInventory();
+        Inventory inv = p.inventory;
         List<ItemStack> overflow = new ArrayList<>();
         for (GraveRecord.Entry e : g.items) {
             ItemStack s = e.stack().copy();
@@ -320,7 +320,7 @@ public final class GraveManager {
     /** A friend with carry access picks the grave up as a sealed item. */
     public static void carry(MinecraftServer server, GraveRecord g, ServerPlayer friend) {
         ItemStack sealed = SealedGraveItem.create(g);
-        if (!friend.getInventory().add(sealed)) friend.drop(sealed, false);
+        if (!friend.inventory.add(sealed)) friend.drop(sealed, false);
         g.state = GraveRecord.State.CARRIED;
         removeBlock(server, g);
         GraveData.get(server).setDirty();
@@ -368,7 +368,7 @@ public final class GraveManager {
         boolean placed = false;
         if (mode == Mode.OWNER && e.slot().startsWith("inv:")) {
             int slot = Integer.parseInt(e.slot().substring(4));
-            Inventory inv = p.getInventory();
+            Inventory inv = p.inventory;
             if (slot < inv.getContainerSize() && inv.getItem(slot).isEmpty()) {
                 inv.setItem(slot, s);
                 placed = true;
@@ -376,7 +376,7 @@ public final class GraveManager {
         } else if (mode == Mode.OWNER) {
             placed = Compat.restore(p, e.slot(), s);
         }
-        if (!placed && !p.getInventory().add(s) && !s.isEmpty()) p.drop(s, false);
+        if (!placed && !p.inventory.add(s) && !s.isEmpty()) p.drop(s, false);
         GraveData.get(server).setDirty();
         p.level.playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.2f);
         if (g.items.isEmpty()) claim(server, g, p, mode);
@@ -389,7 +389,7 @@ public final class GraveManager {
     public static void teleport(ServerPlayer p, GraveRecord g) {
         ServerLevel level = level(p.getServer(), g.dimension);
         if (level == null) return;
-        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.getYRot(), p.getXRot());
+        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.yRot, p.xRot);
     }
 
     public static void openToAll(MinecraftServer server, GraveRecord g) {
@@ -438,7 +438,7 @@ public final class GraveManager {
                 ItemEntity ie = new ItemEntity(level, c.x, c.y, c.z, e.stack().copy());
                 level.addFreshEntity(ie);
             }
-            if (g.xpVanilla > 0) ExperienceOrb.award(level, c, g.xpVanilla);
+            if (g.xpVanilla > 0) { int left = g.xpVanilla; while (left > 0) { int v = ExperienceOrb.getExperienceValue(left); left -= v; level.addFreshEntity(new ExperienceOrb(level, c.x, c.y, c.z, v)); } }
         }
         g.items.clear();
         g.state = GraveRecord.State.EXPIRED;

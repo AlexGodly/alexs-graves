@@ -85,7 +85,7 @@ public final class CoffinSleep {
             p.displayClientMessage(new net.minecraft.network.chat.TranslatableComponent("block.minecraft.bed.too_far_away"), true);
             return true;
         }
-        if (cfg.coffinSetSpawn) p.setRespawnPosition(level.dimension(), pos, p.getYRot(), false, true);
+        if (cfg.coffinSetSpawn) p.setRespawnPosition(level.dimension(), pos, p.yRot, false, true);
         boolean day = level.isDay();
         if (cfg.coffinVampire ? !day : day) {
             p.displayClientMessage(cfg.coffinVampire
@@ -130,7 +130,7 @@ public final class CoffinSleep {
                 if (inCoffin(p) && p.getSleepTimer() >= 100) resting++;
             }
             if (resting == 0) continue;
-            int pct = level.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+            int pct = 100;
             int need = Math.max(1, (int) Math.ceil(total * pct / 100.0));
             if (resting < need) continue;
             if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {

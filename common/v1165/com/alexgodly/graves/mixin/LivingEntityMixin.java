@@ -49,7 +49,7 @@ public abstract class LivingEntityMixin {
         BlockPos p = e.getSleepingPos().orElse(null);
         if (p != null && e.level.hasChunkAt(p) && CoffinSleep.isCoffin(e.level, p)) {
             BlockState st = e.level.getBlockState(p);
-            Vec3 v = CoffinSleep.standUp(e.getType(), e.level, p, st, e.getYRot());
+            Vec3 v = CoffinSleep.standUp(e.getType(), e.level, p, st, e.yRot);
             e.setPos(v.x, v.y, v.z);
         }
     }

@@ -4,16 +4,16 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
 
-/** Puts model parts back where they started (ModelPart.resetPose arrived in 1.19). */
+/** Puts model parts back where they started. */
 final class Poses {
-    private static final Map<ModelPart, PartPose> START = new WeakHashMap<>();
+    private static final Map<ModelPart, float[]> START = new WeakHashMap<>();
 
     private Poses() {}
 
     static void reset(ModelPart p) {
-        PartPose start = START.computeIfAbsent(p, ModelPart::storePose);
-        p.loadPose(start);
+        float[] s = START.computeIfAbsent(p, m -> new float[] {m.x, m.y, m.z, m.xRot, m.yRot, m.zRot});
+        p.x = s[0]; p.y = s[1]; p.z = s[2];
+        p.xRot = s[3]; p.yRot = s[4]; p.zRot = s[5];
     }
 }

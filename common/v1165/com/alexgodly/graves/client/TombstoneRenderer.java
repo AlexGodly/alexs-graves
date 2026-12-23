@@ -10,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -19,11 +18,12 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Draws the words on a written grave style, on its flat front face. */
-public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEntity> {
+public class TombstoneRenderer extends BlockEntityRenderer<TombstoneBlockEntity> {
     private final Font font;
 
-    public TombstoneRenderer(BlockEntityRendererProvider.Context ctx) {
-        this.font = ctx.getFont();
+    public TombstoneRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher d) {
+        super(d);
+        this.font = Minecraft.getInstance().font;
     }
 
     @Override

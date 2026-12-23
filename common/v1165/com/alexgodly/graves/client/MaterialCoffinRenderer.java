@@ -23,7 +23,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
@@ -39,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Draws the any-material coffins with the textures of the block they were made from, so any wood or stone
  * (modded too) looks right. The shapes come from assets/alexs_graves/geo/<key>(_open).txt, made by tools/generate.py.
  */
-public class MaterialCoffinRenderer implements BlockEntityRenderer<CoffinBlockEntity> {
+public class MaterialCoffinRenderer extends BlockEntityRenderer<CoffinBlockEntity> {
     /** One face: box from/to (pixels), direction, uv, texture ("M" material, "T" darker material, else a texture id), rotation. */
     private record Face(float[] box, int dir, float[] uv, String tex, char axis, float angle, float[] origin) {}
 
@@ -47,7 +46,9 @@ public class MaterialCoffinRenderer implements BlockEntityRenderer<CoffinBlockEn
     private static final Random RAND = new Random();
     private static final float TRIM = 0.72f;
 
-    public MaterialCoffinRenderer(BlockEntityRendererProvider.Context ctx) {}
+    public MaterialCoffinRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher d) {
+        super(d);
+    }
 
     private static List<Face> geo(String name) {
         return GEO.computeIfAbsent(name, n -> {

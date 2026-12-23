@@ -9,7 +9,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.RenderType;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 
@@ -24,8 +23,8 @@ public class GravesFabricClient implements ClientModInitializer {
                 com.alexgodly.graves.client.CoffinRest.render(new com.alexgodly.graves.client.GuiGraphics(g), delta));
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) ->
                 com.alexgodly.graves.client.CoffinRest.afterInit(screen));
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(Graves.TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new);
+        net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry.INSTANCE.register(Graves.GRAVE_BE.get(), GraveRenderer::new);
+        net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry.INSTANCE.register(Graves.TOMBSTONE_BE.get(), com.alexgodly.graves.client.TombstoneRenderer::new);
         Graves.openTombstoneEditor = com.alexgodly.graves.client.ClientNet::openTombstone;
         BlockRenderLayerMap.INSTANCE.putBlock(Graves.GRAVE_BLOCK.get(), RenderType.cutout());
         Graves.STYLE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
@@ -34,14 +33,14 @@ public class GravesFabricClient implements ClientModInitializer {
         Graves.DECOR_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         Graves.SKIN_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         Graves.ALEX_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(Graves.SKIN_CORPSE_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new);
+        net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry.INSTANCE.register(Graves.SKIN_CORPSE_BE.get(), com.alexgodly.graves.client.SkinCorpseRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(Graves.BIG_COFFIN_MENU.get(), com.alexgodly.graves.client.BigCoffinScreen::new);
         Graves.MOB_CORPSE_BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b.get(), RenderType.cutout()));
         for (var mi : Graves.MOB_CORPSE_ITEMS) {
             net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(mi.get(),
                     (stack, mode, ps, buffers, light, overlay) -> com.alexgodly.graves.client.SkinCorpseRenderer.renderItem(stack, ps, buffers, light, overlay));
         }
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(Graves.COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new);
+        net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry.INSTANCE.register(Graves.COFFIN_BE.get(), com.alexgodly.graves.client.MaterialCoffinRenderer::new);
         for (int i = 0; i < com.alexgodly.graves.CoffinStyles.COUNT; i++) {
             if (!com.alexgodly.graves.MaterialCoffins.isMaterial(i)) continue;
             net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(Graves.COFFIN_ITEMS.get(i).get(),

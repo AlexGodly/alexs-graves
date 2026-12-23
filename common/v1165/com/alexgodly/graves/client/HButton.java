@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -75,11 +74,6 @@ public class HButton extends AbstractButton {
         Component draw = s.equals(c.getString()) ? c : new net.minecraft.network.chat.TextComponent(s);
         int tw = font.width(draw);
         g.drawString(font, draw, x + (w - tw) / 2, y + (h - 8) / 2, color, false);
-    }
-
-    @Override
-    public void updateNarration(NarrationElementOutput out) {
-        defaultButtonNarrationText(out);
     }
 
     /** A button that steps through choices: "Label: Value". Shift-click goes back. */

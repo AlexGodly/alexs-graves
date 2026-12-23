@@ -168,11 +168,11 @@ public final class ServerNet {
             deny(p, "That recipe is turned off on this server.");
             return;
         }
-        e = com.alexgodly.graves.Crafting.specialize(e, p.getInventory());
+        e = com.alexgodly.graves.Crafting.specialize(e, p.inventory);
         int made = 0;
-        while (made < times && com.alexgodly.graves.Crafting.craftOnce(e, p.getInventory())) {
+        while (made < times && com.alexgodly.graves.Crafting.craftOnce(e, p.inventory)) {
             ItemStack out = e.result().copy();
-            if (!p.getInventory().add(out)) p.drop(out, false);
+            if (!p.inventory.add(out)) p.drop(out, false);
             made++;
         }
         p.containerMenu.broadcastChanges();

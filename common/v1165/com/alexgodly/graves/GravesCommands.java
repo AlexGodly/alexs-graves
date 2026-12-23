@@ -180,7 +180,7 @@ public final class GravesCommands {
         }
         ServerLevel level = GraveManager.level(c.getSource().getServer(), g.dimension);
         if (level == null) return 0;
-        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.getYRot(), p.getXRot());
+        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.yRot, p.xRot);
         c.getSource().sendSuccess(prefix().append(gray("Teleported to grave #" + g.id + ".")), false);
         return 1;
     }

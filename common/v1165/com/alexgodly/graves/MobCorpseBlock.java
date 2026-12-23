@@ -32,7 +32,7 @@ public class MobCorpseBlock extends SkinCorpseBlock {
 
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (stack.is(Items.EGG)) {
+        if ((stack.getItem() == Items.EGG)) {
             boolean baby = !state.getValue(BABY);
             if (!level.isClientSide) {
                 level.setBlock(pos, state.setValue(BABY, baby), 3);

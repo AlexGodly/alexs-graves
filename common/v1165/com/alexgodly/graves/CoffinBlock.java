@@ -51,8 +51,9 @@ public class CoffinBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new CoffinBlockEntity(pos, state);
+    public BlockEntity newBlockEntity(net.minecraft.world.level.BlockGetter getter) {
+        BlockState state = defaultBlockState();
+        return new CoffinBlockEntity(state);
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {

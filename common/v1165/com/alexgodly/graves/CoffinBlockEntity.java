@@ -17,7 +17,6 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -26,33 +25,11 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items;
     /** Block id this coffin is made of (any-material coffins only), "" = its default. */
     public String material = "";
-    private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
-        @Override
-        protected void onOpen(Level level, BlockPos pos, BlockState state) {
-            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6f, 0.7f + level.random.nextFloat() * 0.1f);
-            setOpen(state, true);
-        }
+    private int openCount;
 
-        @Override
-        protected void onClose(Level level, BlockPos pos, BlockState state) {
-            level.playSound(null, pos, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.6f, 0.7f + level.random.nextFloat() * 0.1f);
-            setOpen(state, false);
-        }
-
-        @Override
-        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int before, int after) {
-        }
-
-        @Override
-        protected boolean isOwnContainer(Player player) {
-            return player.containerMenu instanceof ChestMenu m && m.getContainer() == CoffinBlockEntity.this
-                    || player.containerMenu instanceof BigCoffinMenu b && b.container() == CoffinBlockEntity.this;
-        }
-    };
-
-    public CoffinBlockEntity(BlockPos pos, BlockState state) {
-        super(Graves.COFFIN_BE.get(), pos, state);
-        int rows = state.getBlock() instanceof CoffinBlock c ? CoffinStyles.ROWS[c.coffin] : 3;
+    public CoffinBlockEntity(BlockState state) {
+        super(Graves.COFFIN_BE.get());
+        int rows = state != null && state.getBlock() instanceof CoffinBlock c ? CoffinStyles.ROWS[c.coffin] : 3;
         items = NonNullList.withSize(rows * 9, ItemStack.EMPTY);
     }
 
@@ -73,9 +50,9 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+    public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
+        items = NonNullList.withSize((state.getBlock() instanceof CoffinBlock c ? CoffinStyles.ROWS[c.coffin] : 3) * 9, ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items);
         material = tag.getString("material");
     }
@@ -92,7 +69,7 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
 
     /** Forge calls this; Fabric gets it from a client mixin. */
     public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        load(getBlockState(), pkt.getTag());
     }
 
     /** NeoForge: coffins are bigger than one block, so don't hide them too early. */
@@ -141,15 +118,25 @@ public class CoffinBlockEntity extends RandomizableContainerBlockEntity {
 
     @Override
     public void startOpen(Player player) {
-        if (!remove && !player.isSpectator()) openers.incrementOpeners(player, getLevel(), getBlockPos(), getBlockState());
+        if (!remove && !player.isSpectator() && level != null) {
+            if (openCount++ == 0) {
+                level.playSound(null, worldPosition, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6f, 0.7f + level.random.nextFloat() * 0.1f);
+                setOpen(getBlockState(), true);
+            }
+        }
     }
 
     @Override
     public void stopOpen(Player player) {
-        if (!remove && !player.isSpectator()) openers.decrementOpeners(player, getLevel(), getBlockPos(), getBlockState());
+        if (!remove && !player.isSpectator() && level != null && openCount > 0) {
+            if (--openCount == 0) {
+                level.playSound(null, worldPosition, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.6f, 0.7f + level.random.nextFloat() * 0.1f);
+                setOpen(getBlockState(), false);
+            }
+        }
     }
 
     public void recheckOpen() {
-        if (!remove) openers.recheckOpeners(getLevel(), getBlockPos(), getBlockState());
+        if (!remove && openCount <= 0 && getBlockState().hasProperty(CoffinBlock.OPEN) && getBlockState().getValue(CoffinBlock.OPEN)) setOpen(getBlockState(), false);
     }
 }

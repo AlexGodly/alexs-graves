@@ -70,8 +70,9 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SkinCorpseBlockEntity(pos, state);
+    public BlockEntity newBlockEntity(net.minecraft.world.level.BlockGetter getter) {
+        BlockState state = defaultBlockState();
+        return new SkinCorpseBlockEntity(state);
     }
 
     @Override
@@ -87,19 +88,19 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
             if (!level.isClientSide) be.setProfile(prof);
             return done(level, pos, player, "Skin changed.");
         }
-        if (stack.is(Items.BONE) && be.original >= 0 && be.original < CorpseStyles.COUNT) {
+        if ((stack.getItem() == Items.BONE) && be.original >= 0 && be.original < CorpseStyles.COUNT) {
             if (!level.isClientSide) {
                 level.setBlock(pos, Graves.CORPSE_BLOCKS.get(be.original).get().defaultBlockState().setValue(FACING, state.getValue(FACING))
                         .setValue(CorpseBlock.SIZE, CorpseSize.values()[Math.max(0, Math.min(2, be.size))]), 3);
             }
             return done(level, pos, player, "Back to normal.");
         }
-        if (stack.is(Items.EGG)) {
+        if ((stack.getItem() == Items.EGG)) {
             boolean baby = !state.getValue(BABY);
             if (!level.isClientSide) level.setBlock(pos, state.setValue(BABY, baby), 3);
             return done(level, pos, player, baby ? "Baby." : "Grown-up.");
         }
-        if (stack.is(Items.ROTTEN_FLESH)) {
+        if ((stack.getItem() == Items.ROTTEN_FLESH)) {
             if (!level.isClientSide) {
                 be.look = (be.look + 1) % LOOKS.length;
                 be.sync();
@@ -129,8 +130,8 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
 
     /** A skin from a player head or a name tag with a player's name, or null. */
     public static Profile profileFrom(ItemStack stack) {
-        if (stack.is(Items.PLAYER_HEAD)) return Profile.fromHead(stack);
-        if (stack.is(Items.NAME_TAG) && stack.hasCustomHoverName()) {
+        if ((stack.getItem() == Items.PLAYER_HEAD)) return Profile.fromHead(stack);
+        if ((stack.getItem() == Items.NAME_TAG) && stack.hasCustomHoverName()) {
             String name = stack.getHoverName().getString().trim();
             if (name.matches("[A-Za-z0-9_]{1,16}")) return Profile.named(name);
         }

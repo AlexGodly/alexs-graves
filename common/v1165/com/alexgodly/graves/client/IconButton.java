@@ -2,7 +2,6 @@ package com.alexgodly.graves.client;
 
 import com.alexgodly.graves.client.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -30,10 +29,5 @@ public class IconButton extends AbstractButton {
         g.fill(x, y, x + width, y + height, c);
         g.fill(x + 1, y + 1, x + width - 1, y + height - 1, selected ? 0xFF3A3020 : 0xFF1F2227);
         g.renderItem(icon, x + 2, y + 2);
-    }
-
-    @Override
-    public void updateNarration(NarrationElementOutput out) {
-        defaultButtonNarrationText(out);
     }
 }

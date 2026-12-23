@@ -6,13 +6,13 @@ import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /** Shared entry point. Each loader fills in the registered objects and the config folder. */
 public final class Graves {
     public static final String MODID = "alexs_graves";
-    public static final Logger LOG = LoggerFactory.getLogger("Alex's Graves");
+    public static final Logger LOG = LogManager.getLogger("Alex's Graves");
 
     public static Supplier<Block> GRAVE_BLOCK;
     public static Supplier<BlockEntityType<GraveBlockEntity>> GRAVE_BE;

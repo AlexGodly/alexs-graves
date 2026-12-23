@@ -21,8 +21,8 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     /** CorpseSize ordinal. */
     public int size = 1;
 
-    public SkinCorpseBlockEntity(BlockPos pos, BlockState state) {
-        super(Graves.SKIN_CORPSE_BE.get(), pos, state);
+    public SkinCorpseBlockEntity(BlockState state) {
+        super(Graves.SKIN_CORPSE_BE.get());
     }
 
     public void setProfile(Profile p) {
@@ -55,8 +55,8 @@ public class SkinCorpseBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
         look = tag.getInt("look");
         hide = tag.getInt("hide");
         original = tag.contains("original") ? tag.getInt("original") : -1;
@@ -76,6 +76,6 @@ public class SkinCorpseBlockEntity extends BlockEntity {
 
     /** Forge calls this; Fabric gets it from a client mixin. */
     public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        load(getBlockState(), pkt.getTag());
     }
 }

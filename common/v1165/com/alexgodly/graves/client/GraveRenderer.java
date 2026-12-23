@@ -11,11 +11,9 @@ import com.mojang.math.Vector3f;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -25,16 +23,15 @@ import net.minecraft.world.phys.Vec3;
 import com.mojang.math.Matrix4f;
 
 /** Draws the owner's head on the grave and their name above it. */
-public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
-    private final Map<SkullBlock.Type, SkullModelBase> models;
+public class GraveRenderer extends BlockEntityRenderer<GraveBlockEntity> {
     private final net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> wide, slim;
     private final Font font;
 
-    public GraveRenderer(BlockEntityRendererProvider.Context ctx) {
-        this.models = SkullBlockRenderer.createSkullRenderers(ctx.getModelSet());
-        this.font = ctx.getFont();
-        this.wide = new net.minecraft.client.model.PlayerModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER), false);
-        this.slim = new net.minecraft.client.model.PlayerModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER_SLIM), true);
+    public GraveRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher d) {
+        super(d);
+        this.font = Minecraft.getInstance().font;
+        this.wide = new net.minecraft.client.model.PlayerModel<>(0f, false);
+        this.slim = new net.minecraft.client.model.PlayerModel<>(0f, true);
     }
 
     @Override
@@ -55,9 +52,7 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         } else {
             ps.translate(h[0] / 16f - 0.5f * s, h[1] / 16f, h[2] / 16f - 0.5f * s);
             ps.scale(s, s, s);
-            SkullModelBase model = models.get(SkullBlock.Types.PLAYER);
-            RenderType rt = SkullBlockRenderer.getRenderType(SkullBlock.Types.PLAYER, be.profile == null ? null : be.profile.gameProfile());
-            SkullBlockRenderer.renderSkull(null, 180f, 0f, ps, buffers, light, model, rt);
+            SkullBlockRenderer.renderSkull(null, 180f, SkullBlock.Types.PLAYER, be.profile == null ? null : be.profile.gameProfile(), 0f, ps, buffers, light);
         }
         ps.popPose();
 

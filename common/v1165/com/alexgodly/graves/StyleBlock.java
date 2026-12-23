@@ -59,8 +59,9 @@ public class StyleBlock extends HorizontalDirectionalBlock implements EntityBloc
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return writable() && Graves.TOMBSTONE_BE != null ? new TombstoneBlockEntity(pos, state) : null;
+    public BlockEntity newBlockEntity(net.minecraft.world.level.BlockGetter getter) {
+        BlockState state = defaultBlockState();
+        return writable() && Graves.TOMBSTONE_BE != null ? new TombstoneBlockEntity(state) : null;
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
@@ -79,11 +80,11 @@ public class StyleBlock extends HorizontalDirectionalBlock implements EntityBloc
             changed = be.color != dye.getDyeColor().getId();
             if (changed) be.color = dye.getDyeColor().getId();
             if (changed) level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1f, 1f);
-        } else if (stack.is(Items.GLOW_INK_SAC)) {
+        } else if ((stack.getItem() == Items.GLOW_INK_SAC)) {
             changed = !be.glow;
             be.glow = true;
             if (changed) level.playSound(null, pos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1f, 1f);
-        } else if (stack.is(Items.INK_SAC)) {
+        } else if ((stack.getItem() == Items.INK_SAC)) {
             changed = be.glow || be.color != -1;
             be.glow = false;
             be.color = -1;

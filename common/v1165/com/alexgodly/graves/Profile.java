@@ -35,7 +35,7 @@ public final class Profile {
 
     public CompletableFuture<Profile> resolve() {
         CompletableFuture<Profile> f = new CompletableFuture<>();
-        SkullBlockEntity.updateGameprofile(profile, p -> f.complete(new Profile(p)));
+        java.util.concurrent.CompletableFuture.runAsync(() -> f.complete(new Profile(SkullBlockEntity.updateGameprofile(profile))));
         return f;
     }
 

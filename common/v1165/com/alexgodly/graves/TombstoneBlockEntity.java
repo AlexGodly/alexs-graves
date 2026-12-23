@@ -22,8 +22,8 @@ public class TombstoneBlockEntity extends BlockEntity {
     public int color = -1;
     public boolean glow;
 
-    public TombstoneBlockEntity(BlockPos pos, BlockState state) {
-        super(Graves.TOMBSTONE_BE.get(), pos, state);
+    public TombstoneBlockEntity(BlockState state) {
+        super(Graves.TOMBSTONE_BE.get());
     }
 
     public boolean hasText() {
@@ -46,8 +46,8 @@ public class TombstoneBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
         for (int i = 0; i < LINES; i++) lines[i] = tag.getString("line" + i);
         color = tag.contains("color") ? tag.getInt("color") : -1;
         glow = tag.getBoolean("glow");
@@ -65,7 +65,7 @@ public class TombstoneBlockEntity extends BlockEntity {
 
     /** Forge calls this; Fabric gets it from a client mixin. */
     public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        load(getBlockState(), pkt.getTag());
     }
 
     /** Text the client sends for the editor: {"x":..,"y":..,"z":..,"lines":[...]}. */

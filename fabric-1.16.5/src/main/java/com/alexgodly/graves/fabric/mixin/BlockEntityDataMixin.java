@@ -11,7 +11,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** 1.17 only passes block entity updates to vanilla types, so hand ours their data too. */
+/** 1.16 and 1.17 only passes block entity updates to vanilla types, so hand ours their data too. */
 @Mixin(ClientPacketListener.class)
 public abstract class BlockEntityDataMixin {
     @Shadow
@@ -21,6 +21,6 @@ public abstract class BlockEntityDataMixin {
     private void ag$ourData(ClientboundBlockEntityDataPacket packet, CallbackInfo ci) {
         if (packet.getType() != 127 || level == null) return;
         BlockEntity be = level.getBlockEntity(packet.getPos());
-        if (be != null && be.getClass().getName().startsWith("com.alexgodly.graves.")) be.load(packet.getTag());
+        if (be != null && be.getClass().getName().startsWith("com.alexgodly.graves.")) be.load(be.getBlockState(), packet.getTag());
     }
 }

@@ -56,13 +56,13 @@ public final class MaterialCoffins {
         ResourceLocation id = net.minecraft.core.Registry.BLOCK.getKey(b);
         if (id.getNamespace().equals(Graves.MODID) || c.materialCoffinBlacklist.contains(id.toString())) return false;
         BlockState s = b.defaultBlockState();
-        if (s.getRenderShape() != RenderShape.MODEL || !s.canOcclude() || java.util.Optional.ofNullable(net.minecraft.tags.SerializationTags.getInstance().getOrEmpty(net.minecraft.core.Registry.BLOCK_REGISTRY).getTag(ORES)).map(s::is).orElse(false)) return false;
+        if (s.getRenderShape() != RenderShape.MODEL || !s.canOcclude() || java.util.Optional.ofNullable(net.minecraft.tags.BlockTags.getAllTags().getTag(ORES)).map(s::is).orElse(false)) return false;
         if (!s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) return false;
-        return s.is(BlockTags.MINEABLE_WITH_AXE) || s.is(BlockTags.MINEABLE_WITH_PICKAXE);
+        return (s.getMaterial() == net.minecraft.world.level.material.Material.WOOD || s.getMaterial() == net.minecraft.world.level.material.Material.STONE || s.getMaterial() == net.minecraft.world.level.material.Material.METAL);
     }
 
     public static boolean isStone(Block b) {
-        return b.defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE) && !b.defaultBlockState().is(BlockTags.MINEABLE_WITH_AXE);
+        return (b.defaultBlockState().getMaterial() == net.minecraft.world.level.material.Material.STONE || b.defaultBlockState().getMaterial() == net.minecraft.world.level.material.Material.METAL) && !(b.defaultBlockState().getMaterial() == net.minecraft.world.level.material.Material.WOOD);
     }
 
     public static boolean valid(ItemStack s) {

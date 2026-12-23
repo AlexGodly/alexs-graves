@@ -67,7 +67,7 @@ public class GravesMenuScreen extends Screen {
     private static final String[] HISTORY_FILTERS = {"All", "Claimed", "Collected", "Carried", "Expired", "Deleted", "Restored"};
     private static final String[] ALL_FILTERS = {"All", "Active", "Finished"};
     private static final String[] SORTS = {"Newest", "Oldest", "Nearest", "Most items"};
-    private static final String[] CATEGORIES = {"All", "Grave styles", "Corpses", "Coffins", "Decor", "Tools"};
+    private static final String[] CATEGORIES = {"All", "Grave styles", "Corpses", "Coffins", "Decor"};
 
     private String text() {
         return SEARCH.getOrDefault(tab, "").toLowerCase(Locale.ROOT).trim();
@@ -156,13 +156,13 @@ public class GravesMenuScreen extends Screen {
             int th = SORT.getOrDefault(RECIPES, 0);
             for (Crafting.Entry e : recipes) {
                 Themed t = e.result().getItem() instanceof Themed tt ? tt : null;
-                if (cat == 1 && (t == null || !t.category().equals(Themed.GRAVE))) continue;
-                boolean skin = e.result().getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof com.alexgodly.graves.SkinCorpseBlock;
-                if (cat == 2 && !skin && (t == null || !t.category().equals(Themed.CORPSE))) continue;
-                if (cat == 3 && (t == null || !t.category().equals(Themed.COFFIN))) continue;
-                if (cat == 4 && (t == null || !t.category().equals(Themed.DECOR))) continue;
-                if (cat == 5 && (t != null || skin)) continue;
-                if (th > 0 && !(t != null && themedMatches(th, t))) continue;
+                String c = category(e.result());
+                if (cat == 1 && !c.equals(Themed.GRAVE)) continue;
+                if (cat == 2 && !c.equals(Themed.CORPSE)) continue;
+                if (cat == 3 && !c.equals(Themed.COFFIN)) continue;
+                if (cat == 4 && !c.equals(Themed.DECOR)) continue;
+                if (th == 1 && !ClientPrefs.get().favourites.contains(favKey(e.result()))) continue;
+                if (th > 1 && !(t != null && themedMatches(th, t))) continue;
                 if (!q.isEmpty() && !matchesRecipe(e, q)) continue;
                 if (canCraftOnly && minecraft.player != null && Crafting.canMake(e, minecraft.player.getInventory()) == 0) continue;
                 out.add(e);
@@ -172,6 +172,23 @@ public class GravesMenuScreen extends Screen {
             if (selected == null && !out.isEmpty()) selected = out.get(0);
             updateSelected();
         }
+    }
+
+    /** Which recipe category an item belongs to; the random pickers go with what they pick from. */
+    private static String category(ItemStack stack) {
+        if (stack.getItem() instanceof Themed t) return t.category();
+        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof com.alexgodly.graves.SkinCorpseBlock) return Themed.CORPSE;
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        if (id.contains("corpse")) return Themed.CORPSE;
+        if (id.contains("coffin") || id.contains("casket") || id.contains("sarcophagus")) return Themed.COFFIN;
+        if (id.contains("decor")) return Themed.DECOR;
+        return Themed.GRAVE;
+    }
+
+    /** The key a favourite is saved under: the style key for styled items, the item id for everything else. */
+    private static String favKey(ItemStack stack) {
+        if (stack.getItem() instanceof Themed t) return t.key();
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
 
     private static boolean matchesRecipe(Crafting.Entry e, String q) {
@@ -252,7 +269,7 @@ public class GravesMenuScreen extends Screen {
             for (int i = 0; i < th.length; i++) th[i] = themeFilterName(i);
             addRenderableWidget(cycle(fx, 130, "Theme", th, filter(), v -> FILTER.put(tab, v)));
         } else if (tab == RECIPES) {
-            addRenderableWidget(cycle(fx, 64, "", CATEGORIES, filter(), v -> FILTER.put(tab, v)));
+            addRenderableWidget(cycle(fx, 64, "", CATEGORIES, Math.min(filter(), CATEGORIES.length - 1), v -> FILTER.put(tab, v)));
             String[] th = new String[GraveStyles.THEMES.length + 2];
             for (int i = 0; i < th.length; i++) th[i] = themeFilterName(i);
             addRenderableWidget(cycle(fx + 66, 76, "", th, SORT.getOrDefault(RECIPES, 0), v -> SORT.put(RECIPES, v)));
@@ -445,9 +462,15 @@ public class GravesMenuScreen extends Screen {
                 Theme.row(g, x, y, RCELL - 2, RCELL - 2, e == hover);
                 if (e == selected) g.renderOutline(x - 1, y - 1, RCELL, RCELL, 0xFFFFC040);
                 g.renderItem(e.result(), x + 1, y + 1);
+                if (ClientPrefs.get().favourites.contains(favKey(e.result()))) {
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, 200);
+                    g.drawString(font, "★", x + RCELL - 9, y - 1, 0xFFFFD700);
+                    g.pose().popPose();
+                }
             }
         }
-        g.drawString(font, Component.literal("Showing " + shownRecipes.size() + " of " + recipes.size()).withStyle(ChatFormatting.DARK_GRAY),
+        g.drawString(font, Component.literal(Theme.fit(font, shownRecipes.size() + " of " + recipes.size() + " · right-click: ★", recipeCols() * RCELL)).withStyle(ChatFormatting.DARK_GRAY),
                 left + 8, top + h - 12, 0xFFFFFF);
         // recipe panel
         int px = left + 8 + recipeCols() * RCELL + 10, pw = left + W - 8 - px;
@@ -505,6 +528,18 @@ public class GravesMenuScreen extends Screen {
             if (i >= 0 && button == 0 && i != m.style()) {
                 send(Payloads.Action.SET_STYLE, 0, i);
                 click();
+                return true;
+            }
+        }
+        if (tab == RECIPES && button == 1) {
+            Crafting.Entry e = recipeAt(mx, my);
+            if (e != null) {
+                String k = favKey(e.result());
+                ClientPrefs p = ClientPrefs.get();
+                if (!p.favourites.remove(k)) p.favourites.add(k);
+                p.save();
+                click();
+                if (SORT.getOrDefault(RECIPES, 0) == 1) rebuildWidgets();
                 return true;
             }
         }

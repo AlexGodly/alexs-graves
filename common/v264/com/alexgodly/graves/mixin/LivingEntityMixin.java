@@ -33,13 +33,13 @@ public abstract class LivingEntityMixin {
         if (p != null && CoffinSleep.isCoffin(e.level(), p)) cir.setReturnValue(CoffinSleep.headDirection(e.level().getBlockState(p)));
     }
 
-    @Inject(method = "setPosToBed", at = @At("HEAD"), cancellable = true, require = 0)
-    private void alexsGraves$lieInCoffin(BlockPos pos, CallbackInfo ci) {
+    @Inject(method = "setPosToBed(Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"), cancellable = true, require = 0)
+    private void alexsGraves$lieInCoffin(BlockPos pos, CallbackInfoReturnable<Boolean> ci) {
         LivingEntity e = alexsGraves$self();
         if (CoffinSleep.isCoffin(e.level(), pos)) {
             Vec3 v = CoffinSleep.lyingPos(pos, e.level().getBlockState(pos));
             e.setPos(v.x, v.y, v.z);
-            ci.cancel();
+            ci.setReturnValue(true);
         }
     }
 

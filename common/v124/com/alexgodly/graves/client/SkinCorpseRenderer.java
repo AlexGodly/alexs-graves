@@ -139,7 +139,8 @@ public class SkinCorpseRenderer implements BlockEntityRenderer<SkinCorpseBlockEn
     }
 
     @Override
-    public void render(SkinCorpseBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, Vec3 cam) {
+    public void render(SkinCorpseBlockEntity be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
+        Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         State s = createRenderState();
         s.lightCoords = light;
         extractRenderState(be, s, pt, cam, null);

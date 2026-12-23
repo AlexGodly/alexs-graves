@@ -41,6 +41,9 @@ SUBS = [
     (r'super\.appendHoverText\(stack, ctx, display, lines, flag\)', 'super.appendHoverText(stack, ctx, lines, flag)'),
     # Components applied to block entities
     (r'applyImplicitComponents\(net\.minecraft\.core\.component\.DataComponentGetter input\)', 'applyImplicitComponents(BlockEntity.DataComponentInput input)'),
+    # Block entity renderers got no camera position.
+    (r'public void render\((\w+) be, float pt, PoseStack ps, net\.minecraft\.client\.renderer\.MultiBufferSource buffers, int light, int overlay, Vec3 cam\) \{',
+     r'public void render(\1 be, float pt, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {\n        Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();'),
     # Removal: onRemove dropped the contents.
     (r'protected void affectNeighborsAfterRemoval\(BlockState state, ServerLevel level, BlockPos pos, boolean moved\) \{\n\s*net\.minecraft\.world\.Containers\.updateNeighboursAfterDestroy\(state, level, pos\);\n\s*\}',
      'protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {\n'

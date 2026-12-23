@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 
 /** Client side of the grave screens: opens them when the server sends data, and the menu key. */
 public final class ClientNet {
-    public static final KeyMapping MENU_KEY = new KeyMapping("key.alexs_graves.menu", InputConstants.KEY_G, "key.categories.alexs_graves");
+    public static final KeyMapping MENU_KEY = new KeyMapping("key.alexs_graves.menu", org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.alexs_graves");
 
     private ClientNet() {}
 

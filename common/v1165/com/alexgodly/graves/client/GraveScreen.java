@@ -78,7 +78,7 @@ public class GraveScreen extends Screen {
             b.x = left + 8 + i * (bw + gap);
             b.y = top + h - 26;
             b.setWidth(bw);
-            addRenderableWidget(b);
+            addButton(b);
         }
     }
 

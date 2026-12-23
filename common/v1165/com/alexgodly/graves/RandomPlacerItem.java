@@ -81,7 +81,7 @@ public class RandomPlacerItem extends Item {
     }
 
     private boolean allowed(Player p) {
-        if (p.getAbilities().instabuild || GravesConfig.get().randomPlacersInSurvival) return true;
+        if (p.abilities.instabuild || GravesConfig.get().randomPlacersInSurvival) return true;
         p.displayClientMessage(new net.minecraft.network.chat.TextComponent("Random placers only work in creative on this server.").withStyle(ChatFormatting.RED), true);
         return false;
     }
@@ -165,7 +165,7 @@ public class RandomPlacerItem extends Item {
         });
         sp.displayClientMessage(new net.minecraft.network.chat.TextComponent(block.getName().getString()).withStyle(ChatFormatting.GOLD)
                 .append(fp > 0 ? new net.minecraft.network.chat.TextComponent("  " + fp + " / " + ft).withStyle(ChatFormatting.GRAY) : new net.minecraft.network.chat.TextComponent("")), true);
-        if (!player.getAbilities().instabuild) stack.shrink(1);
+        if (!player.abilities.instabuild) stack.shrink(1);
         return InteractionResult.CONSUME;
     }
 

@@ -66,7 +66,7 @@ public class GravesSettingsScreen extends Screen {
     private void add(AbstractWidget w, int y) {
         items.add(w);
         itemY.add(y);
-        addRenderableWidget(w);
+        addButton(w);
     }
 
     private void toggle(int col, String label, String tip, boolean value, Consumer<Boolean> set) {
@@ -122,9 +122,9 @@ public class GravesSettingsScreen extends Screen {
         viewH = h - Theme.HEADER - 8 - 32;
 
         int fy = top + h - 26;
-        addRenderableWidget(HButton.of(left + 8, fy, 96, 20, "Save", this::save).kind(HButton.Kind.PRIMARY));
-        addRenderableWidget(HButton.of(left + 108, fy, 96, 20, "Cancel", this::onClose));
-        addRenderableWidget(HButton.of(left + W - 112, fy, 104, 20, page == 0 ? "Coffins ▶" : "◀ Graves", () -> {
+        addButton(HButton.of(left + 8, fy, 96, 20, "Save", this::save).kind(HButton.Kind.PRIMARY));
+        addButton(HButton.of(left + 108, fy, 96, 20, "Cancel", this::onClose));
+        addButton(HButton.of(left + W - 112, fy, 104, 20, page == 0 ? "Coffins ▶" : "◀ Graves", () -> {
             for (Runnable r : apply) r.run();
             page = 1 - page;
             scroll = 0;

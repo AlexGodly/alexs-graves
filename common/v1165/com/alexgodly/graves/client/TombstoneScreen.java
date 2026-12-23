@@ -35,11 +35,11 @@ public class TombstoneScreen extends Screen {
             e.setMaxLength(TombstoneBlockEntity.MAX);
             e.setValue(boxes[i] != null ? boxes[i].getValue() : old[i]);
             boxes[i] = e;
-            addRenderableWidget(e);
+            addButton(e);
         }
         setInitialFocus(boxes[0]);
-        addRenderableWidget(HButton.of(left + 8, top + H - 28, (W - 20) / 2, 20, "Done", this::save).kind(HButton.Kind.PRIMARY));
-        addRenderableWidget(HButton.of(left + 12 + (W - 20) / 2, top + H - 28, (W - 20) / 2, 20, "Cancel", this::onClose));
+        addButton(HButton.of(left + 8, top + H - 28, (W - 20) / 2, 20, "Done", this::save).kind(HButton.Kind.PRIMARY));
+        addButton(HButton.of(left + 12 + (W - 20) / 2, top + H - 28, (W - 20) / 2, 20, "Cancel", this::onClose));
     }
 
     private void save() {

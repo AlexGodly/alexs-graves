@@ -79,23 +79,23 @@ public class StyleBlock extends HorizontalDirectionalBlock implements EntityBloc
         if (stack.getItem() instanceof DyeItem dye) {
             changed = be.color != dye.getDyeColor().getId();
             if (changed) be.color = dye.getDyeColor().getId();
-            if (changed) level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1f, 1f);
-        } else if ((stack.getItem() == Items.GLOW_INK_SAC)) {
+            if (changed) level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1f, 1f);
+        } else if ((stack.getItem() == Items.GLOWSTONE_DUST)) {
             changed = !be.glow;
             be.glow = true;
-            if (changed) level.playSound(null, pos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1f, 1f);
+            if (changed) level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1f, 1f);
         } else if ((stack.getItem() == Items.INK_SAC)) {
             changed = be.glow || be.color != -1;
             be.glow = false;
             be.color = -1;
-            if (changed) level.playSound(null, pos, SoundEvents.INK_SAC_USE, SoundSource.BLOCKS, 1f, 1f);
+            if (changed) level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1f, 1f);
         } else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!changed) return ItemInteractionResult.CONSUME;
         if (!level.isClientSide) {
             be.sync();
-            if (!player.getAbilities().instabuild) stack.shrink(1);
+            if (!player.abilities.instabuild) stack.shrink(1);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -66,7 +66,7 @@ public class StyleItem extends BlockItem implements Themed {
             data.setDirty();
             sp.sendMessage(GraveManager.prefix().append(new net.minecraft.network.chat.TextComponent("Your grave style is now ").withStyle(ChatFormatting.GRAY))
                     .append(new net.minecraft.network.chat.TextComponent(GraveStyles.NAMES[style]).withStyle(ChatFormatting.GOLD)), net.minecraft.Util.NIL_UUID);
-            level.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
+            level.playSound(null, sp.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
         }
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
     }

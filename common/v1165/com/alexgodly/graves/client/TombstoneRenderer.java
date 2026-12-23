@@ -59,7 +59,7 @@ public class TombstoneRenderer extends BlockEntityRenderer<TombstoneBlockEntity>
             float y = i * 10f - n * 10f / 2f + 1f;
             if (be.glow) {
                 int outline = color == 0 ? 0xF0EBCC : darker(color);
-                font.drawInBatch8xOutline(line, x, y, glowColor(color), outline, ps.last().pose(), buffers, textLight);
+                font.drawInBatch(line, x, y, glowColor(color), false, ps.last().pose(), buffers, false, 0, textLight);
             } else {
                 font.drawInBatch(line, x, y, color, false, ps.last().pose(), buffers, false, 0, textLight);
             }

@@ -5,7 +5,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'common', 'v1171')
 OUT = os.path.join(ROOT, 'common', 'v1165')
 
-SUBS = [    (r'import org\.slf4j\.Logger;', 'import org.apache.logging.log4j.Logger;'),
+SUBS = [
+    (r'(?<![\w.])addRenderableWidget\(', 'addButton('),
+    (r'(\w+)\.getAbilities\(\)', r'\1.abilities'),
+    (r'SoundEvents\.(?:DYE_USE|INK_SAC_USE|GLOW_INK_SAC_USE)', 'SoundEvents.BOOK_PAGE_TURN'),
+    (r'Items\.GLOW_INK_SAC', 'Items.GLOWSTONE_DUST'),
+    (r'SoundEvents\.AMETHYST_BLOCK_CHIME', 'SoundEvents.NOTE_BLOCK_CHIME'),
+    (r'InputConstants\.KEY_G', 'org.lwjgl.glfw.GLFW.GLFW_KEY_G'),
+    (r'font\.drawInBatch8xOutline\(line, x, y, glowColor\(color\), outline, ps\.last\(\)\.pose\(\), buffers, textLight\);',
+     'font.drawInBatch(line, x, y, glowColor(color), false, ps.last().pose(), buffers, false, 0, textLight);'),
+    (r'q\.isEmpty\(\) \? m\.getParticleIcon\(\) : q\.get\(0\)\.getSprite\(\)', 'm.getParticleIcon()'),
+    (r'(?<![\w.])playerInventoryTitle\b', 'this.inventory.getDisplayName()'),
+    (r'import org\.slf4j\.Logger;', 'import org.apache.logging.log4j.Logger;'),
     (r'import org\.slf4j\.LoggerFactory;', 'import org.apache.logging.log4j.LogManager;'),
     (r'LoggerFactory\.getLogger\(', 'LogManager.getLogger('),
     (r'(?:\w+\.)*\w+\.getMinBuildHeight\(\)', '0'),

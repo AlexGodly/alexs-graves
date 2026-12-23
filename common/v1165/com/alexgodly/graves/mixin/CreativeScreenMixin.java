@@ -75,7 +75,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
             ag$query = s;
             ag$apply();
         });
-        addRenderableWidget(ag$search);
+        addButton(ag$search);
         ag$filters.clear();
         int n = GraveStyles.THEMES.length + 2;
         for (int i = 0; i < n; i++) {
@@ -89,7 +89,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
                 ag$apply();
             });
             ag$filters.add(b);
-            addRenderableWidget(b);
+            addButton(b);
         }
         ag$visibility();
     }

@@ -231,10 +231,10 @@ public class GravesMenuScreen extends Screen {
                 this.init(this.minecraft, this.width, this.height);
             }).kind(HButton.Kind.TAB);
             b.selected = tab == i;
-            addRenderableWidget(b);
+            addButton(b);
         }
         if (tab == SETTINGS) {
-            addRenderableWidget(HButton.of(left + W / 2 - 60, listTop + 20, 120, 20, "Open settings",
+            addButton(HButton.of(left + W / 2 - 60, listTop + 20, 120, 20, "Open settings",
                     () -> minecraft.setScreen(new GravesSettingsScreen(this, m.settingsJson(), true))).kind(HButton.Kind.PRIMARY));
             return;
         }
@@ -250,7 +250,7 @@ public class GravesMenuScreen extends Screen {
             searchFocused = true;
             this.init(this.minecraft, this.width, this.height);
         });
-        addRenderableWidget(search);
+        addButton(search);
         if (searchFocused) {
             setFocused(search);
             search.setFocus(true);
@@ -258,19 +258,19 @@ public class GravesMenuScreen extends Screen {
         int fx = left + 124;
         if (tab == MINE || tab == HISTORY || tab == ALL) {
             String[] fl = tab == MINE ? MINE_FILTERS : tab == HISTORY ? HISTORY_FILTERS : ALL_FILTERS;
-            addRenderableWidget(cycle(fx, 100, "Show", fl, filter(), v -> FILTER.put(tab, v)));
+            addButton(cycle(fx, 100, "Show", fl, filter(), v -> FILTER.put(tab, v)));
             String[] so = tab == HISTORY ? new String[] {"Newest", "Oldest"} : SORTS;
-            addRenderableWidget(cycle(fx + 104, 104, "Sort", so, Math.min(sort(), so.length - 1), v -> SORT.put(tab, v)));
+            addButton(cycle(fx + 104, 104, "Sort", so, Math.min(sort(), so.length - 1), v -> SORT.put(tab, v)));
         } else if (tab == STYLE) {
             String[] th = new String[GraveStyles.THEMES.length + 2];
             for (int i = 0; i < th.length; i++) th[i] = themeFilterName(i);
-            addRenderableWidget(cycle(fx, 130, "Theme", th, filter(), v -> FILTER.put(tab, v)));
+            addButton(cycle(fx, 130, "Theme", th, filter(), v -> FILTER.put(tab, v)));
         } else if (tab == RECIPES) {
-            addRenderableWidget(cycle(fx, 64, "", CATEGORIES, Math.min(filter(), CATEGORIES.length - 1), v -> FILTER.put(tab, v)));
+            addButton(cycle(fx, 64, "", CATEGORIES, Math.min(filter(), CATEGORIES.length - 1), v -> FILTER.put(tab, v)));
             String[] th = new String[GraveStyles.THEMES.length + 2];
             for (int i = 0; i < th.length; i++) th[i] = themeFilterName(i);
-            addRenderableWidget(cycle(fx + 66, 76, "", th, SORT.getOrDefault(RECIPES, 0), v -> SORT.put(RECIPES, v)));
-            addRenderableWidget(new HButton.Cycle(fx + 144, top + 46, 56, 18, "", new String[] {"All", "Craftable"}, canCraftOnly ? 1 : 0, v -> {
+            addButton(cycle(fx + 66, 76, "", th, SORT.getOrDefault(RECIPES, 0), v -> SORT.put(RECIPES, v)));
+            addButton(new HButton.Cycle(fx + 144, top + 46, 56, 18, "", new String[] {"All", "Craftable"}, canCraftOnly ? 1 : 0, v -> {
                 canCraftOnly = v == 1;
                 scroll = 0;
                 this.init(this.minecraft, this.width, this.height);
@@ -294,26 +294,26 @@ public class GravesMenuScreen extends Screen {
             int x = left + W - 8;
             if (tab == ALL) {
                 x -= 46;
-                addRenderableWidget(HButton.of(x, y, 44, 18, "Delete", () -> confirmDelete(r)).kind(HButton.Kind.DANGER));
+                addButton(HButton.of(x, y, 44, 18, "Delete", () -> confirmDelete(r)).kind(HButton.Kind.DANGER));
                 x -= 50;
-                addRenderableWidget(HButton.of(x, y, 48, 18, "Restore", () -> send(Payloads.Action.RESTORE, r.id()))
+                addButton(HButton.of(x, y, 48, 18, "Restore", () -> send(Payloads.Action.RESTORE, r.id()))
                         .tip("Give everything back to the owner (must be online)"));
             }
             if (tab == MINE && r.protectedMinutes() > 0) {
                 x -= 40;
-                addRenderableWidget(HButton.of(x, y, 38, 18, "Open", () -> send(Payloads.Action.OPEN_TO_ALL, r.id()))
+                addButton(HButton.of(x, y, 38, 18, "Open", () -> send(Payloads.Action.OPEN_TO_ALL, r.id()))
                         .tip("Let anyone collect it now"));
             }
             if (r.active() && m.canTeleport()) {
                 x -= 30;
-                addRenderableWidget(HButton.of(x, y, 28, 18, "TP", () -> {
+                addButton(HButton.of(x, y, 28, 18, "TP", () -> {
                     send(Payloads.Action.TELEPORT, r.id());
                     onClose();
                 }).tip("Teleport to this grave"));
             }
             if (r.active()) {
                 x -= 42;
-                addRenderableWidget(HButton.of(x, y, 40, 18, "Items", () -> send(Payloads.Action.VIEW, r.id())).kind(HButton.Kind.PRIMARY));
+                addButton(HButton.of(x, y, 40, 18, "Items", () -> send(Payloads.Action.VIEW, r.id())).kind(HButton.Kind.PRIMARY));
             }
             rowTextEnd.add(x - 6);
         }
@@ -428,8 +428,8 @@ public class GravesMenuScreen extends Screen {
         HButton max = HButton.of(px + 10 + bw, by, bw, 18, "Craft all", () -> craft(64))
                 .tip("Craft as many as you can (Shift + Craft does the same)");
         one.active = max.active = selected != null && canMake > 0;
-        addRenderableWidget(one);
-        addRenderableWidget(max);
+        addButton(one);
+        addButton(max);
     }
 
     private void craft(int times) {

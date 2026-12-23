@@ -56,7 +56,7 @@ public class BigCoffinScreen extends AbstractContainerScreen<BigCoffinMenu> {
     protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack ps, int mx, int my) {
         GuiGraphics g = new GuiGraphics(ps);
         g.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
+        g.drawString(font, this.inventory.getDisplayName(), inventoryLabelX, inventoryLabelY, TEXT, false);
     }
 
     @Override

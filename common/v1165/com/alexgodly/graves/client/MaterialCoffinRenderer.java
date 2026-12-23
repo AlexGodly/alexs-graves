@@ -82,7 +82,7 @@ public class MaterialCoffinRenderer extends BlockEntityRenderer<CoffinBlockEntit
             RAND.setSeed(42L);
             q = m.getQuads(s, null, RAND);
         }
-        return q.isEmpty() ? m.getParticleIcon() : q.get(0).getSprite();
+        return m.getParticleIcon();
     }
 
     @Override

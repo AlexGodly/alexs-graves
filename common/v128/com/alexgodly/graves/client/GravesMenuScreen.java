@@ -566,7 +566,7 @@ public class GravesMenuScreen extends Screen {
             return true;
         }
         if (search != null && search.isFocused() && key != InputConstants.KEY_ESCAPE) {
-            return search.keyPressed(ev) || search.canConsumeInput();
+            return search.keyPressed(key, scan, mods) || search.canConsumeInput();
         }
         return super.keyPressed(key, scan, mods);
     }

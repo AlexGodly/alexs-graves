@@ -50,7 +50,7 @@ SUBS = [
     (r'public void onPress\(net\.minecraft\.client\.input\.InputWithModifiers input\)', 'public void onPress()'),
     (r'private void ag\$key\(net\.minecraft\.client\.input\.KeyEvent ev, ', 'private void ag$key(int key, int scan, int mods, '),
     (r'ev\.key\(\) != InputConstants\.KEY_ESCAPE', 'key != InputConstants.KEY_ESCAPE'),
-    (r'ag\$search\.keyPressed\(ev\)', 'ag$search.keyPressed(key, scan, mods)'),
+    (r'(ag\$search|search)\.keyPressed\(ev\)', r'\1.keyPressed(key, scan, mods)'),
     (r'private void ag\$char\(net\.minecraft\.client\.input\.CharacterEvent ev, ', 'private void ag$char(char c, int mods, '),
     (r'ag\$search\.charTyped\(ev\)', 'ag$search.charTyped(c, mods)'),
     (r'net\.minecraft\.client\.Minecraft\.getInstance\(\)\.hasShiftDown\(\)', 'net.minecraft.client.gui.screens.Screen.hasShiftDown()'),

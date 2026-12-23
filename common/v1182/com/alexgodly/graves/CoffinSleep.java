@@ -73,31 +73,31 @@ public final class CoffinSleep {
         if (cfg.coffinLidMustBeOpen && !state.getValue(CoffinBlock.OPEN)) {
             level.setBlock(pos, state.setValue(CoffinBlock.OPEN, true), 3);
             level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6f, 0.6f);
-            p.displayClientMessage(Component.literal("You slide the lid off. Sneak + use again to lie down.").withStyle(ChatFormatting.GRAY), true);
+            p.displayClientMessage(new net.minecraft.network.chat.TextComponent("You slide the lid off. Sneak + use again to lie down.").withStyle(ChatFormatting.GRAY), true);
             return true;
         }
         if (p.isSleeping() || !p.isAlive()) return true;
         if (!level.dimensionType().natural() && !cfg.coffinVampire) {
-            p.displayClientMessage(Component.translatable("block.minecraft.bed.no_sleep"), true);
+            p.displayClientMessage(new net.minecraft.network.chat.TranslatableComponent("block.minecraft.bed.no_sleep"), true);
             return true;
         }
         if (p.position().distanceToSqr(Vec3.atCenterOf(pos)) > 9.0) {
-            p.displayClientMessage(Component.translatable("block.minecraft.bed.too_far_away"), true);
+            p.displayClientMessage(new net.minecraft.network.chat.TranslatableComponent("block.minecraft.bed.too_far_away"), true);
             return true;
         }
         if (cfg.coffinSetSpawn) p.setRespawnPosition(level.dimension(), pos, p.getYRot(), false, true);
         boolean day = level.isDay();
         if (cfg.coffinVampire ? !day : day) {
             p.displayClientMessage(cfg.coffinVampire
-                    ? Component.literal("Vampires only rest in coffins during the day.")
-                    : Component.translatable("block.minecraft.bed.no_sleep"), true);
+                    ? new net.minecraft.network.chat.TextComponent("Vampires only rest in coffins during the day.")
+                    : new net.minecraft.network.chat.TranslatableComponent("block.minecraft.bed.no_sleep"), true);
             return true;
         }
         if (!p.isCreative()) {
             Vec3 v = Vec3.atBottomCenterOf(pos);
             if (!level.getEntitiesOfClass(Monster.class, new AABB(v.x - 8, v.y - 5, v.z - 8, v.x + 8, v.y + 5, v.z + 8),
                     m -> m.isPreventingPlayerRest(p)).isEmpty()) {
-                p.displayClientMessage(Component.translatable("block.minecraft.bed.not_safe"), true);
+                p.displayClientMessage(new net.minecraft.network.chat.TranslatableComponent("block.minecraft.bed.not_safe"), true);
                 return true;
             }
         }

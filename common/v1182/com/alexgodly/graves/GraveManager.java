@@ -116,9 +116,9 @@ public final class GraveManager {
         level.playSound(null, g.pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.6f, 0.6f);
 
         if (cfg.deathMessage) {
-            p.sendSystemMessage(prefix().append(gray("Your items are safe in a grave at "))
+            p.sendMessage(prefix().append(gray("Your items are safe in a grave at "))
                     .append(coords(g)).append(gray(" (" + dimName(g.dimension) + "). "))
-                    .append(button("My graves", "/graves list", "Show your graves", ChatFormatting.AQUA)));
+                    .append(button("My graves", "/graves list", "Show your graves", ChatFormatting.AQUA)), net.minecraft.Util.NIL_UUID);
         }
     }
 
@@ -244,7 +244,7 @@ public final class GraveManager {
         GraveRecord g = data.graves.get(be.graveId);
         if (g == null || !g.isActive()) {
             p.level.removeBlock(be.getBlockPos(), false);
-            p.sendSystemMessage(prefix().append(gray("This grave was already emptied.")));
+            p.sendMessage(prefix().append(gray("This grave was already emptied.")), net.minecraft.Util.NIL_UUID);
             return;
         }
         UUID me = p.getUUID();
@@ -261,8 +261,8 @@ public final class GraveManager {
             claim(server, g, p, Mode.ANYONE);
         } else {
             long mins = (g.protectedUntil - now(server)) / 1200 + 1;
-            p.sendSystemMessage(prefix().append(gray("This is " + g.ownerName + "'s grave. It is protected for about " + mins + " more min. "))
-                    .append(button("Ask for access", "/graves ask " + g.id, "Ask " + g.ownerName + " to let you carry or collect it", ChatFormatting.AQUA)));
+            p.sendMessage(prefix().append(gray("This is " + g.ownerName + "'s grave. It is protected for about " + mins + " more min. "))
+                    .append(button("Ask for access", "/graves ask " + g.id, "Ask " + g.ownerName + " to let you carry or collect it", ChatFormatting.AQUA)), net.minecraft.Util.NIL_UUID);
             p.level.playSound(null, be.getBlockPos(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.7f, 1f);
         }
     }
@@ -306,12 +306,12 @@ public final class GraveManager {
         data.setDirty();
         p.level.playSound(null, p.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.8f, 0.8f);
         if (mode == Mode.OWNER || mode == Mode.ADMIN) {
-            p.sendSystemMessage(prefix().append(Component.literal("You got your items back.").withStyle(ChatFormatting.GREEN)));
+            p.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("You got your items back.").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
         } else {
-            p.sendSystemMessage(prefix().append(Component.literal(mode == Mode.LOOT
+            p.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent(mode == Mode.LOOT
                     ? "You collected " + g.ownerName + "'s items. Remember to give them back!"
-                    : "You collected " + g.ownerName + "'s grave.").withStyle(ChatFormatting.GREEN)));
-            tell(server, g.owner, prefix().append(Component.literal(p.getGameProfile().getName()
+                    : "You collected " + g.ownerName + "'s grave.").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
+            tell(server, g.owner, prefix().append(new net.minecraft.network.chat.TextComponent(p.getGameProfile().getName()
                     + (mode == Mode.LOOT ? " collected your grave for you. You get the XP back automatically." : " collected your grave.")).withStyle(ChatFormatting.YELLOW)));
             payOwedXp(server);
         }
@@ -324,8 +324,8 @@ public final class GraveManager {
         g.state = GraveRecord.State.CARRIED;
         removeBlock(server, g);
         GraveData.get(server).setDirty();
-        friend.sendSystemMessage(prefix().append(Component.literal("You picked up " + g.ownerName + "'s sealed grave. Give it to them; only they can open it.").withStyle(ChatFormatting.GREEN)));
-        tell(server, g.owner, prefix().append(Component.literal(friend.getGameProfile().getName() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
+        friend.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("You picked up " + g.ownerName + "'s sealed grave. Give it to them; only they can open it.").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
+        tell(server, g.owner, prefix().append(new net.minecraft.network.chat.TextComponent(friend.getGameProfile().getName() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
     }
 
     /** Owner right-clicks a sealed grave. Returns true when the item should be used up. */
@@ -333,11 +333,11 @@ public final class GraveManager {
         GraveData data = GraveData.get(p.getServer());
         GraveRecord g = data.graves.get(id);
         if (owner != null && !owner.equals(p.getUUID())) {
-            p.sendSystemMessage(prefix().append(Component.literal("Only " + (g != null ? g.ownerName : "its owner") + " can open this grave.").withStyle(ChatFormatting.RED)));
+            p.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("Only " + (g != null ? g.ownerName : "its owner") + " can open this grave.").withStyle(ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
             return false;
         }
         if (g == null || g.state != GraveRecord.State.CARRIED) {
-            p.sendSystemMessage(prefix().append(Component.literal("This grave no longer exists.").withStyle(ChatFormatting.RED)));
+            p.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("This grave no longer exists.").withStyle(ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
             return true;
         }
         claim(p.getServer(), g, p, Mode.OWNER);
@@ -424,7 +424,7 @@ public final class GraveManager {
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             if (p == null || !p.isAlive()) continue;
             p.giveExperiencePoints(e.getValue());
-            p.sendSystemMessage(prefix().append(Component.literal("You got the XP from your grave back.").withStyle(ChatFormatting.GREEN)));
+            p.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("You got the XP from your grave back.").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
             it.remove();
             data.setDirty();
         }
@@ -444,7 +444,7 @@ public final class GraveManager {
         g.state = GraveRecord.State.EXPIRED;
         removeBlock(server, g);
         GraveData.get(server).setDirty();
-        tell(server, g.owner, prefix().append(Component.literal("Your grave at " + g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ() + " expired.").withStyle(ChatFormatting.YELLOW)));
+        tell(server, g.owner, prefix().append(new net.minecraft.network.chat.TextComponent("Your grave at " + g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ() + " expired.").withStyle(ChatFormatting.YELLOW)));
     }
 
     public static void removeBlock(MinecraftServer server, GraveRecord g) {
@@ -458,14 +458,14 @@ public final class GraveManager {
     // ------------------------------------------------------------------ chat helpers
 
     public static void view(ServerPlayer p, GraveRecord g) {
-        p.sendSystemMessage(prefix().append(Component.literal("Grave #" + g.id + " of " + g.ownerName).withStyle(ChatFormatting.GOLD))
-                .append(gray(" • " + g.stackCount() + " stacks • " + g.xpLevel + " levels")));
-        if (!g.deathMessage.isEmpty()) p.sendSystemMessage(Component.literal("  " + g.deathMessage).withStyle(ChatFormatting.DARK_GRAY));
+        p.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("Grave #" + g.id + " of " + g.ownerName).withStyle(ChatFormatting.GOLD))
+                .append(gray(" • " + g.stackCount() + " stacks • " + g.xpLevel + " levels")), net.minecraft.Util.NIL_UUID);
+        if (!g.deathMessage.isEmpty()) p.sendMessage(new net.minecraft.network.chat.TextComponent("  " + g.deathMessage).withStyle(ChatFormatting.DARK_GRAY), net.minecraft.Util.NIL_UUID);
         for (GraveRecord.Entry e : g.items) {
             ItemStack s = e.stack();
-            p.sendSystemMessage(Component.literal("  " + s.getCount() + "× ").withStyle(ChatFormatting.GRAY)
+            p.sendMessage(new net.minecraft.network.chat.TextComponent("  " + s.getCount() + "× ").withStyle(ChatFormatting.GRAY)
                     .append(s.getHoverName().copy().withStyle(st -> st.withColor(ChatFormatting.WHITE)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(s))))));
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(s))))), net.minecraft.Util.NIL_UUID);
         }
     }
 
@@ -477,29 +477,29 @@ public final class GraveManager {
     public static void tell(MinecraftServer server, UUID who, Component msg) {
         if (who == null) return;
         ServerPlayer p = server.getPlayerList().getPlayer(who);
-        if (p != null) p.sendSystemMessage(msg);
+        if (p != null) p.sendMessage(msg, net.minecraft.Util.NIL_UUID);
     }
 
     public static MutableComponent prefix() {
-        return Component.literal("☠ ").withStyle(ChatFormatting.DARK_GRAY)
-                .append(Component.literal("Graves").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                .append(Component.literal(" » ").withStyle(ChatFormatting.DARK_GRAY));
+        return new net.minecraft.network.chat.TextComponent("☠ ").withStyle(ChatFormatting.DARK_GRAY)
+                .append(new net.minecraft.network.chat.TextComponent("Graves").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+                .append(new net.minecraft.network.chat.TextComponent(" » ").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public static MutableComponent gray(String s) {
-        return Component.literal(s).withStyle(ChatFormatting.GRAY);
+        return new net.minecraft.network.chat.TextComponent(s).withStyle(ChatFormatting.GRAY);
     }
 
     public static MutableComponent button(String label, String command, String hover, ChatFormatting color) {
-        return Component.literal("[" + label + "]").withStyle(s -> s.withColor(color)
+        return new net.minecraft.network.chat.TextComponent("[" + label + "]").withStyle(s -> s.withColor(color)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new net.minecraft.network.chat.TextComponent(hover))));
     }
 
     public static MutableComponent coords(GraveRecord g) {
-        return Component.literal(g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)
+        return new net.minecraft.network.chat.TextComponent(g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/graves tp " + g.id))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to teleport here (admins only)"))));
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new net.minecraft.network.chat.TextComponent("Click to teleport here (admins only)"))));
     }
 
     public static String dimName(String dim) {

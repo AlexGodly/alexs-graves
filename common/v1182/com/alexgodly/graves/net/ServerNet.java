@@ -86,8 +86,8 @@ public final class ServerNet {
             case Payloads.Action.SET_STYLE -> {
                 int s = Math.max(0, Math.min(GraveStyles.COUNT, a.index()));
                 if (s > 0 && !com.alexgodly.graves.StylePicker.allowed(s - 1)) {
-                    p.sendSystemMessage(GraveManager.prefix().append(net.minecraft.network.chat.Component.literal("That grave style is turned off on this server.")
-                            .withStyle(net.minecraft.ChatFormatting.RED)));
+                    p.sendMessage(GraveManager.prefix().append(net.minecraft.network.chat.new net.minecraft.network.chat.TextComponent("That grave style is turned off on this server.")
+                            .withStyle(net.minecraft.ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
                     return;
                 }
                 data.styles.put(p.getUUID(), s);
@@ -100,7 +100,7 @@ public final class ServerNet {
                 if (!admin) return;
                 GravesConfig.INSTANCE = GravesConfig.fromJson(a.text());
                 GravesConfig.save();
-                p.sendSystemMessage(GraveManager.prefix().append(Component.literal("Settings saved.").withStyle(ChatFormatting.GREEN)));
+                p.sendMessage(GraveManager.prefix().append(new net.minecraft.network.chat.TextComponent("Settings saved.").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
                 sendMenu(p);
             }
             default -> {
@@ -114,7 +114,7 @@ public final class ServerNet {
     }
 
     private static void deny(ServerPlayer p, String msg) {
-        p.sendSystemMessage(GraveManager.prefix().append(Component.literal(msg).withStyle(ChatFormatting.RED)));
+        p.sendMessage(GraveManager.prefix().append(new net.minecraft.network.chat.TextComponent(msg).withStyle(ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
     }
 
     private static Payloads.Row row(MinecraftServer server, GraveRecord g) {
@@ -178,9 +178,9 @@ public final class ServerNet {
         p.containerMenu.broadcastChanges();
         p.inventoryMenu.broadcastChanges();
         if (made == 0) {
-            p.displayClientMessage(Component.literal("You don't have the ingredients.").withStyle(ChatFormatting.RED), true);
+            p.displayClientMessage(new net.minecraft.network.chat.TextComponent("You don't have the ingredients.").withStyle(ChatFormatting.RED), true);
         } else {
-            p.displayClientMessage(Component.literal("Crafted " + made + " × ").withStyle(ChatFormatting.GREEN)
+            p.displayClientMessage(new net.minecraft.network.chat.TextComponent("Crafted " + made + " × ").withStyle(ChatFormatting.GREEN)
                     .append(e.result().getHoverName().copy().withStyle(ChatFormatting.GOLD)), true);
             p.level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1f);

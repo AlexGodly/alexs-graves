@@ -63,7 +63,7 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
             if (!level.isClientSide) {
                 CorpseSize next = state.getValue(SIZE).next();
                 level.setBlock(pos, state.setValue(SIZE, next), 3);
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Size: " + next.label()).withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                player.displayClientMessage(net.minecraft.network.chat.new net.minecraft.network.chat.TextComponent("Size: " + next.label()).withStyle(net.minecraft.ChatFormatting.GRAY), true);
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -84,13 +84,13 @@ public class CorpseBlock extends HorizontalDirectionalBlock {
             be.hide = CorpseStyles.SKIN_HIDE[corpse];
             be.setProfile(p);
         }
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal("Full-size, with your skin. Rotten flesh changes the look, a bone turns it back.")
+        player.displayClientMessage(net.minecraft.network.chat.new net.minecraft.network.chat.TextComponent("Full-size, with your skin. Rotten flesh changes the look, a bone turns it back.")
                 .withStyle(net.minecraft.ChatFormatting.GRAY), true);
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
     }
 
     @Override
-    public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource r) {
+    public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, java.util.Random r) {
         if (!CorpseStyles.FLIES[corpse] || r.nextInt(3) != 0) return;
         double x = pos.getX() + 0.2 + r.nextDouble() * 0.6, y = pos.getY() + 0.3 + r.nextDouble() * 0.6, z = pos.getZ() + 0.2 + r.nextDouble() * 0.6;
         level.addParticle(net.minecraft.core.particles.ParticleTypes.MYCELIUM, x, y, z, (r.nextDouble() - 0.5) * 0.04, 0.01, (r.nextDouble() - 0.5) * 0.04);

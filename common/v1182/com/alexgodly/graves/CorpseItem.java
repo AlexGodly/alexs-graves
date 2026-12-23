@@ -44,8 +44,8 @@ public class CorpseItem extends BlockItem implements Themed {
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level ctx, List<Component> lines, TooltipFlag flag) {
         String t = GraveStyles.THEMES[theme()];
-        lines.add(Component.translatable("tooltip.alexs_graves.theme", t.equals("aether") ? "Sky" : Character.toUpperCase(t.charAt(0)) + t.substring(1))
+        lines.add(new net.minecraft.network.chat.TranslatableComponent("tooltip.alexs_graves.theme", t.equals("aether") ? "Sky" : Character.toUpperCase(t.charAt(0)) + t.substring(1))
                 .withStyle(ChatFormatting.DARK_PURPLE));
-        lines.add(Component.translatable("tooltip.alexs_graves.corpse").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TranslatableComponent("tooltip.alexs_graves.corpse").withStyle(ChatFormatting.GRAY));
     }
 }

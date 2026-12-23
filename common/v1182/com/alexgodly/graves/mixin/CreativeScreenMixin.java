@@ -56,7 +56,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
     @Unique
     private static boolean ag$ours() {
         if (selectedTab < 0) return false;
-        return CreativeModeTab.TABS[selectedTab].getDisplayName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+        return CreativeModeTab.TABS[selectedTab].getDisplayName() instanceof net.minecraft.network.chat.TranslatableComponent t
                 && t.getKey().startsWith("itemGroup." + Graves.MODID);
     }
 
@@ -68,7 +68,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
 
     @Inject(method = "init", at = @At("TAIL"), require = 0)
     private void ag$init(CallbackInfo ci) {
-        ag$search = new EditBox(font, leftPos + 82, topPos + 5, 86, 11, Component.literal("Search"));
+        ag$search = new EditBox(font, leftPos + 82, topPos + 5, 86, 11, new net.minecraft.network.chat.TextComponent("Search"));
         ag$search.setMaxLength(50);
         ag$search.setValue(ag$query);
         ag$search.setResponder(s -> {
@@ -84,7 +84,7 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
                     : value < AG_ICONS.length ? AG_ICONS[value] : new ItemStack(Items.BONE);
             String name = value == -2 ? "Everything" : value == -1 ? "Favourites (★ in the G menu)" : ag$themeName(value);
             int col = i / 5, row = i % 5;
-            IconButton b = new IconButton(leftPos - 44 + col * 22, topPos + 4 + row * 22, icon, Component.literal(name), () -> {
+            IconButton b = new IconButton(leftPos - 44 + col * 22, topPos + 4 + row * 22, icon, new net.minecraft.network.chat.TextComponent(name), () -> {
                 ag$theme = value;
                 ag$apply();
             });

@@ -17,7 +17,7 @@ import com.alexgodly.graves.net.ServerNet;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
@@ -185,7 +185,7 @@ public class GravesFabric implements ModInitializer {
                     }
                 })
                 .build();
-        CommandRegistrationCallback.EVENT.register((d, ctx, env) -> GravesCommands.register(d));
+        CommandRegistrationCallback.EVENT.register((d, dedicated) -> GravesCommands.register(d));
         ServerTickEvents.END_SERVER_TICK.register(GraveManager::tick);
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Action.ID, (server, player, handler, buf, sender) -> {
             Payloads.Action a = Payloads.Action.read(buf);

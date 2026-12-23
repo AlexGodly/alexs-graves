@@ -15,6 +15,6 @@ public class MobCorpseItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level ctx, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("tooltip.alexs_graves.mob_corpse").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TranslatableComponent("tooltip.alexs_graves.mob_corpse").withStyle(ChatFormatting.GRAY));
     }
 }

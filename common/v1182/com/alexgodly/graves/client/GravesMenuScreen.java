@@ -56,7 +56,7 @@ public class GravesMenuScreen extends Screen {
     private int tickCount;
 
     public GravesMenuScreen(Payloads.Menu m) {
-        super(Component.literal("Graves"));
+        super(new net.minecraft.network.chat.TextComponent("Graves"));
         this.m = m;
         this.tab = (lastTab >= ALL && !m.admin()) ? MINE : lastTab;
     }
@@ -240,7 +240,7 @@ public class GravesMenuScreen extends Screen {
             return;
         }
         // search box and filters
-        search = new EditBox(font, left + 12, top + 50, 102, 10, Component.literal("Search"));
+        search = new EditBox(font, left + 12, top + 50, 102, 10, new net.minecraft.network.chat.TextComponent("Search"));
         search.setBordered(false);
         search.setTextColor(Theme.BONE);
         search.setValue(SEARCH.getOrDefault(tab, ""));
@@ -373,7 +373,7 @@ public class GravesMenuScreen extends Screen {
                 Theme.row(g, x, y, CELL - 2, CELL - 2, cell == hover);
                 if (m.style() == cell) g.renderOutline(x - 1, y - 1, CELL, CELL, 0xFFFFC040);
                 if (cell == 0) {
-                    g.drawCenteredString(font, Component.literal("?").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), x + 10, y + 6, 0xFFFFFF);
+                    g.drawCenteredString(font, new net.minecraft.network.chat.TextComponent("?").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), x + 10, y + 6, 0xFFFFFF);
                 } else {
                     g.renderItem(new ItemStack(Graves.STYLE_ITEMS.get(cell - 1).get()), x + 2, y + 2);
                     if (ClientPrefs.get().favourites.contains(GraveStyles.KEYS[cell - 1])) {
@@ -394,12 +394,12 @@ public class GravesMenuScreen extends Screen {
         if (hover >= 0) {
             List<Component> tip = new ArrayList<>();
             if (hover == 0) {
-                tip.add(Component.literal("Random").withStyle(ChatFormatting.YELLOW));
-                tip.add(Component.literal("A different style every time you die").withStyle(ChatFormatting.GRAY));
+                tip.add(new net.minecraft.network.chat.TextComponent("Random").withStyle(ChatFormatting.YELLOW));
+                tip.add(new net.minecraft.network.chat.TextComponent("A different style every time you die").withStyle(ChatFormatting.GRAY));
             } else {
-                tip.add(Component.literal(GraveStyles.NAMES[hover - 1]).withStyle(ChatFormatting.GOLD));
-                tip.add(Component.literal(themeName(GraveStyles.THEME[hover - 1])).withStyle(ChatFormatting.DARK_PURPLE));
-                tip.add(Component.literal("Click: use it • Right-click: favourite").withStyle(ChatFormatting.DARK_GRAY));
+                tip.add(new net.minecraft.network.chat.TextComponent(GraveStyles.NAMES[hover - 1]).withStyle(ChatFormatting.GOLD));
+                tip.add(new net.minecraft.network.chat.TextComponent(themeName(GraveStyles.THEME[hover - 1])).withStyle(ChatFormatting.DARK_PURPLE));
+                tip.add(new net.minecraft.network.chat.TextComponent("Click: use it • Right-click: favourite").withStyle(ChatFormatting.DARK_GRAY));
             }
             g.renderComponentTooltip(font, tip, mx, my);
         }
@@ -468,7 +468,7 @@ public class GravesMenuScreen extends Screen {
                 }
             }
         }
-        g.drawString(font, Component.literal(Theme.fit(font, shownRecipes.size() + " of " + recipes.size() + " · right-click: ★", recipeCols() * RCELL)).withStyle(ChatFormatting.DARK_GRAY),
+        g.drawString(font, new net.minecraft.network.chat.TextComponent(Theme.fit(font, shownRecipes.size() + " of " + recipes.size() + " · right-click: ★", recipeCols() * RCELL)).withStyle(ChatFormatting.DARK_GRAY),
                 left + 8, top + h - 12, 0xFFFFFF);
         // recipe panel
         int px = left + 8 + recipeCols() * RCELL + 10, pw = left + W - 8 - px;
@@ -477,7 +477,7 @@ public class GravesMenuScreen extends Screen {
         if (selected != null) {
             g.drawString(font, Theme.fit(font, selected.result().getHoverName().getString(), pw - 12), px + 6, listTop + 6, Theme.CANDLE, false);
             if (selected.result().getItem() instanceof Themed ti) {
-                g.drawString(font, Component.literal(themeName(ti.theme())).withStyle(ChatFormatting.DARK_PURPLE),
+                g.drawString(font, new net.minecraft.network.chat.TextComponent(themeName(ti.theme())).withStyle(ChatFormatting.DARK_PURPLE),
                         px + 6, listTop + 16, 0xFFFFFF);
             }
             int gx = px + 8, gy = listTop + 30;
@@ -497,11 +497,11 @@ public class GravesMenuScreen extends Screen {
             g.drawString(font, "→", gx + 62, gy + 23, 0xFFAAAAAA);
             Theme.slot(g, gx + 76, gy + 19);
             g.renderItem(selected.result(), gx + 77, gy + 20);
-            Component can = canMake > 0 ? Component.literal("You can make: " + canMake + (canMake >= 64 ? "+" : "")).withStyle(ChatFormatting.GREEN)
-                    : Component.literal("Missing ingredients").withStyle(ChatFormatting.RED);
+            Component can = canMake > 0 ? new net.minecraft.network.chat.TextComponent("You can make: " + canMake + (canMake >= 64 ? "+" : "")).withStyle(ChatFormatting.GREEN)
+                    : new net.minecraft.network.chat.TextComponent("Missing ingredients").withStyle(ChatFormatting.RED);
             g.drawString(font, can, px + 6, listTop + 92, 0xFFFFFF);
         } else {
-            g.drawString(font, Component.literal("Nothing found").withStyle(ChatFormatting.GRAY), px + 6, listTop + 6, 0xFFFFFF);
+            g.drawString(font, new net.minecraft.network.chat.TextComponent("Nothing found").withStyle(ChatFormatting.GRAY), px + 6, listTop + 6, 0xFFFFFF);
         }
         if (!hoverIng.isEmpty()) {
             g.renderTooltip(font, hoverIng, mx, my);
@@ -585,8 +585,8 @@ public class GravesMenuScreen extends Screen {
         minecraft.setScreen(new ConfirmScreen(ok -> {
             if (ok) send(Payloads.Action.DELETE, r.id());
             minecraft.setScreen(this);
-        }, Component.literal("Delete grave #" + r.id() + "?"),
-                Component.literal("Its " + r.stacks() + " item stacks will be gone for good. This can't be undone.")));
+        }, new net.minecraft.network.chat.TextComponent("Delete grave #" + r.id() + "?"),
+                new net.minecraft.network.chat.TextComponent("Its " + r.stacks() + " item stacks will be gone for good. This can't be undone.")));
     }
 
     private void send(int action, int grave) {
@@ -616,7 +616,7 @@ public class GravesMenuScreen extends Screen {
     public void renderBackground(com.mojang.blaze3d.vertex.PoseStack ps) {
         GuiGraphics g = new GuiGraphics(ps);
         Theme.backdrop(g, width, height);
-        Theme.panel(g, font, left, top, W, h, Component.literal("☠ Graves"));
+        Theme.panel(g, font, left, top, W, h, new net.minecraft.network.chat.TextComponent("☠ Graves"));
         if (search != null) Theme.field(g, left + 8, top + 46, 110, 18, search.isFocused());
     }
 
@@ -634,13 +634,13 @@ public class GravesMenuScreen extends Screen {
             return;
         }
         if (tab == SETTINGS) {
-            g.drawCenteredString(font, Component.literal("Server settings for graves (admins only)").withStyle(ChatFormatting.GRAY), left + W / 2, listTop + 4, 0xFFFFFF);
+            g.drawCenteredString(font, new net.minecraft.network.chat.TextComponent("Server settings for graves (admins only)").withStyle(ChatFormatting.GRAY), left + W / 2, listTop + 4, 0xFFFFFF);
             return;
         }
         List<Payloads.Row> rows = shownRows;
         int total = (tab == HISTORY ? m.history() : tab == ALL ? m.all() : m.mine()).size();
         if (rows.isEmpty()) {
-            g.drawCenteredString(font, Component.literal(total > 0 ? "Nothing matches your search." : tab == HISTORY ? "No deaths yet." : "No graves.")
+            g.drawCenteredString(font, new net.minecraft.network.chat.TextComponent(total > 0 ? "Nothing matches your search." : tab == HISTORY ? "No deaths yet." : "No graves.")
                     .withStyle(ChatFormatting.GRAY), left + W / 2, listTop + 20, 0xFFFFFF);
         }
         for (int i = 0; i < listRows && scroll + i < rows.size(); i++) {
@@ -672,7 +672,7 @@ public class GravesMenuScreen extends Screen {
             g.drawString(font, state, left + 28 + font.width(sub) + 6, y + 13, sc, false);
         }
         String info = "Showing " + rows.size() + " of " + total + (rows.size() > listRows ? "  (scroll)" : "");
-        g.drawString(font, Component.literal(info).withStyle(ChatFormatting.DARK_GRAY), left + 8, top + h - 12, 0xFFFFFF);
+        g.drawString(font, new net.minecraft.network.chat.TextComponent(info).withStyle(ChatFormatting.DARK_GRAY), left + 8, top + h - 12, 0xFFFFFF);
     }
 
     @Override

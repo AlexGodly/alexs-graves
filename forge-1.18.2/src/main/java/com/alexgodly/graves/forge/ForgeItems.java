@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.client.IItemRenderProperties;
 
 /** Items that draw themselves with a renderer (any-material coffins, mob corpses). */
 final class ForgeItems {
@@ -19,12 +19,12 @@ final class ForgeItems {
         void draw(ItemStack stack, PoseStack ps, MultiBufferSource buffers, int light, int overlay);
     }
 
-    static void ext(Consumer<IClientItemExtensions> consumer, Draw draw) {
-        consumer.accept(new IClientItemExtensions() {
+    static void ext(Consumer<IItemRenderProperties> consumer, Draw draw) {
+        consumer.accept(new IItemRenderProperties() {
             private BlockEntityWithoutLevelRenderer r;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            public BlockEntityWithoutLevelRenderer getItemStackRenderer() {
                 if (r == null) {
                     Minecraft mc = Minecraft.getInstance();
                     r = new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
@@ -45,7 +45,7 @@ final class ForgeItems {
         }
 
         @Override
-        public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        public void initializeClient(Consumer<IItemRenderProperties> consumer) {
             ext(consumer, com.alexgodly.graves.client.SkinCorpseRenderer::renderItem);
         }
     }
@@ -56,7 +56,7 @@ final class ForgeItems {
         }
 
         @Override
-        public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        public void initializeClient(Consumer<IItemRenderProperties> consumer) {
             ext(consumer, com.alexgodly.graves.client.MaterialCoffinRenderer::renderItem);
         }
     }

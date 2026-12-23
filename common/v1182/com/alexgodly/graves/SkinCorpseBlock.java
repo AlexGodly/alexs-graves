@@ -115,13 +115,13 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
             if (!level.isClientSide) {
                 be.size = (be.size + 1) % 3;
                 be.sync();
-                player.displayClientMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (!level.isClientSide) {
             be.setProfile(new Profile(player.getGameProfile()));
-            player.displayClientMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(new net.minecraft.network.chat.TextComponent("Now wearing your skin.").withStyle(ChatFormatting.GRAY), true);
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.BLOCKS, 1f, 1f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -139,7 +139,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
 
     private static ItemInteractionResult done(Level level, BlockPos pos, Player player, String msg) {
         if (!level.isClientSide) {
-            player.displayClientMessage(Component.literal(msg).withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(new net.minecraft.network.chat.TextComponent(msg).withStyle(ChatFormatting.GRAY), true);
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.BLOCKS, 1f, 1f);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -149,7 +149,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
     public static ItemStack babyStack(net.minecraft.world.item.Item item) {
         ItemStack s = new ItemStack(item);
         s.getOrCreateTagElement("BlockStateTag").putString("baby", "true");
-        s.setHoverName(Component.literal("Baby ").append(Component.translatable(item.getDescriptionId())).withStyle(st -> st.withItalic(false)));
+        s.setHoverName(new net.minecraft.network.chat.TextComponent("Baby ").append(new net.minecraft.network.chat.TranslatableComponent(item.getDescriptionId())).withStyle(st -> st.withItalic(false)));
         return s;
     }
 

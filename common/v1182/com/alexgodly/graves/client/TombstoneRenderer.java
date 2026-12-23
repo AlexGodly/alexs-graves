@@ -54,7 +54,7 @@ public class TombstoneRenderer implements BlockEntityRenderer<TombstoneBlockEnti
         ps.scale(k, -k, k);
         int textLight = be.glow ? 0xF000F0 : light;
         for (int i = 0; i < n; i++) {
-            FormattedCharSequence line = Component.literal(be.lines[i]).getVisualOrderText();
+            FormattedCharSequence line = new net.minecraft.network.chat.TextComponent(be.lines[i]).getVisualOrderText();
             float x = -font.width(line) / 2f;
             float y = i * 10f - n * 10f / 2f + 1f;
             if (be.glow) {

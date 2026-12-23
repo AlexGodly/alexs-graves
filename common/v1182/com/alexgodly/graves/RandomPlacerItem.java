@@ -82,15 +82,15 @@ public class RandomPlacerItem extends Item {
 
     private boolean allowed(Player p) {
         if (p.getAbilities().instabuild || GravesConfig.get().randomPlacersInSurvival) return true;
-        p.displayClientMessage(Component.literal("Random placers only work in creative on this server.").withStyle(ChatFormatting.RED), true);
+        p.displayClientMessage(new net.minecraft.network.chat.TextComponent("Random placers only work in creative on this server.").withStyle(ChatFormatting.RED), true);
         return false;
     }
 
     @Override
     public Component getName(ItemStack stack) {
         int t = theme(stack);
-        Component base = Component.literal(label);
-        return t < 0 ? base : Component.literal(label + " (" + themeName(t) + ")");
+        Component base = new net.minecraft.network.chat.TextComponent(label);
+        return t < 0 ? base : new net.minecraft.network.chat.TextComponent(label + " (" + themeName(t) + ")");
     }
 
     @Override
@@ -110,8 +110,8 @@ public class RandomPlacerItem extends Item {
                 tag.remove("placed");
                 tag.remove("total");
             });
-            player.displayClientMessage(Component.literal("Placing from: ").withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(themeName(nt)).withStyle(ChatFormatting.GOLD)), true);
+            player.displayClientMessage(new net.minecraft.network.chat.TextComponent("Placing from: ").withStyle(ChatFormatting.GRAY)
+                    .append(new net.minecraft.network.chat.TextComponent(themeName(nt)).withStyle(ChatFormatting.GOLD)), true);
         }
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
     }
@@ -163,20 +163,20 @@ public class RandomPlacerItem extends Item {
             tag.putInt("placed", fp);
             tag.putInt("total", ft);
         });
-        sp.displayClientMessage(Component.literal(block.getName().getString()).withStyle(ChatFormatting.GOLD)
-                .append(fp > 0 ? Component.literal("  " + fp + " / " + ft).withStyle(ChatFormatting.GRAY) : Component.empty()), true);
+        sp.displayClientMessage(new net.minecraft.network.chat.TextComponent(block.getName().getString()).withStyle(ChatFormatting.GOLD)
+                .append(fp > 0 ? new net.minecraft.network.chat.TextComponent("  " + fp + " / " + ft).withStyle(ChatFormatting.GRAY) : new net.minecraft.network.chat.TextComponent("")), true);
         if (!player.getAbilities().instabuild) stack.shrink(1);
         return InteractionResult.CONSUME;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level ctx, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.literal("Places a random " + category + " model").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.literal("Theme: ").withStyle(ChatFormatting.DARK_GRAY).append(Component.literal(themeName(theme(stack))).withStyle(ChatFormatting.GOLD)));
-        lines.add(Component.literal("Sneak + right-click the air to change the theme").withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(new net.minecraft.network.chat.TextComponent("Places a random " + category + " model").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TextComponent("Theme: ").withStyle(ChatFormatting.DARK_GRAY).append(new net.minecraft.network.chat.TextComponent(themeName(theme(stack))).withStyle(ChatFormatting.GOLD)));
+        lines.add(new net.minecraft.network.chat.TextComponent("Sneak + right-click the air to change the theme").withStyle(ChatFormatting.DARK_GRAY));
         CompoundTag t = data(stack);
         if (t.contains("total") && t.getInt("placed") > 0) {
-            lines.add(Component.literal(t.getInt("placed") + " / " + t.getInt("total") + " placed this round").withStyle(ChatFormatting.DARK_AQUA));
+            lines.add(new net.minecraft.network.chat.TextComponent(t.getInt("placed") + " / " + t.getInt("total") + " placed this round").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 }

@@ -38,7 +38,7 @@ public class GravesSettingsScreen extends Screen {
     private static final int W = 330, ROW = 22, COLW = 153;
 
     public GravesSettingsScreen(Screen parent, String json, boolean remote) {
-        super(Component.literal("Graves settings"));
+        super(new net.minecraft.network.chat.TextComponent("Graves settings"));
         this.parent = parent;
         this.remote = remote;
         this.c = json == null || json.isEmpty() ? GravesConfig.fromJson(GravesConfig.toJson()) : GravesConfig.fromJson(json);
@@ -79,7 +79,7 @@ public class GravesSettingsScreen extends Screen {
 
     private void number(int col, String label, String tip, int value, IntConsumer set) {
         texts.add(new Object[] {colX(col) + 2, cursor + 5, label, Theme.ASH, false, COLW - 54});
-        EditBox e = new EditBox(font, colX(col) + COLW - 48, 0, 44, 10, Component.literal(label));
+        EditBox e = new EditBox(font, colX(col) + COLW - 48, 0, 44, 10, new net.minecraft.network.chat.TextComponent(label));
         e.setBordered(false);
         e.setTextColor(Theme.BONE);
         e.setFilter(s -> s.matches("\\d{0,6}"));
@@ -92,7 +92,7 @@ public class GravesSettingsScreen extends Screen {
     private void list(String label, String tip, List<String> value, Consumer<List<String>> set) {
         texts.add(new Object[] {left + 12, cursor + 1, label, Theme.ASH, false, W - 24});
         cursor += 12;
-        EditBox e = new EditBox(font, left + 14, 0, W - 28, 10, Component.literal(tip));
+        EditBox e = new EditBox(font, left + 14, 0, W - 28, 10, new net.minecraft.network.chat.TextComponent(tip));
         e.setBordered(false);
         e.setTextColor(Theme.BONE);
         e.setMaxLength(4000);
@@ -259,7 +259,7 @@ public class GravesSettingsScreen extends Screen {
     public void renderBackground(com.mojang.blaze3d.vertex.PoseStack ps) {
         GuiGraphics g = new GuiGraphics(ps);
         Theme.backdrop(g, width, height);
-        Theme.panel(g, font, left, top, W, h, Component.literal(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings"));
+        Theme.panel(g, font, left, top, W, h, new net.minecraft.network.chat.TextComponent(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings"));
         Theme.well(g, left + 4, viewTop - 4, W - 8, viewH + 8);
         for (EditBox e : fields) {
             if (e.visible) Theme.field(g, e.x - 4, e.y - 5, e.getWidth() + 8, 18, e.isFocused());

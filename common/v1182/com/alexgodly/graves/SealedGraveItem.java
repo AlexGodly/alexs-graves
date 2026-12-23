@@ -27,7 +27,7 @@ public class SealedGraveItem extends Item {
         if (g.owner != null) t.putUUID("owner", g.owner);
         t.putString("name", g.ownerName);
         s.setTag(t);
-        s.setHoverName(Component.literal("Sealed grave of " + g.ownerName).withStyle(s2 -> s2.withItalic(false).withColor(ChatFormatting.GOLD)));
+        s.setHoverName(new net.minecraft.network.chat.TextComponent("Sealed grave of " + g.ownerName).withStyle(s2 -> s2.withItalic(false).withColor(ChatFormatting.GOLD)));
         return s;
     }
 
@@ -51,7 +51,7 @@ public class SealedGraveItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level ctx, List<Component> lines, TooltipFlag flag) {
         CompoundTag t = data(stack);
-        lines.add(Component.literal("Holds the items of " + t.getString("name") + ".").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.literal("Only they can open it: right-click.").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TextComponent("Holds the items of " + t.getString("name") + ".").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TextComponent("Only they can open it: right-click.").withStyle(ChatFormatting.GRAY));
     }
 }

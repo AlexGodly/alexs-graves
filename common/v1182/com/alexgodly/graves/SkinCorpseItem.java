@@ -18,8 +18,8 @@ public class SkinCorpseItem extends BlockItem {
         net.minecraft.nbt.CompoundTag bt = stack.getTagElement("BlockEntityTag");
         Profile p = bt != null && bt.contains("profile") ? Profile.load(bt.getCompound("profile")) : null;
         if (p != null && p.name().isPresent()) {
-            lines.add(Component.literal("Skin: " + p.name().get()).withStyle(ChatFormatting.GOLD));
+            lines.add(new net.minecraft.network.chat.TextComponent("Skin: " + p.name().get()).withStyle(ChatFormatting.GOLD));
         }
-        lines.add(Component.translatable("tooltip.alexs_graves.skin").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TranslatableComponent("tooltip.alexs_graves.skin").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -10,7 +10,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceLocation;
 
 /** Player skins and model drawing for 1.20.1 (no PlayerSkin record, colours as floats). */
@@ -29,7 +28,7 @@ public final class Skins {
         if (t != null) {
             return new Skin(mc.getSkinManager().registerTexture(t, MinecraftProfileTexture.Type.SKIN), "slim".equals(t.getMetadata("model")));
         }
-        java.util.UUID id = UUIDUtil.getOrCreatePlayerUUID(profile);
+        java.util.UUID id = net.minecraft.world.entity.player.Player.createPlayerUUID(profile);
         return new Skin(DefaultPlayerSkin.getDefaultSkin(id), "slim".equals(DefaultPlayerSkin.getSkinModelName(id)));
     }
 

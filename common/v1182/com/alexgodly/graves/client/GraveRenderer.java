@@ -65,10 +65,10 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         if (mc.player == null || be.getLevel() == null || be.ownerName.isEmpty()) return;
         if (mc.player.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) > 20 * 20) return;
         boolean prot = be.protectedUntil > be.getLevel().getGameTime();
-        label(ps, buffers, light, GraveStyles.LABEL[style] + 0.27f, Component.literal(be.ownerName).withStyle(ChatFormatting.WHITE));
+        label(ps, buffers, light, GraveStyles.LABEL[style] + 0.27f, new net.minecraft.network.chat.TextComponent(be.ownerName).withStyle(ChatFormatting.WHITE));
         label(ps, buffers, light, GraveStyles.LABEL[style], prot
-                ? Component.literal("Protected").withStyle(ChatFormatting.YELLOW)
-                : Component.literal("Open to everyone").withStyle(ChatFormatting.GREEN));
+                ? new net.minecraft.network.chat.TextComponent("Protected").withStyle(ChatFormatting.YELLOW)
+                : new net.minecraft.network.chat.TextComponent("Open to everyone").withStyle(ChatFormatting.GREEN));
     }
 
     /** The owner's body lying face up, head by the grave, feet pointing out the front. */

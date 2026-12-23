@@ -58,14 +58,14 @@ public class StyleItem extends BlockItem implements Themed {
         ItemStack s = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             if (!StylePicker.allowed(style)) {
-                sp.sendSystemMessage(GraveManager.prefix().append(Component.literal("This grave style is turned off on this server.").withStyle(ChatFormatting.RED)));
+                sp.sendMessage(GraveManager.prefix().append(new net.minecraft.network.chat.TextComponent("This grave style is turned off on this server.").withStyle(ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
                 return InteractionResultHolder.fail(s);
             }
             GraveData data = GraveData.get(sp.server);
             data.styles.put(sp.getUUID(), style + 1);
             data.setDirty();
-            sp.sendSystemMessage(GraveManager.prefix().append(Component.literal("Your grave style is now ").withStyle(ChatFormatting.GRAY))
-                    .append(Component.literal(GraveStyles.NAMES[style]).withStyle(ChatFormatting.GOLD)));
+            sp.sendMessage(GraveManager.prefix().append(new net.minecraft.network.chat.TextComponent("Your grave style is now ").withStyle(ChatFormatting.GRAY))
+                    .append(new net.minecraft.network.chat.TextComponent(GraveStyles.NAMES[style]).withStyle(ChatFormatting.GOLD)), net.minecraft.Util.NIL_UUID);
             level.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
         }
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
@@ -74,8 +74,8 @@ public class StyleItem extends BlockItem implements Themed {
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level ctx, List<Component> lines, TooltipFlag flag) {
         String t = GraveStyles.THEMES[GraveStyles.THEME[style]];
-        lines.add(Component.translatable("tooltip.alexs_graves.theme", Character.toUpperCase(t.charAt(0)) + t.substring(1)).withStyle(ChatFormatting.DARK_PURPLE));
-        lines.add(Component.translatable("tooltip.alexs_graves.style").withStyle(ChatFormatting.GRAY));
-        if (GraveStyles.TEXT[style].length > 0) lines.add(Component.translatable("tooltip.alexs_graves.engrave").withStyle(ChatFormatting.GRAY));
+        lines.add(new net.minecraft.network.chat.TranslatableComponent("tooltip.alexs_graves.theme", Character.toUpperCase(t.charAt(0)) + t.substring(1)).withStyle(ChatFormatting.DARK_PURPLE));
+        lines.add(new net.minecraft.network.chat.TranslatableComponent("tooltip.alexs_graves.style").withStyle(ChatFormatting.GRAY));
+        if (GraveStyles.TEXT[style].length > 0) lines.add(new net.minecraft.network.chat.TranslatableComponent("tooltip.alexs_graves.engrave").withStyle(ChatFormatting.GRAY));
     }
 }

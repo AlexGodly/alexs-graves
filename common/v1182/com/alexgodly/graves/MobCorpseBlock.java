@@ -36,7 +36,7 @@ public class MobCorpseBlock extends SkinCorpseBlock {
             boolean baby = !state.getValue(BABY);
             if (!level.isClientSide) {
                 level.setBlock(pos, state.setValue(BABY, baby), 3);
-                player.displayClientMessage(Component.literal(baby ? "Baby." : "Grown-up.").withStyle(ChatFormatting.GRAY), true);
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent(baby ? "Baby." : "Grown-up.").withStyle(ChatFormatting.GRAY), true);
                 level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.BLOCKS, 1f, 1f);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -49,7 +49,7 @@ public class MobCorpseBlock extends SkinCorpseBlock {
         if (!level.isClientSide) {
             be.size = (be.size + 1) % 3;
             be.sync();
-            player.displayClientMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(new net.minecraft.network.chat.TextComponent("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

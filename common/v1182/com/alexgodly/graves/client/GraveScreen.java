@@ -24,7 +24,7 @@ public class GraveScreen extends Screen {
     private int gridY, accY;
 
     public GraveScreen(Payloads.View v) {
-        super(Component.literal("Grave of " + v.owner()));
+        super(new net.minecraft.network.chat.TextComponent("Grave of " + v.owner()));
         this.v = v;
     }
 
@@ -120,7 +120,7 @@ public class GraveScreen extends Screen {
             String d = Theme.fit(font, v.death(), W - 16);
             g.drawString(font, d, x, y + 20, Theme.BLOOD, false);
             if (!d.equals(v.death()) && my >= y + 19 && my < y + 29 && mx >= x && mx < left + W - 8) {
-                g.renderTooltip(font, Component.literal(v.death()), mx, my);
+                g.renderTooltip(font, new net.minecraft.network.chat.TextComponent(v.death()), mx, my);
             }
         }
 

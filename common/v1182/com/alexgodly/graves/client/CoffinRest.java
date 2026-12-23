@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 
 /** What you see while resting in a coffin: the darkness of a closed coffin, a slow heartbeat, and when you will rise. */
 public final class CoffinRest {
@@ -61,9 +60,9 @@ public final class CoffinRest {
     public static void afterInit(Screen s) {
         if (!(s instanceof InBedChatScreen) || !resting()) return;
         for (var c : s.children()) {
-            if (c instanceof AbstractWidget b && b.getMessage().getContents() instanceof TranslatableContents tc
+            if (c instanceof AbstractWidget b && b.getMessage() instanceof net.minecraft.network.chat.TranslatableComponent tc
                     && tc.getKey().equals("multiplayer.stopSleeping")) {
-                b.setMessage(Component.literal("Rise from the coffin"));
+                b.setMessage(new net.minecraft.network.chat.TextComponent("Rise from the coffin"));
             }
         }
     }

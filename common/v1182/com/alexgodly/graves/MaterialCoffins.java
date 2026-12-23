@@ -99,6 +99,6 @@ public final class MaterialCoffins {
     /** "Spruce Planks Coffin", "Deepslate Bricks Sarcophagus", ... or null when no material is set. */
     public static Component name(int coffin, String material) {
         if (material == null || material.isEmpty()) return null;
-        return Component.translatable("block." + Graves.MODID + "." + CoffinStyles.KEYS[coffin] + ".of", block(material, coffin).getName());
+        return new net.minecraft.network.chat.TranslatableComponent("block." + Graves.MODID + "." + CoffinStyles.KEYS[coffin] + ".of", block(material, coffin).getName());
     }
 }

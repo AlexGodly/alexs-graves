@@ -18,7 +18,7 @@ public class TombstoneScreen extends Screen {
     private int left, top;
 
     public TombstoneScreen(BlockPos pos) {
-        super(Component.literal("Engrave"));
+        super(new net.minecraft.network.chat.TextComponent("Engrave"));
         this.pos = pos;
     }
 
@@ -29,7 +29,7 @@ public class TombstoneScreen extends Screen {
         String[] old = {"", "", "", ""};
         if (minecraft.level != null && minecraft.level.getBlockEntity(pos) instanceof TombstoneBlockEntity be) old = be.lines.clone();
         for (int i = 0; i < boxes.length; i++) {
-            EditBox e = new EditBox(font, left + 24, top + 36 + i * 20, W - 48, 10, Component.literal("Line " + (i + 1)));
+            EditBox e = new EditBox(font, left + 24, top + 36 + i * 20, W - 48, 10, new net.minecraft.network.chat.TextComponent("Line " + (i + 1)));
             e.setBordered(false);
             e.setTextColor(Theme.BONE);
             e.setMaxLength(TombstoneBlockEntity.MAX);
@@ -71,7 +71,7 @@ public class TombstoneScreen extends Screen {
     public void renderBackground(com.mojang.blaze3d.vertex.PoseStack ps) {
         GuiGraphics g = new GuiGraphics(ps);
         Theme.backdrop(g, width, height);
-        Theme.panel(g, font, left, top, W, H, Component.literal("✝ Engrave the stone"));
+        Theme.panel(g, font, left, top, W, H, new net.minecraft.network.chat.TextComponent("✝ Engrave the stone"));
         for (EditBox e : boxes) Theme.field(g, e.x - 6, e.y - 5, e.getWidth() + 12, 18, e.isFocused());
     }
 

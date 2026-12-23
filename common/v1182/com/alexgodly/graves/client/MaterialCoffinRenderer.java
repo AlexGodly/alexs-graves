@@ -28,7 +28,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +44,7 @@ public class MaterialCoffinRenderer implements BlockEntityRenderer<CoffinBlockEn
     private record Face(float[] box, int dir, float[] uv, String tex, char axis, float angle, float[] origin) {}
 
     private static final Map<String, List<Face>> GEO = new HashMap<>();
-    private static final RandomSource RAND = RandomSource.create();
+    private static final Random RAND = new Random();
     private static final float TRIM = 0.72f;
 
     public MaterialCoffinRenderer(BlockEntityRendererProvider.Context ctx) {}

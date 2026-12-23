@@ -79,7 +79,7 @@ public final class GravesCommands {
 
     private static GraveRecord grave(CommandContext<CommandSourceStack> c) {
         GraveRecord g = data(c).graves.get(IntegerArgumentType.getInteger(c, "id"));
-        if (g == null) c.getSource().sendFailure(Component.literal("That grave does not exist."));
+        if (g == null) c.getSource().sendFailure(new net.minecraft.network.chat.TextComponent("That grave does not exist."));
         return g;
     }
 
@@ -88,13 +88,13 @@ public final class GravesCommands {
     }
 
     private static int help(CommandSourceStack s) {
-        s.sendSystemMessage(prefix().append(Component.literal("How graves work").withStyle(ChatFormatting.GOLD)));
-        s.sendSystemMessage(gray(" When you die, your items, armor, accessories and XP go into a grave where you died."));
-        s.sendSystemMessage(gray(" Right-click your grave to get everything back in the same slots. Sneak + right-click to see what is inside."));
-        s.sendSystemMessage(gray(" Other players can open it after the protection time, or earlier if you give them access."));
-        s.sendSystemMessage(Component.literal(" ").append(button("My graves", "/graves list", "List your graves", ChatFormatting.AQUA))
+        s.sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("How graves work").withStyle(ChatFormatting.GOLD)), false);
+        s.sendSuccess(gray(" When you die, your items, armor, accessories and XP go into a grave where you died."), false);
+        s.sendSuccess(gray(" Right-click your grave to get everything back in the same slots. Sneak + right-click to see what is inside."), false);
+        s.sendSuccess(gray(" Other players can open it after the protection time, or earlier if you give them access."), false);
+        s.sendSuccess(new net.minecraft.network.chat.TextComponent(" ").append(button("My graves", "/graves list", "List your graves", ChatFormatting.AQUA))
                 .append(" ").append(button("History", "/graves history", "Your past deaths", ChatFormatting.AQUA))
-                .append(" ").append(button("Grave style", "/graves style", "Pick the look of your grave", ChatFormatting.AQUA)));
+                .append(" ").append(button("Grave style", "/graves style", "Pick the look of your grave", ChatFormatting.AQUA)), false);
         return 1;
     }
 
@@ -111,7 +111,7 @@ public final class GravesCommands {
             who = null;
             for (GraveRecord g : data(c).graves.values()) if (g.ownerName.equalsIgnoreCase(name)) who = g.owner;
             if (who == null) {
-                s.sendFailure(Component.literal("No graves found for " + name + "."));
+                s.sendFailure(new net.minecraft.network.chat.TextComponent("No graves found for " + name + "."));
                 return 0;
             }
             label = (history ? "Death history of " : "Graves of ") + name;
@@ -119,21 +119,21 @@ public final class GravesCommands {
         List<GraveRecord> mine = new ArrayList<>(data(c).of(who));
         if (!history) mine.removeIf(g -> !g.isActive());
         Collections.reverse(mine);
-        s.sendSystemMessage(prefix().append(Component.literal(label).withStyle(ChatFormatting.GOLD)));
-        if (mine.isEmpty()) s.sendSystemMessage(gray(history ? " No deaths yet." : " No graves."));
+        s.sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent(label).withStyle(ChatFormatting.GOLD)), false);
+        if (mine.isEmpty()) s.sendSuccess(gray(history ? " No deaths yet." : " No graves."), false);
         int shown = 0;
         for (GraveRecord g : mine) {
             if (shown++ >= 20) break;
-            s.sendSystemMessage(line(server, g, history, name != null || !history));
+            s.sendSuccess(line(server, g, history, name != null || !history), false);
         }
         return mine.size();
     }
 
     static MutableComponent line(MinecraftServer server, GraveRecord g, boolean history, boolean buttons) {
         long ago = (GraveManager.now(server) - g.created) / 1200;
-        MutableComponent m = Component.literal(" #" + g.id + " ").withStyle(ChatFormatting.GOLD).append(coords(g))
+        MutableComponent m = new net.minecraft.network.chat.TextComponent(" #" + g.id + " ").withStyle(ChatFormatting.GOLD).append(coords(g))
                 .append(gray(" " + GraveManager.dimName(g.dimension) + " • " + g.stackCount() + " stacks • " + ago + " min ago "));
-        if (history || !g.isActive()) m.append(Component.literal(g.state.name().toLowerCase().replace('_', ' ')).withStyle(ChatFormatting.AQUA));
+        if (history || !g.isActive()) m.append(new net.minecraft.network.chat.TextComponent(g.state.name().toLowerCase().replace('_', ' ')).withStyle(ChatFormatting.AQUA));
         if (g.isActive() && buttons) {
             m.append(" ").append(button("Items", "/graves view " + g.id, "See what is inside", ChatFormatting.AQUA))
                     .append(" ").append(button("Open to all", "/graves open " + g.id, "Let anyone collect it now", ChatFormatting.GREEN))
@@ -145,14 +145,14 @@ public final class GravesCommands {
     private static int all(CommandContext<CommandSourceStack> c) {
         CommandSourceStack s = c.getSource();
         List<GraveRecord> act = data(c).active();
-        s.sendSystemMessage(prefix().append(Component.literal("All graves (" + act.size() + ")").withStyle(ChatFormatting.GOLD)));
+        s.sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("All graves (" + act.size() + ")").withStyle(ChatFormatting.GOLD)), false);
         for (GraveRecord g : act) {
-            s.sendSystemMessage(Component.literal(" #" + g.id + " ").withStyle(ChatFormatting.GOLD)
-                    .append(Component.literal(g.ownerName + " ").withStyle(ChatFormatting.WHITE)).append(coords(g))
+            s.sendSuccess(new net.minecraft.network.chat.TextComponent(" #" + g.id + " ").withStyle(ChatFormatting.GOLD)
+                    .append(new net.minecraft.network.chat.TextComponent(g.ownerName + " ").withStyle(ChatFormatting.WHITE)).append(coords(g))
                     .append(gray(" " + GraveManager.dimName(g.dimension) + " • " + g.stackCount() + " stacks "))
                     .append(button("Items", "/graves view " + g.id, "See what is inside", ChatFormatting.AQUA)).append(" ")
                     .append(button("Restore", "/graves restore " + g.id, "Give everything back to the owner (must be online)", ChatFormatting.GREEN)).append(" ")
-                    .append(button("Delete", "/graves delete " + g.id, "Delete this grave and its items forever", ChatFormatting.RED)));
+                    .append(button("Delete", "/graves delete " + g.id, "Delete this grave and its items forever", ChatFormatting.RED)), false);
         }
         return act.size();
     }
@@ -162,7 +162,7 @@ public final class GravesCommands {
         if (g == null) return 0;
         ServerPlayer p = c.getSource().getPlayerOrException();
         if (!isOwner(c.getSource(), g) && !c.getSource().hasPermission(2)) {
-            c.getSource().sendFailure(Component.literal("You can only look inside your own graves."));
+            c.getSource().sendFailure(new net.minecraft.network.chat.TextComponent("You can only look inside your own graves."));
             return 0;
         }
         GraveManager.view(p, g);
@@ -175,7 +175,7 @@ public final class GravesCommands {
         ServerPlayer p = c.getSource().getPlayerOrException();
         boolean ok = c.getSource().hasPermission(2) || (GravesConfig.get().playersCanTeleport && isOwner(c.getSource(), g));
         if (!ok) {
-            c.getSource().sendFailure(Component.literal("You don't have permission to teleport to graves. Only admins can do that."));
+            c.getSource().sendFailure(new net.minecraft.network.chat.TextComponent("You don't have permission to teleport to graves. Only admins can do that."));
             return 0;
         }
         ServerLevel level = GraveManager.level(c.getSource().getServer(), g.dimension);
@@ -196,7 +196,7 @@ public final class GravesCommands {
             be.sync();
         }
         data(c).setDirty();
-        c.getSource().sendSuccess(prefix().append(Component.literal("Anyone can now collect grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Anyone can now collect grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -206,7 +206,7 @@ public final class GravesCommands {
         g.carry.clear();
         g.loot.clear();
         data(c).setDirty();
-        c.getSource().sendSuccess(prefix().append(Component.literal("Access removed.").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Access removed.").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -216,15 +216,15 @@ public final class GravesCommands {
         ServerPlayer asker = c.getSource().getPlayerOrException();
         ServerPlayer owner = c.getSource().getServer().getPlayerList().getPlayer(g.owner);
         if (owner == null) {
-            c.getSource().sendFailure(Component.literal(g.ownerName + " is not online right now."));
+            c.getSource().sendFailure(new net.minecraft.network.chat.TextComponent(g.ownerName + " is not online right now."));
             return 0;
         }
         String n = asker.getGameProfile().getName();
-        owner.sendSystemMessage(prefix().append(Component.literal(n + " asks for access to your grave #" + g.id + ": ").withStyle(ChatFormatting.YELLOW))
+        owner.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent(n + " asks for access to your grave #" + g.id + ": ").withStyle(ChatFormatting.YELLOW))
                 .append(button("Let carry", "/graves allow " + g.id + " " + n + " carry", n + " can pick up your grave as a sealed item and bring it to you", ChatFormatting.GREEN)).append(" ")
                 .append(button("Let collect", "/graves allow " + g.id + " " + n + " collect", n + " gets all the items (you get the XP)", ChatFormatting.GOLD)).append(" ")
-                .append(button("Deny", "/graves deny " + g.id + " " + n, "Say no", ChatFormatting.RED)));
-        c.getSource().sendSuccess(prefix().append(Component.literal("Request sent to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), false);
+                .append(button("Deny", "/graves deny " + g.id + " " + n, "Say no", ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Request sent to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -232,16 +232,16 @@ public final class GravesCommands {
         GraveRecord g = grave(c);
         if (g == null || !g.isActive()) return 0;
         if (!isOwner(c.getSource(), g)) {
-            c.getSource().sendFailure(Component.literal("That is not your grave."));
+            c.getSource().sendFailure(new net.minecraft.network.chat.TextComponent("That is not your grave."));
             return 0;
         }
         ServerPlayer friend = EntityArgument.getPlayer(c, "player");
         (carry ? g.carry : g.loot).add(friend.getUUID());
         data(c).setDirty();
-        friend.sendSystemMessage(prefix().append(Component.literal(carry
+        friend.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent(carry
                 ? "You can now pick up grave #" + g.id + " and carry it to " + g.ownerName + "."
-                : "You can now collect the items from grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)));
-        c.getSource().sendSuccess(prefix().append(Component.literal("Done.").withStyle(ChatFormatting.GREEN)), false);
+                : "You can now collect the items from grave #" + g.id + ".").withStyle(ChatFormatting.GREEN)), net.minecraft.Util.NIL_UUID);
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Done.").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -249,21 +249,21 @@ public final class GravesCommands {
         GraveRecord g = grave(c);
         if (g == null || !isOwner(c.getSource(), g)) return 0;
         ServerPlayer friend = EntityArgument.getPlayer(c, "player");
-        friend.sendSystemMessage(prefix().append(Component.literal("Your request for grave #" + g.id + " was denied.").withStyle(ChatFormatting.RED)));
+        friend.sendMessage(prefix().append(new net.minecraft.network.chat.TextComponent("Your request for grave #" + g.id + " was denied.").withStyle(ChatFormatting.RED)), net.minecraft.Util.NIL_UUID);
         return 1;
     }
 
     private static int styles(CommandContext<CommandSourceStack> c) {
-        c.getSource().sendSystemMessage(prefix().append(Component.literal("Pick your grave style (or press G for the menu)").withStyle(ChatFormatting.GOLD)));
-        c.getSource().sendSystemMessage(Component.literal(" ").append(button("Random", "/graves style random", "A random style every time", ChatFormatting.YELLOW)));
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Pick your grave style (or press G for the menu)").withStyle(ChatFormatting.GOLD)), false);
+        c.getSource().sendSuccess(new net.minecraft.network.chat.TextComponent(" ").append(button("Random", "/graves style random", "A random style every time", ChatFormatting.YELLOW)), false);
         for (int t = 0; t < GraveStyles.THEMES.length; t++) {
             String th = GraveStyles.THEMES[t];
-            MutableComponent m = Component.literal(" " + Character.toUpperCase(th.charAt(0)) + th.substring(1) + ":").withStyle(ChatFormatting.GOLD);
+            MutableComponent m = new net.minecraft.network.chat.TextComponent(" " + Character.toUpperCase(th.charAt(0)) + th.substring(1) + ":").withStyle(ChatFormatting.GOLD);
             for (int i = 0; i < GraveStyles.COUNT; i++) {
                 if (GraveStyles.THEME[i] != t || !StylePicker.allowed(i)) continue;
                 m.append(" ").append(button(GraveStyles.NAMES[i], "/graves style " + GraveStyles.KEYS[i], "Always use the " + GraveStyles.NAMES[i], ChatFormatting.AQUA));
             }
-            c.getSource().sendSystemMessage(m);
+            c.getSource().sendSuccess(m, false);
         }
         return 1;
     }
@@ -273,12 +273,12 @@ public final class GravesCommands {
         String key = StringArgumentType.getString(c, "style");
         int st = key.equals("random") || key.equals("0") ? 0 : GraveStyles.byKey(key) + 1;
         if (st < 0 || (st > 0 && !StylePicker.allowed(st - 1))) {
-            c.getSource().sendFailure(Component.literal("No grave style called " + key + "."));
+            c.getSource().sendFailure(new net.minecraft.network.chat.TextComponent("No grave style called " + key + "."));
             return 0;
         }
         data(c).styles.put(p.getUUID(), st);
         data(c).setDirty();
-        c.getSource().sendSuccess(prefix().append(Component.literal("Grave style saved.").withStyle(ChatFormatting.GREEN)), false);
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Grave style saved.").withStyle(ChatFormatting.GREEN)), false);
         return 1;
     }
 
@@ -287,11 +287,11 @@ public final class GravesCommands {
         if (g == null || !(g.isActive() || g.state == GraveRecord.State.CARRIED)) return 0;
         ServerPlayer owner = c.getSource().getServer().getPlayerList().getPlayer(g.owner);
         if (owner == null) {
-            c.getSource().sendFailure(Component.literal("The owner must be online."));
+            c.getSource().sendFailure(new net.minecraft.network.chat.TextComponent("The owner must be online."));
             return 0;
         }
         GraveManager.claim(c.getSource().getServer(), g, owner, GraveManager.Mode.ADMIN);
-        c.getSource().sendSuccess(prefix().append(Component.literal("Restored grave #" + g.id + " to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), true);
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Restored grave #" + g.id + " to " + g.ownerName + ".").withStyle(ChatFormatting.GREEN)), true);
         return 1;
     }
 
@@ -302,7 +302,7 @@ public final class GravesCommands {
         g.state = GraveRecord.State.DELETED;
         GraveManager.removeBlock(c.getSource().getServer(), g);
         data(c).setDirty();
-        c.getSource().sendSuccess(prefix().append(Component.literal("Grave #" + g.id + " deleted.").withStyle(ChatFormatting.YELLOW)), true);
+        c.getSource().sendSuccess(prefix().append(new net.minecraft.network.chat.TextComponent("Grave #" + g.id + " deleted.").withStyle(ChatFormatting.YELLOW)), true);
         return 1;
     }
 }

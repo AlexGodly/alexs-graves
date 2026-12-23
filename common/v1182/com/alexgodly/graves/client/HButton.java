@@ -27,7 +27,7 @@ public class HButton extends AbstractButton {
     }
 
     public static HButton of(int x, int y, int w, int h, String text, Runnable press) {
-        Component c = Component.literal(text);
+        Component c = new net.minecraft.network.chat.TextComponent(text);
         return new HButton(x, y, w, h, () -> c, press);
     }
 
@@ -72,7 +72,7 @@ public class HButton extends AbstractButton {
         String s = Theme.fit(font, c.getString(), w - (kind == Kind.TAB ? 2 : 6));
         int color = !active ? Theme.DIM : kind == Kind.DANGER ? (hot ? 0xFFFF6A6A : 0xFFD06060)
                 : selected || hot ? Theme.BONE : 0xFFC8BEAC;
-        Component draw = s.equals(c.getString()) ? c : Component.literal(s);
+        Component draw = s.equals(c.getString()) ? c : new net.minecraft.network.chat.TextComponent(s);
         int tw = font.width(draw);
         g.drawString(font, draw, x + (w - tw) / 2, y + (h - 8) / 2, color, false);
     }
@@ -89,8 +89,8 @@ public class HButton extends AbstractButton {
         }
 
         private Cycle(int x, int y, int w, int h, String label, String[] names, int[] cur, IntConsumer set) {
-            super(x, y, w, h, () -> label.isEmpty() ? Component.literal(names[cur[0]])
-                    : Component.literal(label + ": ").append(Component.literal(names[cur[0]])), () -> {
+            super(x, y, w, h, () -> label.isEmpty() ? new net.minecraft.network.chat.TextComponent(names[cur[0]])
+                    : new net.minecraft.network.chat.TextComponent(label + ": ").append(new net.minecraft.network.chat.TextComponent(names[cur[0]])), () -> {
                 cur[0] = Screen.hasShiftDown() ? (cur[0] + names.length - 1) % names.length : (cur[0] + 1) % names.length;
                 set.accept(cur[0]);
             });
@@ -104,7 +104,7 @@ public class HButton extends AbstractButton {
         }
 
         private Toggle(int x, int y, int w, int h, String label, boolean[] cur, java.util.function.Consumer<Boolean> set) {
-            super(x, y, w, h, () -> Component.literal(label), () -> {
+            super(x, y, w, h, () -> new net.minecraft.network.chat.TextComponent(label), () -> {
                 cur[0] = !cur[0];
                 set.accept(cur[0]);
             });

@@ -432,13 +432,11 @@ def main():
                           shape=[round(v, 2) for v in (x1, 0, z1, x2, y2, z2)]))
     lang['itemGroup.alexs_graves.decor'] = "Alex's Graves: Graveyard Decor"
     lang['item.alexs_graves.random_decor'] = 'Random Decoration'
-    write(os.path.join(A, 'models', 'item', 'random_decor.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_decor'}})
     write(os.path.join(D, 'alexs_graves', 'recipe', 'material_coffin.json'), {'type': 'alexs_graves:material_coffin', 'category': 'misc'})
     lang['tooltip.alexs_graves.material'] = 'Made of %s'
     lang['tooltip.alexs_graves.material_recipe'] = 'Craft with 8 of any wood or stone block around a %s'
     lang['itemGroup.alexs_graves.coffins'] = "Alex's Graves: Coffins & Urns"
     lang['item.alexs_graves.random_coffin'] = 'Random Coffin'
-    write(os.path.join(A, 'models', 'item', 'random_coffin.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_coffin'}})
     for i, pose in enumerate(SKIN_POSES):
         sm = models.Model()
         if pose == 'hanging':
@@ -537,11 +535,49 @@ def main():
     lang['tooltip.alexs_graves.corpse'] = 'Mini corpse. Empty hand: change size. Player head, name tag or sneak + empty hand: switch to the full-size player model with that skin, keeping its pose and look.'
     write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))
           if os.path.exists(os.path.join(A, 'models', 'item', 'sealed_grave.json')) else {'parent': 'minecraft:item/generated'})
-    write(os.path.join(A, 'models', 'item', 'random_grave.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_grave'}})
+    # The random pickers: a small version of what they pick, with a big gold question mark floating over it.
+    def question(m, y=17):
+        m.box(3, y, 8, 13, y + 10, 8, 'ag:question', faces='ns', uv=[3, 1, 13, 15])
+
+    rm = {}
+    g = models.Model()
+    g.box(2, 0, 4.5, 14, 2, 11.5, 'stone_bricks')
+    g.box(3.5, 2, 6.5, 12.5, 12, 9.5, 'stone')
+    g.box(4.5, 12, 6.5, 11.5, 13.5, 9.5, 'stone')
+    g.box(6, 13.5, 6.5, 10, 14.5, 9.5, 'stone')
+    g.box(5, 4, 6.45, 11, 10, 6.45, 'ag:engrave', faces='n', uv=[0, 0, 16, 16])
+    question(g)
+    rm['random_grave'] = g
+    c = models.Model()
+    c.box(4, 0, 1, 12, 4, 15, 'ag:sheet')
+    c.box(5, 4, 9, 11, 7, 15, 'ag:sheet')
+    c.box(5, 4, 2, 11, 5, 9, 'ag:sheet')
+    c.box(4.2, 0, 0, 7.6, 3, 1, 'ag:shoes')
+    c.box(8.4, 0, 0, 11.8, 3, 1, 'ag:shoes')
+    c.flat(2, 0, 14, 16, 0.03, 'ag:blood_pool', uv=[0, 0, 16, 16])
+    question(c, 10)
+    rm['random_corpse'] = c
+    f = models.Model()
+    for (z1, z2, x1, x2) in ((1, 5, 5, 11), (5, 11, 3.5, 12.5), (11, 15, 4.5, 11.5)):
+        f.box(x1, 0, z1, x2, 4, z2, {'side': 'dark_oak_planks', 'top': 'red_wool', 'bottom': 'dark_oak_planks'})
+        f.box(x1 - 0.25, 4, z1 - 0.25, x2 + 0.25, 5, z2 + 0.25, 'dark_oak_planks')
+    f.box(7.5, 5, 3, 8.5, 5.3, 13, 'gold_block')
+    f.box(5.5, 5, 9.5, 10.5, 5.3, 10.5, 'gold_block')
+    question(f, 8)
+    rm['random_coffin'] = f
+    d = models.Model()
+    styles.skull(d, 4, 0, 4, size=8)
+    d.box(7, 8, 7, 9, 12, 9, 'white_wool')
+    d.box(7.75, 12, 7.75, 8.25, 13, 8.25, 'black_wool')
+    question(d, 15)
+    rm['random_decor'] = d
+    for k, m_ in rm.items():
+        m_.finalize()
+        write_model('random', k, m_)
+        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/random/' + k, 'display': display(m_)})
     lang['item.alexs_graves.random_grave'] = 'Random Grave'
     lang['item.alexs_graves.random_corpse'] = 'Random Corpse'
     lang['itemGroup.alexs_graves.corpses'] = "Alex's Graves: Corpses"
-    write(os.path.join(A, 'models', 'item', 'random_corpse.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'alexs_graves:item/random_corpse'}})
     lang['itemGroup.alexs_graves'] = "Alex's Graves: Grave Styles"
     lang['tooltip.alexs_graves.style'] = 'Right-click in the air to make this your grave style'
     lang['tooltip.alexs_graves.engrave'] = 'Placed: right-click with an empty hand to write on it. Dye colours the words, a glow ink sac makes them glow'

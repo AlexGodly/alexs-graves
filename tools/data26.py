@@ -7,6 +7,19 @@ SRC = os.path.join(ROOT, 'common', 'assets')
 OUT = os.path.join(ROOT, 'common', 'res26')
 
 
+# Vanilla names that changed after 1.21.1.
+ITEM_RENAMES = {'minecraft:chain': 'minecraft:iron_chain'}
+TEXTURE_RENAMES = {'minecraft:block/chain': 'minecraft:block/iron_chain',
+                   'minecraft:block/quartz_pillar': 'minecraft:block/quartz_pillar_side',
+                   'minecraft:block/purpur_pillar': 'minecraft:block/purpur_pillar_side'}
+
+
+def renamed(text, table):
+    for a, b in table.items():
+        text = text.replace('"%s"' % a, '"%s"' % b)
+    return text
+
+
 def ing(v):
     if isinstance(v, dict):
         if 'item' in v:
@@ -30,8 +43,24 @@ def main():
         if 'ingredients' in j:
             j['ingredients'] = [ing(v) for v in j['ingredients']]
         with open(os.path.join(rdir, f), 'w') as fh:
-            json.dump(j, fh, indent=1)
+            fh.write(renamed(json.dumps(j, indent=1), ITEM_RENAMES))
         n += 1
+    # Models (ours, and the 26.x replacements written by generate.py) that use renamed vanilla textures.
+    fixed = 0
+    for base in (SRC, OUT):
+        mroot = os.path.join(base, 'assets', 'alexs_graves', 'models')
+        for dp, _, files in os.walk(mroot):
+            for f in files:
+                path = os.path.join(dp, f)
+                text = open(path).read()
+                new = renamed(text, TEXTURE_RENAMES)
+                if new != text:
+                    out = os.path.join(OUT, os.path.relpath(path, base))
+                    os.makedirs(os.path.dirname(out), exist_ok=True)
+                    with open(out, 'w') as fh:
+                        fh.write(new)
+                    fixed += 1
+    print('26.x models with renamed textures:', fixed)
     idir = os.path.join(OUT, 'assets', 'alexs_graves', 'items')
     shutil.rmtree(idir, ignore_errors=True)
     os.makedirs(idir)
@@ -42,7 +71,7 @@ def main():
     flat = os.path.join(OUT, 'resourcepacks', 'classic_flat')
     os.makedirs(flat, exist_ok=True)
     with open(os.path.join(flat, 'pack.mcmeta'), 'w') as fh:
-        json.dump({'pack': {'description': "Alex's Graves: classic flat models (faster)", 'min_format': 15, 'max_format': 2147483647}}, fh, indent=1)
+        json.dump({'pack': {'description': "Alex's Graves: classic flat models (faster)", 'min_format': 82, 'max_format': 2147483647}}, fh, indent=1)
     print('26.x recipes:', n)
 
 

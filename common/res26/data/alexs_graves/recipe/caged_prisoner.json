@@ -11,7 +11,7 @@
   "F": "minecraft:iron_bars",
   "R": "minecraft:rotten_flesh",
   "B": "minecraft:bone",
-  "G": "minecraft:chain"
+  "G": "minecraft:iron_chain"
  },
  "result": {
   "id": "alexs_graves:caged_prisoner",

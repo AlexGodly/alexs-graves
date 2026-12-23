@@ -11,7 +11,7 @@
   "A": "minecraft:armor_stand",
   "F": "minecraft:leather",
   "B": "minecraft:bone",
-  "G": "minecraft:chain"
+  "G": "minecraft:iron_chain"
  },
  "result": {
   "id": "alexs_graves:skin_corpse_hanging",

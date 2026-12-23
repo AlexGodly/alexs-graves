@@ -1,1 +1,7 @@
-{"pack":{"min_format":15,"max_format":999,"description":"Alex's Graves"}}
+{
+ "pack": {
+  "min_format": 82,
+  "max_format": 2147483647,
+  "description": "Alex's Graves"
+ }
+}

@@ -6,13 +6,15 @@ on:
         default: "1.21.1"
       java:
         default: "21"
+      jar:
+        default: "new"
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        jar: [new]
+        jar: ['${{ inputs.jar }}']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

@@ -1,6 +1,124 @@
 {
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "alexs_graves:item/corpse/prisoner_skeleton"
+ "parent": "alexs_graves:block/corpse/prisoner_skeleton",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    2.06,
+    -2.18,
+    0
+   ],
+   "scale": [
+    0.63,
+    0.63,
+    0.63
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.4,
+    0
+   ],
+   "scale": [
+    0.341,
+    0.341,
+    0.341
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -1.11,
+    0
+   ],
+   "scale": [
+    0.634,
+    0.634,
+    0.634
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -2.25,
+    5.11,
+    0
+   ],
+   "scale": [
+    0.547,
+    0.547,
+    0.547
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -2.25,
+    5.11,
+    0
+   ],
+   "scale": [
+    0.547,
+    0.547,
+    0.547
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.2,
+    -0.94,
+    0
+   ],
+   "scale": [
+    0.537,
+    0.537,
+    0.537
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    2.2,
+    -0.94,
+    0
+   ],
+   "scale": [
+    0.537,
+    0.537,
+    0.537
+   ]
+  }
  }
 }

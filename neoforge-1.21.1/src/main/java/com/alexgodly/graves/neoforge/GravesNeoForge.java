@@ -174,7 +174,9 @@ public class GravesNeoForge {
                     out.accept(Graves.RANDOM_CORPSE.get());
                     for (int i = 0; i < Graves.SKIN_CORPSE_ITEMS.size(); i++) {
                         out.accept(Graves.SKIN_CORPSE_ITEMS.get(i).get());
+                        out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(Graves.SKIN_CORPSE_ITEMS.get(i).get()));
                         out.accept(Graves.ALEX_CORPSE_ITEMS.get(i).get());
+                        out.accept(com.alexgodly.graves.SkinCorpseBlock.babyStack(Graves.ALEX_CORPSE_ITEMS.get(i).get()));
                     }
                     for (var s : Graves.CORPSE_ITEMS) {
                         if (((com.alexgodly.graves.Themed) s.get()).allowed()) out.accept(s.get());

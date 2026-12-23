@@ -42,6 +42,9 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
     public static final String[] LOOKS = {"Fresh", "Pale", "Rotting", "Bloody", "Burnt", "Frozen", "Drowned", "Skeleton", "Wither skeleton",
             "Prisoner", "Rotting prisoner", "Knight"};
     public static final MapCodec<SkinCorpseBlock> CODEC = simpleCodec(p -> new SkinCorpseBlock(p, 0));
+    /** A baby-sized player (big head, small body) instead of a grown-up one. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty BABY =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("baby");
     public final int pose;
     /** Without a player skin it shows Alex (slim arms) instead of Steve. */
     public final boolean alex;
@@ -54,7 +57,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
         super(props);
         this.pose = pose;
         this.alex = alex;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(BABY, false));
     }
 
     @Override
@@ -64,12 +67,14 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, BABY);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        BlockState st = defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        var props = ctx.getItemInHand().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        return props != null && Boolean.TRUE.equals(props.get(BABY)) ? st.setValue(BABY, true) : st;
     }
 
     @Override
@@ -97,6 +102,11 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
                         .setValue(CorpseBlock.SIZE, CorpseSize.values()[Math.max(0, Math.min(2, be.size))]), 3);
             }
             return done(level, pos, player, "Back to normal.");
+        }
+        if (stack.is(Items.EGG)) {
+            boolean baby = !state.getValue(BABY);
+            if (!level.isClientSide) level.setBlock(pos, state.setValue(BABY, baby), 3);
+            return done(level, pos, player, baby ? "Baby." : "Grown-up.");
         }
         if (stack.is(Items.ROTTEN_FLESH)) {
             if (!level.isClientSide) {
@@ -143,5 +153,15 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** The baby version of a Steve or Alex corpse item, for the creative tab. */
+    public static ItemStack babyStack(net.minecraft.world.item.Item item) {
+        ItemStack s = new ItemStack(item);
+        s.set(net.minecraft.core.component.DataComponents.BLOCK_STATE,
+                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(BABY, true));
+        s.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                Component.literal("Baby ").append(Component.translatable(item.getDescriptionId())));
+        return s;
     }
 }

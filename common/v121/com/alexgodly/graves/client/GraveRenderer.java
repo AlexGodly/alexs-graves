@@ -76,6 +76,7 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
         net.minecraft.client.resources.PlayerSkin skin = Minecraft.getInstance().getSkinManager().getInsecureSkin(be.profile.gameProfile());
         net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> model =
                 skin.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
+        model.young = false; // a grown-up body, not a baby
         float k = com.alexgodly.graves.CorpseSize.values()[Math.max(0, Math.min(2, be.corpseSize))].scale;
         ps.pushPose();
         ps.translate(0.5, 0.25 * k, 0.12);

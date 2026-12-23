@@ -1,6 +1,124 @@
 {
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "alexs_graves:item/corpse/slumped_player_corpse"
+ "parent": "alexs_graves:block/corpse/slumped_player_corpse",
+ "display": {
+  "gui": {
+   "rotation": [
+    25,
+    205,
+    0
+   ],
+   "translation": [
+    0.2,
+    -1.99,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.84,
+    0
+   ],
+   "scale": [
+    0.291,
+    0.291,
+    0.291
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -2.15,
+    0
+   ],
+   "scale": [
+    0.541,
+    0.541,
+    0.541
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.27,
+    3.29,
+    0
+   ],
+   "scale": [
+    0.407,
+    0.407,
+    0.407
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.27,
+    3.29,
+    0
+   ],
+   "scale": [
+    0.407,
+    0.407,
+    0.407
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.31,
+    -1.82,
+    0
+   ],
+   "scale": [
+    0.458,
+    0.458,
+    0.458
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.31,
+    -1.82,
+    0
+   ],
+   "scale": [
+    0.458,
+    0.458,
+    0.458
+   ]
+  }
  }
 }

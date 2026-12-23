@@ -292,6 +292,10 @@ FROZEN = P_look('frozen', 'cloth_white', 'pants_blue')
 KNIGHT = Look('face8_pale', 8, 'skin_pale', 'minecraft:block/iron_block', sleeve='minecraft:block/iron_block', sleeve_frac=1,
               pants='minecraft:block/iron_block', pants_frac=0.75, shoes='minecraft:block/anvil')
 
+STEVE = P_look('steve', 'cloth_cyan', 'pants_blue', skin='steve')
+ALEX = P_look('alex', 'cloth_lime', 'pants_brown', skin='alex')
+SLIM = Body(8, 8, 12, 4, 3, 12, 4, 12)
+
 PRISONER = Look('face_pr', 6, 'pr_skin', 'pr_torso', sleeve_frac=0, pants='loincloth', pants_frac=0.3)
 PR_ROT = Look('face_pr_rot', 6, 'pr_rot_skin', 'pr_rot_torso', sleeve_frac=0, pants='rags', pants_frac=0.3)
 
@@ -602,3 +606,36 @@ def _(m):
 def _(m):
     slumped(m, PLAYER, SCHOLAR)
     m.box(0, 0, 15.5, 16, 24, 16, 'cobblestone')
+
+
+def skin_item_model(pose, alex):
+    """The model shown in the inventory and in your hand for a Steve or Alex corpse."""
+    m = Model()
+    B, L = (SLIM, ALEX) if alex else (PLAYER, STEVE)
+    if pose in ('hanging', 'hanged', 'chained'):
+        B = PLAYER   # arms up to the chains: slim arms would reach past the top of the model
+    if pose == 'lying':
+        lying(m, B, L)
+    elif pose == 'face_down':
+        lying(m, B, L, face_up=False)
+    elif pose == 'sitting':
+        sitting(m, B, L)
+    elif pose == 'hanging':
+        _hung(m, lambda s: hanging_wrists(s, B, L, beam=False))
+        hy = (2 + B.ll + B.th - B.aw + B.al) * 0.8
+        for x in (8 - B.tw / 2 - B.aw / 2, 8 + B.tw / 2 + B.aw / 2):
+            chain(m, 8 + (x - 8) * 0.8, 8, hy, 30)
+        m.box(0, 30, 6.5, 16, 32, 9.5, 'dark_oak_log')
+    elif pose == 'hanged':
+        _hung(m, lambda s: hanging_neck(s, B, L, beam=False))
+        top = (1 + B.ll + B.th + B.h) * 0.8
+        m.box(7.5, top - 1, 7.5, 8.5, 30, 8.5, 'ag:rope')
+        m.box(0, 30, 7, 16, 32, 9, 'dark_oak_log')
+    elif pose == 'chained':
+        sub = Model()
+        chained_wall(sub, B, L)
+        m.elements += shifted(sub, -0.6)
+    else:
+        slumped(m, B, L)
+        m.box(0, 0, 15.5, 16, 24, 16, 'cobblestone')
+    return m

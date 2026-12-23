@@ -1,6 +1,124 @@
 {
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "alexs_graves:item/corpse/drowned_player_corpse"
+ "parent": "alexs_graves:block/corpse/drowned_player_corpse",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.72,
+    0
+   ],
+   "scale": [
+    0.509,
+    0.509,
+    0.509
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.17,
+    4.33,
+    0
+   ],
+   "scale": [
+    0.333,
+    0.333,
+    0.333
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.31,
+    2.48,
+    0
+   ],
+   "scale": [
+    0.619,
+    0.619,
+    0.619
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.26,
+    0
+   ],
+   "scale": [
+    0.296,
+    0.296,
+    0.296
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.26,
+    0
+   ],
+   "scale": [
+    0.296,
+    0.296,
+    0.296
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.56,
+    0
+   ],
+   "scale": [
+    0.389,
+    0.389,
+    0.389
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.56,
+    0
+   ],
+   "scale": [
+    0.389,
+    0.389,
+    0.389
+   ]
+  }
  }
 }

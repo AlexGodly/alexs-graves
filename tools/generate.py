@@ -2,7 +2,7 @@
 language names and the GraveStyles.java table.
 Needs the vanilla textures (the vanilla-tex workflow puts them on the vanilla-tex branch):
 VANILLA_TEXTURES=<that checkout>/assets/minecraft/textures python3 tools/generate.py"""
-import json, os, shutil, sys
+import json, math, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import models, styles, textures, corpses, coffins, decor, icons
@@ -121,6 +121,49 @@ def head_spot(m):
     return best[2], best[0], best[3]
 
 
+def _rot(v, r):
+    """Minecraft's item rotation: Z first, then Y, then X (JOML rotationXYZ)."""
+    x, y, z = v
+    rx, ry, rz = (math.radians(a) for a in r)
+    x, y = x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz)
+    x, z = x * math.cos(ry) + z * math.sin(ry), -x * math.sin(ry) + z * math.cos(ry)
+    y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
+    return x, y, z
+
+
+def _fit(m, rot, target, cap, base=(0, 0, 0)):
+    """A display transform that turns the model by rot and sizes it to fill `target` pixels, centred."""
+    pts = []
+    for el in m.elements:
+        a, b = el['from'], el['to']
+        for x in (a[0], b[0]):
+            for y in (a[1], b[1]):
+                for z in (a[2], b[2]):
+                    pts.append(_rot((x - 8, y - 8, z - 8), rot))
+    if not pts:
+        return {'rotation': list(rot), 'translation': list(base), 'scale': [cap] * 3}
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    w, h = max(xs) - min(xs), max(ys) - min(ys)
+    s = min(cap, target / max(w, h, 1))
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    t = [round(base[0] - cx * s, 2), round(base[1] - cy * s, 2), round(base[2], 2)]
+    t = [max(-80, min(80, v)) for v in t]
+    return {'rotation': list(rot), 'translation': t, 'scale': [round(s, 3)] * 3}
+
+
+def display(m, lying=False):
+    """Inventory, hand, ground and item frame views that show the whole model big and centred."""
+    gui = (55, 225, 0) if lying else (25, 205, 0)
+    return {
+        'gui': _fit(m, gui, 15, 0.9),
+        'ground': _fit(m, (0, 0, 0), 7, 0.5, (0, 3, 0)),
+        'fixed': _fit(m, (0, 180, 0), 13, 0.9),
+        'thirdperson_righthand': _fit(m, (75, 45, 0), 9, 0.6, (0, 2.5, 0)),
+        'thirdperson_lefthand': _fit(m, (75, 45, 0), 9, 0.6, (0, 2.5, 0)),
+        'firstperson_righthand': _fit(m, (0, 45, 0), 11, 0.7),
+        'firstperson_lefthand': _fit(m, (0, 225, 0), 11, 0.7)}
+
+
 def text_plate(m):
     """Where text can be written on a grave: the biggest clear front (north) face, avoiding carvings.
     Returns (x1, y1, x2, y2, z, light) in pixels, light = 1 when the stone is dark and needs light text, or None."""
@@ -232,22 +275,9 @@ def main():
           else:
               write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
                   'facing=' + f: dict({'model': 'alexs_graves:block/%s/' % cat + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
-          if cat == 'corpse':
-              # a picture of this corpse from its best side, so each one is easy to tell apart in the inventory
-              bb = m.bounds()
-              ic = icons.icon(m, bb[4] - bb[1] > 14)
-              os.makedirs(os.path.join(A, 'textures', 'item', 'corpse'), exist_ok=True)
-              ic.save(os.path.join(A, 'textures', 'item', 'corpse', k + '.png'))
-              write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:item/generated',
-                                                                    'textures': {'layer0': 'alexs_graves:item/corpse/' + k}})
-          else:
-            write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/%s/' % cat + k, 'display': {
-              'gui': {'rotation': [30, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.5, 0.5, 0.5] if cat == 'grave' else [0.36, 0.36, 0.36]},
-              'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
-              'fixed': {'scale': [0.5, 0.5, 0.5]},
-              'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.3, 0.3, 0.3]},
-              'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.3, 0.3, 0.3]},
-              'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.3, 0.3, 0.3]}}})
+          bb = m.bounds()
+          write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/%s/' % cat + k,
+                                                                'display': display(m, lying=cat == 'corpse' and bb[4] - bb[1] <= 14)})
           for f, r in ROT.items():
               if cat != 'grave':
                   break
@@ -316,18 +346,14 @@ def main():
             for f, r in ROT.items():
                 variants['facing=%s,open=%s' % (f, 'true' if open_ else 'false')] = dict({'model': 'alexs_graves:block/coffin/' + name}, **({'y': r} if r else {}))
             if not open_:
+                closed = m
                 b = m.bounds()
                 sleep = getattr(m, 'coffin_kind', 0) if s['size'] in ('normal', 'large') else 0
                 sleep = 0 if sleep == 3 else sleep
         write(os.path.join(A, 'blockstates', k + '.json'), {'variants': variants})
         write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:builtin/entity' if s.get('material') else 'alexs_graves:block/coffin/' + k,
-                                                              **({'gui_light': 'side', 'textures': {'particle': models.tex_id(coffins.MAT_MAIN[s['material']])}} if s.get('material') else {}), 'display': {
-            'gui': {'rotation': [30, 225, 0], 'translation': [0, -1, 0], 'scale': [0.34, 0.34, 0.34] if s['size'] != 'small' and s['size'] != 'urn' else [0.55, 0.55, 0.55]},
-            'ground': {'translation': [0, 3, 0], 'scale': [0.2, 0.2, 0.2]},
-            'fixed': {'scale': [0.4, 0.4, 0.4]},
-            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.25, 0.25, 0.25]},
-            'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.25, 0.25, 0.25]},
-            'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.25, 0.25, 0.25]}}})
+                                                              **({'gui_light': 'side', 'textures': {'particle': models.tex_id(coffins.MAT_MAIN[s['material']])}} if s.get('material') else {}),
+                                                              'display': display(closed)})
         if s.get('material'):
             lang['block.alexs_graves.' + k] = s['name'] + ' (Any Wood or Stone)'
             lang['block.alexs_graves.' + k + '.of'] = '%s ' + s['name']
@@ -384,14 +410,7 @@ def main():
         write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
             'facing=' + f: dict({'model': 'alexs_graves:block/decor/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
         b = m.bounds()
-        tall = b[4] > 18
-        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/decor/' + k, 'display': {
-            'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.5 if tall else -1, 0], 'scale': [0.36, 0.36, 0.36] if tall else [0.6, 0.6, 0.6]},
-            'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
-            'fixed': {'scale': [0.5, 0.5, 0.5]},
-            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.3, 0.3, 0.3]},
-            'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.3, 0.3, 0.3]},
-            'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.3, 0.3, 0.3]}}})
+        write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/decor/' + k, 'display': display(m)})
         lang['block.alexs_graves.' + k] = s['name']
         pattern, ing = s['recipe']
         assert len(pattern) == 3 and all(len(r) == 3 for r in pattern), k
@@ -444,8 +463,11 @@ def main():
                 write(os.path.join(A, 'models', 'block', 'corpse', k + '.json'), mj)
             write(os.path.join(A, 'blockstates', k + '.json'), {'variants': {
                 'facing=' + f: dict({'model': 'alexs_graves:block/corpse/' + k}, **({'y': r} if r else {})) for f, r in ROT.items()}})
-            write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'minecraft:item/generated',
-                                                                    'textures': {'layer0': 'alexs_graves:item/skin_corpse'}})
+            im = corpses.skin_item_model(pose, who == 'Alex')
+            im.finalize()
+            write_model('corpse', k + '_item', im)
+            write(os.path.join(A, 'models', 'item', k + '.json'), {'parent': 'alexs_graves:block/corpse/' + k + '_item',
+                                                                    'display': display(im, lying=pose in ('lying', 'face_down'))})
             lang['block.alexs_graves.' + k] = '%s Corpse (%s)' % (who, SKIN_NAMES[i])
             write(os.path.join(D, 'alexs_graves', 'loot_table', 'blocks', k + '.json'), {
                 'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'alexs_graves:' + k,
@@ -466,7 +488,7 @@ def main():
             'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'alexs_graves_skin_corpse',
             'ingredients': [{'item': 'alexs_graves:alex_corpse_' + pose}, {'item': 'minecraft:light_blue_dye'}],
             'result': {'id': 'alexs_graves:skin_corpse_' + pose, 'count': 1}})
-    lang['tooltip.alexs_graves.skin'] = 'Full-size player model. Empty hand: size. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to the mini corpse.'
+    lang['tooltip.alexs_graves.skin'] = 'Real player model. Empty hand: size. Egg: baby or grown-up. Player head or name tag: that skin. Sneak + empty hand: your skin. Rotten flesh: look. Bone: back to the mini corpse.'
     lang['tooltip.alexs_graves.corpse'] = 'Mini corpse. Empty hand: change size. Player head, name tag or sneak + empty hand: switch to the full-size player model with that skin, keeping its pose and look.'
     write(os.path.join(A, 'models', 'item', 'sealed_grave.json'), json.load(open(os.path.join(A, 'models', 'item', 'sealed_grave.json')))
           if os.path.exists(os.path.join(A, 'models', 'item', 'sealed_grave.json')) else {'parent': 'minecraft:item/generated'})

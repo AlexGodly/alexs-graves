@@ -199,7 +199,7 @@ def main():
 
     # ---- corpse textures
     SKINS = {'tan': (198, 150, 112), 'pale': (226, 196, 172), 'dark': (120, 82, 58), 'rot': (118, 138, 96),
-             'burnt': (44, 36, 32), 'frozen': (176, 206, 226), 'drown': (150, 170, 176)}
+             'burnt': (44, 36, 32), 'frozen': (176, 206, 226), 'drown': (150, 170, 176), 'steve': (184, 134, 100), 'alex': (232, 186, 146)}
     HAIR = {'tan': (88, 58, 36), 'pale': (30, 26, 24), 'dark': (24, 20, 18), 'rot': (52, 46, 38),
             'burnt': (20, 16, 14), 'frozen': (220, 232, 244), 'drown': (60, 70, 52), 'blonde': (214, 178, 96)}
     for k, c in SKINS.items():
@@ -221,7 +221,8 @@ def main():
             art(im, 0, 0, ['......', '......', '.e..e.', '...g..', '.mmmm.', '..g...'], {'e': (200, 210, 120, 255), 'm': (30, 20, 20, 255), 'g': (90, 110, 60, 255)})
         T['face_' + name] = im
     CLOTH = {'blue': (58, 96, 160), 'red': (150, 44, 40), 'green': (70, 110, 60), 'brown': (110, 80, 50), 'gray': (110, 110, 116),
-             'white': (230, 230, 226), 'black': (36, 36, 40), 'purple': (96, 60, 130), 'yellow': (196, 160, 60)}
+             'white': (230, 230, 226), 'black': (36, 36, 40), 'purple': (96, 60, 130), 'yellow': (196, 160, 60),
+             'cyan': (0, 160, 170), 'lime': (104, 164, 64)}
     for k, c in CLOTH.items():
         T['cloth_' + k] = noise(c, 10, 500 + len(k), (0.1, tuple(max(0, v - 30) for v in c)))
     T['pants_blue'] = noise((44, 56, 96), 8, 601)
@@ -281,7 +282,8 @@ def main():
     for name, skin, hair, rows in (('tan', (198, 150, 112), (88, 58, 36), DEAD), ('pale', (226, 196, 172), (40, 30, 26), STARE),
                                    ('dark', (120, 82, 58), (24, 20, 18), DEAD), ('blonde', (222, 186, 150), (214, 178, 96), STARE),
                                    ('rot', (118, 138, 96), (52, 46, 38), ROT), ('burnt', (44, 36, 32), (20, 16, 14), STARE),
-                                   ('frozen', (176, 206, 226), (220, 232, 244), DEAD)):
+                                   ('frozen', (176, 206, 226), (220, 232, 244), DEAD), ('steve', (184, 134, 100), (60, 40, 22), DEAD),
+                                   ('alex', (232, 186, 146), (226, 122, 40), DEAD)):
         T['face8_' + name] = face8(skin, hair, rows, 700 + len(name) * 7)
     sk8 = noise((226, 220, 196), 8, 720)
     art(sk8, 0, 0, ['WWWWWWWW', 'WWWWWWWW', 'WWWWWWWW', 'W..WW..W', 'W..WW..W', 'WWW..WWW', 'WSkSkSkW', '.WWWWWW.'],

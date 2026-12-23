@@ -1,6 +1,124 @@
 {
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "alexs_graves:item/corpse/fallen_knight"
+ "parent": "alexs_graves:block/corpse/fallen_knight",
+ "display": {
+  "gui": {
+   "rotation": [
+    55,
+    225,
+    0
+   ],
+   "translation": [
+    0.18,
+    1.09,
+    0
+   ],
+   "scale": [
+    0.503,
+    0.503,
+    0.503
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.21,
+    4.44,
+    0
+   ],
+   "scale": [
+    0.412,
+    0.412,
+    0.412
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.38,
+    2.67,
+    0
+   ],
+   "scale": [
+    0.765,
+    0.765,
+    0.765
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.11,
+    3.04,
+    0
+   ],
+   "scale": [
+    0.307,
+    0.307,
+    0.307
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.11,
+    3.04,
+    0
+   ],
+   "scale": [
+    0.307,
+    0.307,
+    0.307
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.13,
+    1.33,
+    0
+   ],
+   "scale": [
+    0.379,
+    0.379,
+    0.379
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0.13,
+    1.33,
+    0
+   ],
+   "scale": [
+    0.379,
+    0.379,
+    0.379
+   ]
+  }
  }
 }

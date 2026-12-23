@@ -31,3 +31,8 @@ jobs:
           CHANGELOG: ${{ inputs.changelog }}
           MOD_VERSION: ${{ inputs.version }}
         run: python3 ../publish/publish.py ${{ inputs.targets }}
+      - name: Set client and server environment
+        if: always()
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: python3 publish/environment.py

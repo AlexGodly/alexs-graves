@@ -95,21 +95,21 @@ public final class Content {
         Item sealed = r.add(BuiltInRegistries.ITEM, "sealed_grave", new SealedGraveItem(ip("sealed_grave", false).stacksTo(1).fireResistant()));
         Graves.SEALED_GRAVE = () -> sealed;
         for (int i = 0; i < GraveStyles.COUNT; i++) {
-            Item it = r.add(BuiltInRegistries.ITEM, GraveStyles.KEYS[i], new StyleItem(Graves.STYLE_BLOCKS.get(i).get(), ip(GraveStyles.KEYS[i], true)));
+            Item it = r.add(BuiltInRegistries.ITEM, GraveStyles.KEYS[i], new StyleItem((StyleBlock) Graves.STYLE_BLOCKS.get(i).get(), ip(GraveStyles.KEYS[i], true)));
             Graves.STYLE_ITEMS.add(() -> it);
         }
         Item rg = r.add(BuiltInRegistries.ITEM, "random_grave", Graves.newRandomGrave(ip("random_grave", false)));
         Graves.RANDOM_GRAVE = () -> rg;
         for (int i = 0; i < CorpseStyles.COUNT; i++) {
-            Item it = r.add(BuiltInRegistries.ITEM, CorpseStyles.KEYS[i], new CorpseItem(Graves.CORPSE_BLOCKS.get(i).get(), ip(CorpseStyles.KEYS[i], true)));
+            Item it = r.add(BuiltInRegistries.ITEM, CorpseStyles.KEYS[i], new CorpseItem((CorpseBlock) Graves.CORPSE_BLOCKS.get(i).get(), ip(CorpseStyles.KEYS[i], true)));
             Graves.CORPSE_ITEMS.add(() -> it);
         }
         for (int i = 0; i < SkinCorpseBlock.POSES.length; i++) {
             String key = "skin_corpse_" + SkinCorpseBlock.POSES[i];
-            Item si = r.add(BuiltInRegistries.ITEM, key, new SkinCorpseItem(Graves.SKIN_CORPSE_BLOCKS.get(i).get(), ip(key, true)));
+            Item si = r.add(BuiltInRegistries.ITEM, key, new SkinCorpseItem((SkinCorpseBlock) Graves.SKIN_CORPSE_BLOCKS.get(i).get(), ip(key, true)));
             Graves.SKIN_CORPSE_ITEMS.add(() -> si);
             String akey = "alex_corpse_" + SkinCorpseBlock.POSES[i];
-            Item ai = r.add(BuiltInRegistries.ITEM, akey, new SkinCorpseItem(Graves.ALEX_CORPSE_BLOCKS.get(i).get(), ip(akey, true)));
+            Item ai = r.add(BuiltInRegistries.ITEM, akey, new SkinCorpseItem((SkinCorpseBlock) Graves.ALEX_CORPSE_BLOCKS.get(i).get(), ip(akey, true)));
             Graves.ALEX_CORPSE_ITEMS.add(() -> ai);
         }
         int n = 0;
@@ -123,13 +123,13 @@ public final class Content {
         Item rc = r.add(BuiltInRegistries.ITEM, "random_corpse", Graves.newRandomCorpse(ip("random_corpse", false)));
         Graves.RANDOM_CORPSE = () -> rc;
         for (int i = 0; i < CoffinStyles.COUNT; i++) {
-            Item it = r.add(BuiltInRegistries.ITEM, CoffinStyles.KEYS[i], new CoffinItem(Graves.COFFIN_BLOCKS.get(i).get(), ip(CoffinStyles.KEYS[i], true)));
+            Item it = r.add(BuiltInRegistries.ITEM, CoffinStyles.KEYS[i], new CoffinItem((CoffinBlock) Graves.COFFIN_BLOCKS.get(i).get(), ip(CoffinStyles.KEYS[i], true)));
             Graves.COFFIN_ITEMS.add(() -> it);
         }
         Item rcof = r.add(BuiltInRegistries.ITEM, "random_coffin", Graves.newRandomCoffin(ip("random_coffin", false)));
         Graves.RANDOM_COFFIN = () -> rcof;
         for (int i = 0; i < DecorStyles.COUNT; i++) {
-            Item it = r.add(BuiltInRegistries.ITEM, DecorStyles.KEYS[i], new DecorItem(Graves.DECOR_BLOCKS.get(i).get(), ip(DecorStyles.KEYS[i], true)));
+            Item it = r.add(BuiltInRegistries.ITEM, DecorStyles.KEYS[i], new DecorItem((DecorBlock) Graves.DECOR_BLOCKS.get(i).get(), ip(DecorStyles.KEYS[i], true)));
             Graves.DECOR_ITEMS.add(() -> it);
         }
         Item rdec = r.add(BuiltInRegistries.ITEM, "random_decor", Graves.newRandomDecor(ip("random_decor", false)));

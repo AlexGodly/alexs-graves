@@ -36,6 +36,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew dependencies --configuration compileClasspath -q > /dev/null 2>&1 || true
+          if [ -f build.gradle ] && grep -q moddev build.gradle; then ./gradlew createMinecraftArtifacts -q > /dev/null 2>&1 || true; fi
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
           find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -F "$MC" | grep -v sources > /tmp/jars.txt
           echo "jars:"; cat /tmp/jars.txt | head -20

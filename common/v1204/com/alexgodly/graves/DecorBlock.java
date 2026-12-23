@@ -15,6 +15,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A graveyard decoration: fences, gates, lamps, candles, statues, trees and the rest. */
 public class DecorBlock extends HorizontalDirectionalBlock {
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return simpleCodec(p -> new DecorBlock(p, 0));
+    }
     private static final VoxelShape[][] SHAPES = new VoxelShape[DecorStyles.COUNT][4];
 
     static {

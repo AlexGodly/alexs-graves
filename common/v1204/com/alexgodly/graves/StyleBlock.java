@@ -29,6 +29,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Styles with a flat stone face can be written on like a sign.
  */
 public class StyleBlock extends HorizontalDirectionalBlock implements EntityBlock {
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return simpleCodec(p -> new StyleBlock(p, 0));
+    }
     public final int style;
 
     public StyleBlock(Properties props, int style) {

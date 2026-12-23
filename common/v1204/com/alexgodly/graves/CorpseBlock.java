@@ -20,6 +20,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A decorative corpse. Feet point the way the player was looking when placing it. */
 public class CorpseBlock extends HorizontalDirectionalBlock {
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return simpleCodec(p -> new CorpseBlock(p, 0));
+    }
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<CorpseSize> SIZE =
             net.minecraft.world.level.block.state.properties.EnumProperty.create("size", CorpseSize.class);
     public final int corpse;

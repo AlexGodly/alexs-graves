@@ -68,7 +68,7 @@ public class TombstoneScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, H, Component.literal("✝ Engrave the stone"));
         for (EditBox e : boxes) Theme.field(g, e.getX() - 6, e.getY() - 5, e.getWidth() + 12, 18, e.isFocused());
@@ -76,7 +76,6 @@ public class TombstoneScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
         super.render(g, mx, my, pt);
         g.drawString(font, Theme.fit(font, "Dye: colour · Glow ink sac: glow · Ink sac: plain", W - 16), left + 8, top + Theme.HEADER + 5, Theme.DIM, false);
     }

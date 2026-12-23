@@ -600,7 +600,7 @@ public class GravesMenuScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double dy) {
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
         int max = tab == STYLE ? Math.max(0, styleRowsTotal() - styleRowsVisible())
                 : tab == RECIPES ? Math.max(0, recipeRowsTotal() - recipeRowsVisible())
                 : Math.max(0, shownRows.size() - listRows);
@@ -615,7 +615,7 @@ public class GravesMenuScreen extends Screen {
 
     // ---------------------------------------------------------------- drawing
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, h, Component.literal("☠ Graves"));
         if (search != null) Theme.field(g, left + 8, top + 46, 110, 18, search.isFocused());
@@ -623,7 +623,6 @@ public class GravesMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
         super.render(g, mx, my, pt);
         if (tab == STYLE) {
             renderStyles(g, mx, my);

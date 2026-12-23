@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.Block;
  * chest = coffin (sarcophagus for stone), trapped chest = casket, barrel = small coffin, ladder = standing coffin.
  */
 public class MaterialCoffinRecipe extends CustomRecipe {
-    public MaterialCoffinRecipe(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public MaterialCoffinRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     private static int find(CraftingContainer in) {

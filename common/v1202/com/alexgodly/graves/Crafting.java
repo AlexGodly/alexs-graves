@@ -38,9 +38,10 @@ public final class Crafting {
 
     public static List<Entry> all(RecipeManager rm, net.minecraft.core.RegistryAccess reg) {
         List<Entry> out = new ArrayList<>();
-        for (CraftingRecipe h : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
-            if (!h.getId().getNamespace().equals(Graves.MODID)) continue;
-            Entry e = toEntry(h, reg);
+        for (var holder : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
+            CraftingRecipe h = holder.value();
+            if (!holder.id().getNamespace().equals(Graves.MODID)) continue;
+            Entry e = toEntry(holder.id(), h, reg);
             if (e != null && visible(e.result())) out.add(e);
         }
         if (GravesConfig.get().materialCoffins) {
@@ -74,13 +75,13 @@ public final class Crafting {
         return !(s.getItem() instanceof Themed t) || t.allowed();
     }
 
-    private static Entry toEntry(CraftingRecipe h, net.minecraft.core.RegistryAccess reg) {
+    private static Entry toEntry(ResourceLocation id, CraftingRecipe h, net.minecraft.core.RegistryAccess reg) {
         List<Ingredient> grid = new ArrayList<>();
         for (int i = 0; i < 9; i++) grid.add(Ingredient.EMPTY);
         if (h instanceof net.minecraft.world.item.crafting.ShapelessRecipe sl) {
             NonNullList<Ingredient> ing = sl.getIngredients();
             for (int i = 0; i < Math.min(9, ing.size()); i++) grid.set(i, ing.get(i));
-            return new Entry(h.getId(), grid, sl.getResultItem(reg).copy());
+            return new Entry(id, grid, sl.getResultItem(reg).copy());
         }
         if (!(h instanceof ShapedRecipe r)) return null;
         NonNullList<Ingredient> ing = r.getIngredients();
@@ -89,7 +90,7 @@ public final class Crafting {
                 grid.set(y * 3 + x, ing.get(y * r.getWidth() + x));
             }
         }
-        return new Entry(h.getId(), grid, r.getResultItem(reg).copy());
+        return new Entry(id, grid, r.getResultItem(reg).copy());
     }
 
     public static Entry find(RecipeManager rm, net.minecraft.core.RegistryAccess reg, ResourceLocation id) {

@@ -28,6 +28,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A coffin or urn you can store things in. */
 public class CoffinBlock extends HorizontalDirectionalBlock implements EntityBlock {
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return simpleCodec(p -> new CoffinBlock(p, 0));
+    }
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public final int coffin;
     private final VoxelShape[] shapes = new VoxelShape[4];

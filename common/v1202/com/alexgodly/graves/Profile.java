@@ -35,7 +35,7 @@ public final class Profile {
 
     public CompletableFuture<Profile> resolve() {
         CompletableFuture<Profile> f = new CompletableFuture<>();
-        SkullBlockEntity.updateGameprofile(profile, p -> f.complete(new Profile(p)));
+        SkullBlockEntity.fetchGameProfile(profile.getName()).thenAccept(p -> f.complete(new Profile(p.orElse(profile))));
         return f;
     }
 

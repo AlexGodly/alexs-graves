@@ -35,6 +35,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Player head or name tag: use that player's skin. Sneak with an empty hand: your own skin. Rotten flesh: change the look.
  */
 public class SkinCorpseBlock extends HorizontalDirectionalBlock implements EntityBlock {
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return simpleCodec(p -> new SkinCorpseBlock(p, 0));
+    }
     public static final String[] POSES = {"lying", "face_down", "sitting", "hanging", "hanged", "chained", "slumped"};
     public static final String[] LOOKS = {"Fresh", "Pale", "Rotting", "Bloody", "Burnt", "Frozen", "Drowned", "Skeleton", "Wither skeleton",
             "Prisoner", "Rotting prisoner", "Knight"};

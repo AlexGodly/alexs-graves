@@ -248,7 +248,7 @@ public class GravesSettingsScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double dy) {
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
         int max = Math.max(0, contentH - viewH);
         int ns = Math.max(0, Math.min(max, scroll - (int) (dy * 16)));
         if (ns != scroll) {
@@ -259,7 +259,7 @@ public class GravesSettingsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, h, Component.literal(page == 0 ? "☠ Graves settings" : "⚰ Coffin settings"));
         Theme.well(g, left + 4, viewTop - 4, W - 8, viewH + 8);
@@ -270,7 +270,6 @@ public class GravesSettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
         super.render(g, mx, my, pt);
         g.enableScissor(left, viewTop - 3, left + W, viewTop + viewH + 3);
         for (Object[] t : texts) {

@@ -25,6 +25,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The grave placed where a player died. It cannot be broken: it is opened by right-clicking. */
 public class GraveBlock extends BaseEntityBlock {
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(GraveBlock::new);
+    }
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty STYLE = IntegerProperty.create("style", 0, GraveStyles.COUNT - 1);
 

@@ -24,13 +24,8 @@ public final class Skins {
 
     public static Skin of(GameProfile profile) {
         Minecraft mc = Minecraft.getInstance();
-        Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = mc.getSkinManager().getInsecureSkinInformation(profile);
-        MinecraftProfileTexture t = map.get(MinecraftProfileTexture.Type.SKIN);
-        if (t != null) {
-            return new Skin(mc.getSkinManager().registerTexture(t, MinecraftProfileTexture.Type.SKIN), "slim".equals(t.getMetadata("model")));
-        }
-        java.util.UUID id = UUIDUtil.getOrCreatePlayerUUID(profile);
-        return new Skin(DefaultPlayerSkin.getDefaultSkin(id), "slim".equals(DefaultPlayerSkin.getSkinModelName(id)));
+        net.minecraft.client.resources.PlayerSkin s = mc.getSkinManager().getInsecureSkin(profile);
+        return new Skin(s.texture(), s.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM);
     }
 
     /** Model.renderToBuffer with a packed ARGB colour. */

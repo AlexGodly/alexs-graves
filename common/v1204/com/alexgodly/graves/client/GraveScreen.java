@@ -87,7 +87,7 @@ public class GraveScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
         Theme.backdrop(g, width, height);
         Theme.panel(g, font, left, top, W, h, null);
     }
@@ -98,7 +98,6 @@ public class GraveScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
         super.render(g, mx, my, pt);
         // title: owner's head and name
         g.renderItem(Theme.head(v.owner()), left + 4, top + 2);
@@ -183,13 +182,13 @@ public class GraveScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double dy) {
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
         int max = accRows - accVisible;
         if (max > 0) {
             accScroll = Math.max(0, Math.min(max, accScroll - (int) Math.signum(dy)));
             return true;
         }
-        return super.mouseScrolled(mx, my, dy);
+        return super.mouseScrolled(mx, my, dx, dy);
     }
 
     @Override

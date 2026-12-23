@@ -27,7 +27,7 @@ public final class GraveData extends SavedData {
     public final Map<String, List<Integer>> bags = new LinkedHashMap<>();
 
     public static GraveData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(t -> load(t, null), GraveData::new, Graves.MODID);
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(GraveData::new, t -> load(t, null), null), Graves.MODID);
     }
 
     public List<GraveRecord> active() {

@@ -37,7 +37,7 @@ public class MobCorpseBlock extends SkinCorpseBlock {
             boolean baby = !state.getValue(BABY);
             if (!level.isClientSide()) {
                 level.setBlock(pos, state.setValue(BABY, baby), 3);
-                player.displayClientMessage(Component.literal(baby ? "Baby." : "Grown-up.").withStyle(ChatFormatting.GRAY), true);
+                player.sendOverlayMessage(Component.literal(baby ? "Baby." : "Grown-up.").withStyle(ChatFormatting.GRAY));
                 level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
             }
             return InteractionResult.SUCCESS;
@@ -51,7 +51,7 @@ public class MobCorpseBlock extends SkinCorpseBlock {
         if (!level.isClientSide()) {
             be.size = (be.size + 1) % 3;
             be.sync();
-            player.displayClientMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY));
         }
         return InteractionResult.SUCCESS;
     }

@@ -49,7 +49,7 @@ public final class StylePicker {
     }
 
     private static int themeFor(Level level) {
-        String dim = level.dimension().location().toString();
+        String dim = level.dimension().identifier().toString();
         if (level.dimension() == Level.NETHER) return GraveStyles.NETHER;
         if (level.dimension() == Level.END) return GraveStyles.END;
         if (dim.startsWith("aether:")) return GraveStyles.AETHER;
@@ -74,6 +74,6 @@ public final class StylePicker {
             pool.add(i);
         }
         if (pool.isEmpty()) return 1;
-        return pool.get(level.random.nextInt(pool.size()));
+        return pool.get(level.getRandom().nextInt(pool.size()));
     }
 }

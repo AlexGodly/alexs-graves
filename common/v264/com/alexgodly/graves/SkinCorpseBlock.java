@@ -124,13 +124,13 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
             if (!level.isClientSide()) {
                 be.size = (be.size + 1) % 3;
                 be.sync();
-                player.displayClientMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY), true);
+                player.sendOverlayMessage(Component.literal("Size: " + CorpseSize.values()[be.size].label()).withStyle(ChatFormatting.GRAY));
             }
             return InteractionResult.SUCCESS;
         }
         if (!level.isClientSide()) {
             be.setProfile(new ResolvableProfile(player.getGameProfile()));
-            player.displayClientMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.literal("Now wearing your skin.").withStyle(ChatFormatting.GRAY));
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
         }
         return InteractionResult.SUCCESS;
@@ -148,7 +148,7 @@ public class SkinCorpseBlock extends HorizontalDirectionalBlock implements Entit
 
     private static InteractionResult done(Level level, BlockPos pos, Player player, String msg) {
         if (!level.isClientSide()) {
-            player.displayClientMessage(Component.literal(msg).withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.literal(msg).withStyle(ChatFormatting.GRAY));
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 1f);
         }
         return InteractionResult.SUCCESS;

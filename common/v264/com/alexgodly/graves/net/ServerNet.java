@@ -21,11 +21,11 @@ public final class ServerNet {
     private ServerNet() {}
 
     public static void handle(ServerPlayer p, Payloads.Action a) {
-        MinecraftServer server = p.getServer();
+        MinecraftServer server = p.level().getServer();
         if (server == null) return;
         GraveData data = GraveData.get(server);
         GraveRecord g = data.graves.get(a.grave());
-        boolean admin = p.hasPermissions(2);
+        boolean admin = p.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
         boolean owner = g != null && p.getUUID().equals(g.owner);
         switch (a.action()) {
             case Payloads.Action.OPEN_MENU -> sendMenu(p);
@@ -125,9 +125,9 @@ public final class ServerNet {
     }
 
     public static void sendMenu(ServerPlayer p) {
-        MinecraftServer server = p.getServer();
+        MinecraftServer server = p.level().getServer();
         GraveData data = GraveData.get(server);
-        boolean admin = p.hasPermissions(2);
+        boolean admin = p.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
         List<Payloads.Row> mine = new ArrayList<>(), history = new ArrayList<>(), all = new ArrayList<>();
         List<GraveRecord> own = new ArrayList<>(data.of(p.getUUID()));
         Collections.reverse(own);
@@ -145,7 +145,7 @@ public final class ServerNet {
     }
 
     public static void sendView(ServerPlayer p, GraveRecord g) {
-        MinecraftServer server = p.getServer();
+        MinecraftServer server = p.level().getServer();
         long now = GraveManager.now(server);
         List<String> slots = new ArrayList<>();
         List<ItemStack> items = new ArrayList<>();
@@ -156,14 +156,14 @@ public final class ServerNet {
         boolean canTake = GraveManager.accessMode(p, g) != null && GraveManager.near(p, g);
         Payloads.toClient.accept(p, new Payloads.View(g.id, g.ownerName, g.dimension, g.pos, (now - g.created) / 1200,
                 g.isProtected(now) ? (g.protectedUntil - now) / 1200 + 1 : 0, g.xpLevel, g.deathMessage, slots, items,
-                canTake, p.getUUID().equals(g.owner), p.hasPermissions(2), GraveManager.canTeleport(p, g)));
+                canTake, p.getUUID().equals(g.owner), p.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER), GraveManager.canTeleport(p, g)));
     }
 
     /** Quick craft from the Recipes tab: checked fully here, ingredients come from the main inventory. */
     private static void craft(ServerPlayer p, String id, int times) {
         net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(id);
         if (rl == null || !rl.getNamespace().equals(com.alexgodly.graves.Graves.MODID)) return;
-        com.alexgodly.graves.Crafting.Entry e = com.alexgodly.graves.Crafting.find(p.server.getRecipeManager(), p.server.registryAccess(), rl);
+        com.alexgodly.graves.Crafting.Entry e = com.alexgodly.graves.Crafting.find(p.level().getServer().getRecipeManager(), p.level().getServer().registryAccess(), rl);
         if (e == null || !com.alexgodly.graves.Crafting.visible(e.result())) {
             deny(p, "That recipe is turned off on this server.");
             return;
@@ -172,16 +172,16 @@ public final class ServerNet {
         int made = 0;
         while (made < times && com.alexgodly.graves.Crafting.craftOnce(e, p.getInventory())) {
             ItemStack out = e.result().copy();
-            if (!p.getInventory().add(out)) p.drop(out, false);
+            if (!p.getInventory().add(out)) p.drop(out, false, false);
             made++;
         }
         p.containerMenu.broadcastChanges();
         p.inventoryMenu.broadcastChanges();
         if (made == 0) {
-            p.displayClientMessage(Component.literal("You don't have the ingredients.").withStyle(ChatFormatting.RED), true);
+            p.sendOverlayMessage(Component.literal("You don't have the ingredients.").withStyle(ChatFormatting.RED));
         } else {
-            p.displayClientMessage(Component.literal("Crafted " + made + " × ").withStyle(ChatFormatting.GREEN)
-                    .append(e.result().getHoverName().copy().withStyle(ChatFormatting.GOLD)), true);
+            p.sendOverlayMessage(Component.literal("Crafted " + made + " × ").withStyle(ChatFormatting.GREEN)
+                    .append(e.result().getHoverName().copy().withStyle(ChatFormatting.GOLD)));
             p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1f);
         }

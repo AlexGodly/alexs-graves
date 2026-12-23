@@ -48,10 +48,10 @@ public final class GraveManager {
     /** Called from the player's death, right before vanilla would drop the inventory. */
     public static void onDeath(ServerPlayer p) {
         GravesConfig cfg = GravesConfig.get();
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         if (!cfg.enabled || level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || p.isSpectator()) return;
-        if (cfg.disabledDimensions.contains(level.dimension().location().toString())) return;
-        boolean inVoid = p.getY() < level.getMinBuildHeight()
+        if (cfg.disabledDimensions.contains(level.dimension().identifier().toString())) return;
+        boolean inVoid = p.getY() < level.getMinY()
                 || (p.getLastDamageSource() != null && p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD));
         boolean inLava = p.isInLava() || p.isOnFire() && p.getLastDamageSource() != null
                 && (p.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.LAVA)
@@ -89,8 +89,8 @@ public final class GraveManager {
         long now = now(server);
         g.id = data.nextId++;
         g.owner = p.getUUID();
-        g.ownerName = p.getGameProfile().getName();
-        g.dimension = level.dimension().location().toString();
+        g.ownerName = p.getGameProfile().name();
+        g.dimension = level.dimension().identifier().toString();
         g.created = now;
         g.protectedUntil = cfg.protectionMinutes > 0 ? now + cfg.protectionMinutes * 1200L : 0;
         g.expiresAt = cfg.expireMinutes > 0 ? now + cfg.expireMinutes * 1200L : 0;
@@ -144,8 +144,8 @@ public final class GraveManager {
     public static void trackSafeGround(MinecraftServer server) {
         if (server.getTickCount() % 10 != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.onGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.level().getMinBuildHeight()) {
-                LAST_SAFE.put(p.getUUID(), Map.entry(p.level().dimension().location().toString(), p.blockPosition()));
+            if (p.onGround() && !p.isInLava() && !p.isSpectator() && p.getY() >= p.level().getMinY()) {
+                LAST_SAFE.put(p.getUUID(), Map.entry(p.level().dimension().identifier().toString(), p.blockPosition()));
             }
         }
     }
@@ -153,19 +153,19 @@ public final class GraveManager {
     private static BlockPos placeFor(ServerPlayer p, ServerLevel level, boolean inVoid, boolean inLava) {
         GravesConfig cfg = GravesConfig.get();
         Map.Entry<String, BlockPos> safe = LAST_SAFE.get(p.getUUID());
-        boolean safeHere = safe != null && safe.getKey().equals(level.dimension().location().toString());
+        boolean safeHere = safe != null && safe.getKey().equals(level.dimension().identifier().toString());
         if ((inVoid || inLava) && cfg.nearestSafeSpot && safeHere) {
             return findSpot(level, safe.getValue());
         }
         if (inVoid) {
-            int y = safeHere ? safe.getValue().getY() : level.getMinBuildHeight() + 1;
-            BlockPos pos = new BlockPos(p.getBlockX(), Math.max(level.getMinBuildHeight() + 1, Math.min(level.getMaxBuildHeight() - 2, y)), p.getBlockZ());
+            int y = safeHere ? safe.getValue().getY() : level.getMinY() + 1;
+            BlockPos pos = new BlockPos(p.getBlockX(), Math.max(level.getMinY() + 1, Math.min(level.getMaxY() - 1, y)), p.getBlockZ());
             support(level, pos);
             return pos;
         }
         if (inLava) {
             BlockPos pos = p.blockPosition();
-            pos = new BlockPos(pos.getX(), Math.max(level.getMinBuildHeight() + 1, Math.min(level.getMaxBuildHeight() - 2, pos.getY())), pos.getZ());
+            pos = new BlockPos(pos.getX(), Math.max(level.getMinY() + 1, Math.min(level.getMaxY() - 1, pos.getY())), pos.getZ());
             BlockState here = level.getBlockState(pos);
             if (!(here.isAir() || here.canBeReplaced())) pos = findSpot(level, pos);
             support(level, pos);
@@ -211,7 +211,7 @@ public final class GraveManager {
 
     /** A free spot near the death position that is not in the void, in lava or in the air. */
     static BlockPos findSpot(ServerLevel level, BlockPos start) {
-        int min = level.getMinBuildHeight() + 1, max = level.getMaxBuildHeight() - 2;
+        int min = level.getMinY() + 1, max = level.getMaxY() - 1;
         BlockPos.MutableBlockPos pos = start.mutable();
         pos.setY(Math.max(min, Math.min(max, pos.getY())));
         for (int i = 0; i < 128 && pos.getY() < max && level.getFluidState(pos).is(net.minecraft.tags.FluidTags.LAVA); i++) pos.move(0, 1, 0);
@@ -242,7 +242,7 @@ public final class GraveManager {
     // ------------------------------------------------------------------ using a grave
 
     public static void use(ServerPlayer p, GraveBlockEntity be) {
-        MinecraftServer server = p.getServer();
+        MinecraftServer server = p.level().getServer();
         GraveData data = GraveData.get(server);
         GraveRecord g = data.graves.get(be.graveId);
         if (g == null || !g.isActive()) {
@@ -252,7 +252,7 @@ public final class GraveManager {
         }
         UUID me = p.getUUID();
         boolean owner = me.equals(g.owner);
-        if (p.isShiftKeyDown() && (owner || p.hasPermissions(2) || accessMode(p, g) != null)) {
+        if (p.isShiftKeyDown() && (owner || p.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER) || accessMode(p, g) != null)) {
             com.alexgodly.graves.net.ServerNet.sendView(p, g);
         } else if (owner) {
             claim(server, g, p, Mode.OWNER);
@@ -289,7 +289,7 @@ public final class GraveManager {
             overflow.add(s);
         }
         for (ItemStack s : overflow) {
-            if (!inv.add(s) && !s.isEmpty()) p.drop(s, false);
+            if (!inv.add(s) && !s.isEmpty()) p.drop(s, false, false);
         }
         int xp = cfg.exactXp ? g.xpTotal : g.xpVanilla;
         GraveData data = GraveData.get(server);
@@ -314,7 +314,7 @@ public final class GraveManager {
             p.sendSystemMessage(prefix().append(Component.literal(mode == Mode.LOOT
                     ? "You collected " + g.ownerName + "'s items. Remember to give them back!"
                     : "You collected " + g.ownerName + "'s grave.").withStyle(ChatFormatting.GREEN)));
-            tell(server, g.owner, prefix().append(Component.literal(p.getGameProfile().getName()
+            tell(server, g.owner, prefix().append(Component.literal(p.getGameProfile().name()
                     + (mode == Mode.LOOT ? " collected your grave for you. You get the XP back automatically." : " collected your grave.")).withStyle(ChatFormatting.YELLOW)));
             payOwedXp(server);
         }
@@ -323,17 +323,17 @@ public final class GraveManager {
     /** A friend with carry access picks the grave up as a sealed item. */
     public static void carry(MinecraftServer server, GraveRecord g, ServerPlayer friend) {
         ItemStack sealed = SealedGraveItem.create(g);
-        if (!friend.getInventory().add(sealed)) friend.drop(sealed, false);
+        if (!friend.getInventory().add(sealed)) friend.drop(sealed, false, false);
         g.state = GraveRecord.State.CARRIED;
         removeBlock(server, g);
         GraveData.get(server).setDirty();
         friend.sendSystemMessage(prefix().append(Component.literal("You picked up " + g.ownerName + "'s sealed grave. Give it to them; only they can open it.").withStyle(ChatFormatting.GREEN)));
-        tell(server, g.owner, prefix().append(Component.literal(friend.getGameProfile().getName() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
+        tell(server, g.owner, prefix().append(Component.literal(friend.getGameProfile().name() + " is carrying your grave to you.").withStyle(ChatFormatting.YELLOW)));
     }
 
     /** Owner right-clicks a sealed grave. Returns true when the item should be used up. */
     public static boolean openSealed(ServerPlayer p, int id, UUID owner) {
-        GraveData data = GraveData.get(p.getServer());
+        GraveData data = GraveData.get(p.level().getServer());
         GraveRecord g = data.graves.get(id);
         if (owner != null && !owner.equals(p.getUUID())) {
             p.sendSystemMessage(prefix().append(Component.literal("Only " + (g != null ? g.ownerName : "its owner") + " can open this grave.").withStyle(ChatFormatting.RED)));
@@ -343,7 +343,7 @@ public final class GraveManager {
             p.sendSystemMessage(prefix().append(Component.literal("This grave no longer exists.").withStyle(ChatFormatting.RED)));
             return true;
         }
-        claim(p.getServer(), g, p, Mode.OWNER);
+        claim(p.level().getServer(), g, p, Mode.OWNER);
         return true;
     }
 
@@ -353,13 +353,13 @@ public final class GraveManager {
         UUID me = p.getUUID();
         if (me.equals(g.owner)) return Mode.OWNER;
         if (g.loot.contains(me)) return Mode.LOOT;
-        if (!g.isProtected(now(p.getServer())) && !g.carry.contains(me)) return Mode.ANYONE;
+        if (!g.isProtected(now(p.level().getServer())) && !g.carry.contains(me)) return Mode.ANYONE;
         return null;
     }
 
     /** Close enough to take things out of the grave (same dimension, within 8 blocks). */
     public static boolean near(ServerPlayer p, GraveRecord g) {
-        return p.level().dimension().location().toString().equals(g.dimension)
+        return p.level().dimension().identifier().toString().equals(g.dimension)
                 && p.blockPosition().distSqr(g.pos) <= 64;
     }
 
@@ -379,20 +379,20 @@ public final class GraveManager {
         } else if (mode == Mode.OWNER) {
             placed = Compat.restore(p, e.slot(), s);
         }
-        if (!placed && !p.getInventory().add(s) && !s.isEmpty()) p.drop(s, false);
+        if (!placed && !p.getInventory().add(s) && !s.isEmpty()) p.drop(s, false, false);
         GraveData.get(server).setDirty();
         p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.2f);
         if (g.items.isEmpty()) claim(server, g, p, mode);
     }
 
     public static boolean canTeleport(ServerPlayer p, GraveRecord g) {
-        return p.hasPermissions(2) || (GravesConfig.get().playersCanTeleport && p.getUUID().equals(g.owner));
+        return p.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER) || (GravesConfig.get().playersCanTeleport && p.getUUID().equals(g.owner));
     }
 
     public static void teleport(ServerPlayer p, GraveRecord g) {
-        ServerLevel level = level(p.getServer(), g.dimension);
+        ServerLevel level = level(p.level().getServer(), g.dimension);
         if (level == null) return;
-        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.getYRot(), p.getXRot());
+        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, java.util.Set.of(), p.getYRot(), p.getXRot(), true);
     }
 
     public static void openToAll(MinecraftServer server, GraveRecord g) {
@@ -468,7 +468,7 @@ public final class GraveManager {
             ItemStack s = e.stack();
             p.sendSystemMessage(Component.literal("  " + s.getCount() + "× ").withStyle(ChatFormatting.GRAY)
                     .append(s.getHoverName().copy().withStyle(st -> st.withColor(ChatFormatting.WHITE)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(s))))));
+                            .withHoverEvent(new HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(s))))));
         }
     }
 
@@ -495,14 +495,14 @@ public final class GraveManager {
 
     public static MutableComponent button(String label, String command, String hover, ChatFormatting color) {
         return Component.literal("[" + label + "]").withStyle(s -> s.withColor(color)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
+                .withClickEvent(new ClickEvent.RunCommand(command))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal(hover))));
     }
 
     public static MutableComponent coords(GraveRecord g) {
         return Component.literal(g.pos.getX() + " " + g.pos.getY() + " " + g.pos.getZ()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/graves tp " + g.id))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to teleport here (admins only)"))));
+                .withClickEvent(new ClickEvent.RunCommand("/graves tp " + g.id))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to teleport here (admins only)"))));
     }
 
     public static String dimName(String dim) {

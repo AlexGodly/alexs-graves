@@ -106,7 +106,7 @@ public class GravesMenuScreen extends Screen {
 
     private double distance(Payloads.Row r) {
         if (minecraft == null || minecraft.player == null) return Double.MAX_VALUE;
-        if (!minecraft.player.level().dimension().location().toString().equals(r.dimension())) return Double.MAX_VALUE;
+        if (!minecraft.player.level().dimension().identifier().toString().equals(r.dimension())) return Double.MAX_VALUE;
         return minecraft.player.blockPosition().distSqr(r.pos());
     }
 

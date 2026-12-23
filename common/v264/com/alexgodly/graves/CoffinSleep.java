@@ -73,31 +73,31 @@ public final class CoffinSleep {
         if (cfg.coffinLidMustBeOpen && !state.getValue(CoffinBlock.OPEN)) {
             level.setBlock(pos, state.setValue(CoffinBlock.OPEN, true), 3);
             level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6f, 0.6f);
-            p.displayClientMessage(Component.literal("You slide the lid off. Sneak + use again to lie down.").withStyle(ChatFormatting.GRAY), true);
+            p.sendOverlayMessage(Component.literal("You slide the lid off. Sneak + use again to lie down.").withStyle(ChatFormatting.GRAY));
             return true;
         }
         if (p.isSleeping() || !p.isAlive()) return true;
         if (!level.dimensionType().natural() && !cfg.coffinVampire) {
-            p.displayClientMessage(Component.translatable("block.minecraft.bed.no_sleep"), true);
+            p.sendOverlayMessage(Component.translatable("block.minecraft.bed.no_sleep"));
             return true;
         }
         if (p.position().distanceToSqr(Vec3.atCenterOf(pos)) > 9.0) {
-            p.displayClientMessage(Component.translatable("block.minecraft.bed.too_far_away"), true);
+            p.sendOverlayMessage(Component.translatable("block.minecraft.bed.too_far_away"));
             return true;
         }
         if (cfg.coffinSetSpawn) p.setRespawnPosition(level.dimension(), pos, p.getYRot(), false, true);
-        boolean day = level.isDay();
+        boolean day = level.isBrightOutside();
         if (cfg.coffinVampire ? !day : day) {
-            p.displayClientMessage(cfg.coffinVampire
+            p.sendOverlayMessage(cfg.coffinVampire
                     ? Component.literal("Vampires only rest in coffins during the day.")
-                    : Component.translatable("block.minecraft.bed.no_sleep"), true);
+                    : Component.translatable("block.minecraft.bed.no_sleep"));
             return true;
         }
         if (!p.isCreative()) {
             Vec3 v = Vec3.atBottomCenterOf(pos);
             if (!level.getEntitiesOfClass(Monster.class, new AABB(v.x - 8, v.y - 5, v.z - 8, v.x + 8, v.y + 5, v.z + 8),
-                    m -> m.isPreventingPlayerRest(p)).isEmpty()) {
-                p.displayClientMessage(Component.translatable("block.minecraft.bed.not_safe"), true);
+                    m -> m.isPreventingPlayerRest(level, p)).isEmpty()) {
+                p.sendOverlayMessage(Component.translatable("block.minecraft.bed.not_safe"));
                 return true;
             }
         }
@@ -122,7 +122,7 @@ public final class CoffinSleep {
         GravesConfig cfg = GravesConfig.get();
         if (!cfg.coffinSleep || !cfg.coffinVampire || !cfg.coffinSkipNight) return;
         for (ServerLevel level : server.getAllLevels()) {
-            if (!level.isDay() || level.players().isEmpty()) continue;
+            if (!level.isBrightOutside() || level.players().isEmpty()) continue;
             int total = 0, resting = 0;
             for (ServerPlayer p : level.players()) {
                 if (p.isSpectator()) continue;

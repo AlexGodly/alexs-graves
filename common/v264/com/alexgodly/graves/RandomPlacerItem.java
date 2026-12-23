@@ -83,7 +83,7 @@ public class RandomPlacerItem extends Item {
 
     private boolean allowed(Player p) {
         if (p.getAbilities().instabuild || GravesConfig.get().randomPlacersInSurvival) return true;
-        p.displayClientMessage(Component.literal("Random placers only work in creative on this server.").withStyle(ChatFormatting.RED), true);
+        p.sendOverlayMessage(Component.literal("Random placers only work in creative on this server.").withStyle(ChatFormatting.RED));
         return false;
     }
 
@@ -111,8 +111,8 @@ public class RandomPlacerItem extends Item {
                 tag.remove("placed");
                 tag.remove("total");
             });
-            player.displayClientMessage(Component.literal("Placing from: ").withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(themeName(nt)).withStyle(ChatFormatting.GOLD)), true);
+            player.sendOverlayMessage(Component.literal("Placing from: ").withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(themeName(nt)).withStyle(ChatFormatting.GOLD)));
         }
         return InteractionResult.SUCCESS;
     }
@@ -142,13 +142,13 @@ public class RandomPlacerItem extends Item {
             bag.retainAll(all);
             if (bag.isEmpty()) {
                 bag.addAll(all);
-                Collections.shuffle(bag, new java.util.Random(level.random.nextLong()));
+                Collections.shuffle(bag, new java.util.Random(level.getRandom().nextLong()));
             }
             pick = bag.remove(0);
             placed = total - bag.size();
             data.setDirty();
         } else {
-            pick = all.get(level.random.nextInt(all.size()));
+            pick = all.get(level.getRandom().nextInt(all.size()));
             placed = 0;
         }
         Block block = blocks.get().get(pick).get();
@@ -164,8 +164,8 @@ public class RandomPlacerItem extends Item {
             tag.putInt("placed", fp);
             tag.putInt("total", ft);
         });
-        sp.displayClientMessage(Component.literal(block.getName().getString()).withStyle(ChatFormatting.GOLD)
-                .append(fp > 0 ? Component.literal("  " + fp + " / " + ft).withStyle(ChatFormatting.GRAY) : Component.empty()), true);
+        sp.sendOverlayMessage(Component.literal(block.getName().getString()).withStyle(ChatFormatting.GOLD)
+                .append(fp > 0 ? Component.literal("  " + fp + " / " + ft).withStyle(ChatFormatting.GRAY) : Component.empty()));
         if (!player.getAbilities().instabuild) stack.shrink(1);
         return InteractionResult.CONSUME;
     }

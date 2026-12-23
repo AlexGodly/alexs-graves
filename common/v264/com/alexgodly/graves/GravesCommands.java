@@ -38,12 +38,12 @@ public final class GravesCommands {
                 })
                 .then(Commands.literal("help").executes(c -> help(c.getSource())))
                 .then(Commands.literal("list").executes(c -> list(c, null, false))
-                        .then(Commands.argument("player", StringArgumentType.word()).requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("player", StringArgumentType.word()).requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
                                 .executes(c -> list(c, StringArgumentType.getString(c, "player"), false))))
                 .then(Commands.literal("history").executes(c -> list(c, null, true))
-                        .then(Commands.argument("player", StringArgumentType.word()).requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("player", StringArgumentType.word()).requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
                                 .executes(c -> list(c, StringArgumentType.getString(c, "player"), true))))
-                .then(Commands.literal("all").requires(s -> s.hasPermission(2)).executes(GravesCommands::all))
+                .then(Commands.literal("all").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS)).executes(GravesCommands::all))
                 .then(Commands.literal("view").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::view)))
                 .then(Commands.literal("tp").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::tp)))
                 .then(Commands.literal("open").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::openToAll)))
@@ -62,11 +62,11 @@ public final class GravesCommands {
                                     for (String k : GraveStyles.KEYS) b.suggest(k);
                                     return b.buildFuture();
                                 }).executes(GravesCommands::setStyle)))
-                .then(Commands.literal("restore").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("restore").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::restore)))
-                .then(Commands.literal("delete").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("delete").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(GravesCommands::delete)))
-                .then(Commands.literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
+                .then(Commands.literal("reload").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS)).executes(c -> {
                     GravesConfig.load();
                     c.getSource().sendSuccess(() -> prefix().append(gray("Settings reloaded.")), true);
                     return 1;
@@ -161,7 +161,7 @@ public final class GravesCommands {
         GraveRecord g = grave(c);
         if (g == null) return 0;
         ServerPlayer p = c.getSource().getPlayerOrException();
-        if (!isOwner(c.getSource(), g) && !c.getSource().hasPermission(2)) {
+        if (!isOwner(c.getSource(), g) && !c.getSource().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
             c.getSource().sendFailure(Component.literal("You can only look inside your own graves."));
             return 0;
         }
@@ -173,14 +173,14 @@ public final class GravesCommands {
         GraveRecord g = grave(c);
         if (g == null) return 0;
         ServerPlayer p = c.getSource().getPlayerOrException();
-        boolean ok = c.getSource().hasPermission(2) || (GravesConfig.get().playersCanTeleport && isOwner(c.getSource(), g));
+        boolean ok = c.getSource().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER) || (GravesConfig.get().playersCanTeleport && isOwner(c.getSource(), g));
         if (!ok) {
             c.getSource().sendFailure(Component.literal("You don't have permission to teleport to graves. Only admins can do that."));
             return 0;
         }
         ServerLevel level = GraveManager.level(c.getSource().getServer(), g.dimension);
         if (level == null) return 0;
-        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, p.getYRot(), p.getXRot());
+        p.teleportTo(level, g.pos.getX() + 0.5, g.pos.getY() + 1, g.pos.getZ() + 0.5, java.util.Set.of(), p.getYRot(), p.getXRot(), true);
         c.getSource().sendSuccess(() -> prefix().append(gray("Teleported to grave #" + g.id + ".")), false);
         return 1;
     }
@@ -188,7 +188,7 @@ public final class GravesCommands {
     private static int openToAll(CommandContext<CommandSourceStack> c) {
         GraveRecord g = grave(c);
         if (g == null || !g.isActive()) return 0;
-        if (!isOwner(c.getSource(), g) && !c.getSource().hasPermission(2)) return 0;
+        if (!isOwner(c.getSource(), g) && !c.getSource().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return 0;
         g.protectedUntil = 0;
         ServerLevel level = GraveManager.level(c.getSource().getServer(), g.dimension);
         if (level != null && level.isLoaded(g.pos) && level.getBlockEntity(g.pos) instanceof GraveBlockEntity be) {
@@ -202,7 +202,7 @@ public final class GravesCommands {
 
     private static int revoke(CommandContext<CommandSourceStack> c) {
         GraveRecord g = grave(c);
-        if (g == null || (!isOwner(c.getSource(), g) && !c.getSource().hasPermission(2))) return 0;
+        if (g == null || (!isOwner(c.getSource(), g) && !c.getSource().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))) return 0;
         g.carry.clear();
         g.loot.clear();
         data(c).setDirty();
@@ -219,7 +219,7 @@ public final class GravesCommands {
             c.getSource().sendFailure(Component.literal(g.ownerName + " is not online right now."));
             return 0;
         }
-        String n = asker.getGameProfile().getName();
+        String n = asker.getGameProfile().name();
         owner.sendSystemMessage(prefix().append(Component.literal(n + " asks for access to your grave #" + g.id + ": ").withStyle(ChatFormatting.YELLOW))
                 .append(button("Let carry", "/graves allow " + g.id + " " + n + " carry", n + " can pick up your grave as a sealed item and bring it to you", ChatFormatting.GREEN)).append(" ")
                 .append(button("Let collect", "/graves allow " + g.id + " " + n + " collect", n + " gets all the items (you get the XP)", ChatFormatting.GOLD)).append(" ")

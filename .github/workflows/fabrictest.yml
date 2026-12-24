@@ -36,4 +36,4 @@ jobs:
       - run: |
           git fetch --depth 1 origin builds
           git show "FETCH_HEAD:alexs-graves-${{ inputs.version }}+fabric-${{ matrix.mc }}.jar" > graves.jar
-          mkdir w && cd w && python3 ../tools/compat/playertest.py ${{ matrix.mc }} ../graves.jar | grep PLAYERTEST
+          mkdir w && cd w && python3 ../tools/compat/playertest.py ${{ matrix.mc }} ../graves.jar | grep -E "PLAYERTEST|^LOG"

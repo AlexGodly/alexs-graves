@@ -53,6 +53,8 @@ if started:
     cmd(f"execute if block 10 {Y} 0 alexs_graves:corpse_grave[buried=true] run say PT buried_ok", 1)
     cmd("stop", 8)
 log = "".join(out)
+for x in out:
+    if any(k in x for k in ("Tester", "PT ", "Unknown", "Incorrect", "Expected", "<--", "graves", "Graves")): print("LOG " + x.strip()[:220])
 bad = [x.strip()[:300] for x in out if ("Mixin" in x and ("ERROR" in x or "failed" in x or "conflict" in x)) or "has crashed" in x or "Exception" in x or x.lstrip().startswith("- ") or "requires" in x or "Replace mod" in x][:30]
 print("PLAYERTEST " + json.dumps({"mc": mc, "jar": os.path.basename(jar), "fabric_api": fa["version_number"], "started": started,
       "player_joined": "Tester joined the game" in log, "alive_after_death": "PT alive" in log,

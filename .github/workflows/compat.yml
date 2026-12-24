@@ -11,7 +11,10 @@ on:
         description: slugs to leave out
         default: ""
       local:
-        description: set to 1 to test tools/compat/local instead
+        description: set to 1 to test tools/compat/local instead, or "builds" for the builds branch
+        default: ""
+      only:
+        description: with local=builds, only jars whose name contains this
         default: ""
 jobs:
   plan:
@@ -37,7 +40,7 @@ jobs:
         run: |
           git fetch --depth 1 origin builds
           rm -f tools/compat/local/*
-          for f in $(git ls-tree --name-only FETCH_HEAD | grep '\.jar$'); do git show "FETCH_HEAD:$f" > "tools/compat/local/$f"; done
+          for f in $(git ls-tree --name-only FETCH_HEAD | grep '\.jar$' | grep -F -- "${{ inputs.only }}"); do git show "FETCH_HEAD:$f" > "tools/compat/local/$f"; done
       - name: Run
         run: |
           t=${{ matrix.t }}; mkdir work && cd work

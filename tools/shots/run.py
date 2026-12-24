@@ -58,6 +58,7 @@ def shot(name):
     cmd("tellraw Watcher {\"text\":\"[SHOT] " + name + "\"}", 3)
 def die(name, x, z, facing):
     cmd(f"player {name} spawn at {x} -60 {z} facing {facing} 0", 4)
+    cmd(f"gamemode survival {name}", 1)
     cmd(f"give {name} minecraft:diamond_sword", 0.5)
     cmd(f"give {name} minecraft:iron_chestplate", 0.5)
     cmd(f"effect give {name} minecraft:instant_damage 1 20", 4)

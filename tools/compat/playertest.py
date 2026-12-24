@@ -35,6 +35,7 @@ def cmd(c, wait=0.6):
 if started:
     Y = "5" if mc.startswith(("1.16", "1.17")) else "-60"
     cmd("player Tester spawn at 0 " + Y + " 0", 6)
+    cmd("gamemode survival Tester", 1)
     cmd("give Tester minecraft:diamond 5", 1)
     cmd("effect give Tester minecraft:instant_damage 1 20", 5)
     cmd("say PT alive", 2)
@@ -46,6 +47,7 @@ if started:
     conf(deathMarker=1, buryCorpseOnly=True)
     cmd("graves reload", 2)
     cmd("player Tester2 spawn at 10 " + Y + " 0", 6)
+    cmd("gamemode survival Tester2", 1)
     cmd("give Tester2 minecraft:diamond 5", 1)
     cmd("effect give Tester2 minecraft:instant_damage 1 20", 5)
     cmd(f"execute if block 10 {Y} 0 alexs_graves:corpse_grave[buried=true] run say PT buried_ok", 1)

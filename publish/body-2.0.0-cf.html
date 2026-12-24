@@ -154,46 +154,197 @@
 </ul>
 <h2>Settings</h2>
 <p>Everything can be changed in game: open the settings from <strong>Mod Menu</strong> (Fabric, Quilt), the <strong>Config</strong> button in the Mods list (Forge, NeoForge), or the graves menu. On a server, admins change them from the graves menu for everyone. They're also saved in <code>config/alexs_graves.json</code>.</p>
-<p><strong>Graves tab</strong>
-| Setting | What it does | Default |
-|---|---|---|
-| Graves | Turn graves on or off | On |
-| Place on ground | Move graves down to the ground when you die in the air | On |
-| Exact XP back | Get back your exact XP instead of what vanilla would drop | Off |
-| Death message | Tell players where their grave is when they die | On |
-| Players can teleport | Players can teleport to their own graves (admins always can) | Off |
-| Name above graves | Show the owner's name and status above graves | On |
-| Drop items on expire | When a grave expires, drop its items (on) or delete them (off) | On |
-| Nearest safe spot | Put the grave on the last safe ground you stood on instead of in lava or over the void | Off |
-| Lose items: lava/void | Dying in lava, fire or the void makes no grave, like vanilla | Off |
-| Protection (min) | Minutes only the owner can open a grave. 0 = open right away | 30 |
-| Expires (min) | Minutes before a grave expires. 0 = never | 0 |
-| Max graves | Most graves one player can have. 0 = no limit | 0 |
-| History size | How many past deaths are kept per player | 50 |
-| 3D models | 3D or classic flat models (only changes your own game) | On |
-| Random style | Pick a random grave style each death | On |
-| Dimension themes | Nether styles in the Nether, End styles in the End, sky styles in the Aether | Off |
-| Blood &amp; gore | Full, mild (no gory styles) or off (no blood at all) | Full |
-| Random placers: work in survival | Random placers also work in survival | Off |
-| Random placers: no repeats | Go through every model once before repeating one | On |</p>
-<p><strong>Corpses tab</strong>
-| Setting | What it does | Default |
-|---|---|---|
-| Death marker | Grave, Corpse only, or Grave + corpse | Grave |
-| Corpse size | Small, normal or large | Large |
-| Bury: grave + corpse | With Grave + corpse, bury the body under a dirt mound | Off |
-| Bury: corpse only | With Corpse only, bury the body under a dirt mound | Off |</p>
-<p><strong>Coffins tab</strong>
-| Setting | What it does | Default |
-|---|---|---|
-| Sleep in coffins | Sneak + empty hand on a coffin to lie down in it | On |
-| Skips the night | Sleeping in a coffin skips the night like a bed | On |
-| Sets spawn point | Sleeping in a coffin sets your spawn there | On |
-| Vampire mode | Sleep in coffins during the day instead, and wake up at nightfall | Off |
-| Lid must be open | Slide the lid off before you can lie down | Off |
-| Lid closes on you | The lid closes over you while you sleep | On |
-| Sleep in | All coffins, only wooden ones, or only stone sarcophagi | All |
-| Any wood or stone | Craft coffins from any wood or stone block, modded too | On |</p>
+<p><strong>Graves tab</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Graves</td>
+<td>Turn graves on or off</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Place on ground</td>
+<td>Move graves down to the ground when you die in the air</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Exact XP back</td>
+<td>Get back your exact XP instead of what vanilla would drop</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Death message</td>
+<td>Tell players where their grave is when they die</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Players can teleport</td>
+<td>Players can teleport to their own graves (admins always can)</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Name above graves</td>
+<td>Show the owner's name and status above graves</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Drop items on expire</td>
+<td>When a grave expires, drop its items (on) or delete them (off)</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Nearest safe spot</td>
+<td>Put the grave on the last safe ground you stood on instead of in lava or over the void</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Lose items: lava/void</td>
+<td>Dying in lava, fire or the void makes no grave, like vanilla</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Protection (min)</td>
+<td>Minutes only the owner can open a grave. 0 = open right away</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Expires (min)</td>
+<td>Minutes before a grave expires. 0 = never</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Max graves</td>
+<td>Most graves one player can have. 0 = no limit</td>
+<td>0</td>
+</tr>
+<tr>
+<td>History size</td>
+<td>How many past deaths are kept per player</td>
+<td>50</td>
+</tr>
+<tr>
+<td>3D models</td>
+<td>3D or classic flat models (only changes your own game)</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Random style</td>
+<td>Pick a random grave style each death</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Dimension themes</td>
+<td>Nether styles in the Nether, End styles in the End, sky styles in the Aether</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Blood &amp; gore</td>
+<td>Full, mild (no gory styles) or off (no blood at all)</td>
+<td>Full</td>
+</tr>
+<tr>
+<td>Random placers: work in survival</td>
+<td>Random placers also work in survival</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Random placers: no repeats</td>
+<td>Go through every model once before repeating one</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Corpses tab</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Death marker</td>
+<td>Grave, Corpse only, or Grave + corpse</td>
+<td>Grave</td>
+</tr>
+<tr>
+<td>Corpse size</td>
+<td>Small, normal or large</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Bury: grave + corpse</td>
+<td>With Grave + corpse, bury the body under a dirt mound</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Bury: corpse only</td>
+<td>With Corpse only, bury the body under a dirt mound</td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Coffins tab</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sleep in coffins</td>
+<td>Sneak + empty hand on a coffin to lie down in it</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Skips the night</td>
+<td>Sleeping in a coffin skips the night like a bed</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Sets spawn point</td>
+<td>Sleeping in a coffin sets your spawn there</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Vampire mode</td>
+<td>Sleep in coffins during the day instead, and wake up at nightfall</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Lid must be open</td>
+<td>Slide the lid off before you can lie down</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Lid closes on you</td>
+<td>The lid closes over you while you sleep</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Sleep in</td>
+<td>All coffins, only wooden ones, or only stone sarcophagi</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Any wood or stone</td>
+<td>Craft coffins from any wood or stone block, modded too</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Lists</strong> (in the settings screen or the config file): items that never go into graves, dimensions with no graves, grave styles nobody can get, coffins nobody can sleep in, and blocks that can't become coffins.</p>
 <h2>Commands</h2>
 <ul>

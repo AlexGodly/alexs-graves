@@ -87,6 +87,7 @@ Look inside a grave to see your items laid out like your inventory. Click an ite
 Everything can be changed in game: open the settings from **Mod Menu** (Fabric, Quilt), the **Config** button in the Mods list (Forge, NeoForge), or the graves menu. On a server, admins change them from the graves menu for everyone. They're also saved in `config/alexs_graves.json`.
 
 **Graves tab**
+
 | Setting | What it does | Default |
 |---|---|---|
 | Graves | Turn graves on or off | On |
@@ -110,6 +111,7 @@ Everything can be changed in game: open the settings from **Mod Menu** (Fabric, 
 | Random placers: no repeats | Go through every model once before repeating one | On |
 
 **Corpses tab**
+
 | Setting | What it does | Default |
 |---|---|---|
 | Death marker | Grave, Corpse only, or Grave + corpse | Grave |
@@ -118,6 +120,7 @@ Everything can be changed in game: open the settings from **Mod Menu** (Fabric, 
 | Bury: corpse only | With Corpse only, bury the body under a dirt mound | Off |
 
 **Coffins tab**
+
 | Setting | What it does | Default |
 |---|---|---|
 | Sleep in coffins | Sneak + empty hand on a coffin to lie down in it | On |

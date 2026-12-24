@@ -66,3 +66,14 @@ java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
 }
+
+// Test runs only (-PwithShots): a helper that takes screenshots on cue. Never part of a release.
+if (project.hasProperty('withShots')) {
+    sourceSets.main.java.srcDir '../tools/shots/java'
+    processResources {
+        inputs.property 'withShots', true
+        filesMatching('fabric.mod.json') {
+            filter { it.replace('"com.alexgodly.graves.fabric.GravesFabricClient"', '"com.alexgodly.graves.fabric.GravesFabricClient", "com.alexgodly.graves.fabric.ShotHelper"') }
+        }
+    }
+}

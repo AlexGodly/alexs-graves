@@ -78,7 +78,7 @@ public class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity> {
                 ps.pushPose();
                 ps.translate(0.5, 0, 0.5);
                 ps.mulPose(Axis.YP.rotationDegrees(s.corpseYRot));
-                ps.translate(0, 0.25 * k, 0.5 - 0.13 - 0.5 * k);
+                ps.translate(0, 0.25 * k, 0.5 - 0.3 - 0.5 * k);
                 ps.mulPose(Axis.XP.rotationDegrees(90f));
                 ps.scale(-k, -k, k);
                 out.submitModel(model, new PosedModel.Pose(0, 0, false, false), ps, s.skin, s.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, 0, null);

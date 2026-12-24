@@ -86,7 +86,7 @@ public class GraveRenderer extends TileEntityRenderer<GraveBlockEntity> {
         ps.pushPose();
         ps.translate(0.5, 0, 0.5);
         ps.mulPose(Vector3f.YP.rotationDegrees(-f.getOpposite().toYRot()));
-        ps.translate(0, 0.25 * k, 0.5 - 0.13 - 0.5 * k);
+        ps.translate(0, 0.25 * k, 0.5 - 0.3 - 0.5 * k);
         ps.mulPose(Vector3f.XP.rotationDegrees(90f));
         ps.scale(-k, -k, k);
         model.rightArm.zRot = 0.08f;

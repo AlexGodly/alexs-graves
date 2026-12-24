@@ -60,26 +60,26 @@ def die(name, x, z, facing):
     cmd(f"player {name} spawn at {x} -60 {z} facing {facing} 0", 4)
     cmd(f"give {name} minecraft:diamond_sword", 0.5)
     cmd(f"give {name} minecraft:iron_chestplate", 0.5)
-    cmd(f"kill {name}", 3)
+    cmd(f"effect give {name} minecraft:instant_damage 1 20", 4)
 # 1. grave + corpse next to it
-die("Steve", 0, 0, 0)
+die("steve", 0, 0, 0)
 cmd("tp Watcher 3.5 -58.3 3.5 135 25", 4)
 shot("grave_and_corpse")
 cmd("tp Watcher 0.5 -56.5 0.5 0 89", 3)
 shot("grave_and_corpse_top")
 # 2. grave + buried corpse
 conf(deathMarker=2, buryCorpseWithGrave=True, corpseSize=1); cmd("graves reload", 1)
-die("Digger", 10, 0, 0)
+die("digger", 10, 0, 0)
 cmd("tp Watcher 13.5 -58.3 3.5 135 25", 4)
 shot("grave_and_buried_corpse")
 # 3. corpse only
 conf(deathMarker=1, corpseSize=1); cmd("graves reload", 1)
-die("Lonely", 20, 0, 90)
+die("lonely", 20, 0, 90)
 cmd("tp Watcher 23.5 -58.3 3.5 135 30", 4)
 shot("corpse_only")
 # 4. corpse only, buried
 conf(deathMarker=1, buryCorpseOnly=True, corpseSize=1); cmd("graves reload", 1)
-die("Buried", 30, 0, 90)
+die("buried", 30, 0, 90)
 cmd("tp Watcher 33.5 -58.3 3.5 135 30", 4)
 shot("corpse_only_buried")
 # 5. Steve and Alex corpses in every pose, the old pink and black bug lives here

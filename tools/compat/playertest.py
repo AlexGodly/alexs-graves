@@ -12,7 +12,7 @@ def mr(slug):
     return v[0]
 s = "srv"; shutil.rmtree(s, ignore_errors=True); os.makedirs(s + "/mods")
 open(s + "/eula.txt", "w").write("eula=true\n")
-open(s + "/server.properties", "w").write("online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nview-distance=3\nsimulation-distance=3\nspawn-protection=0\n")
+open(s + "/server.properties", "w").write("online-mode=false\nlevel-type=" + ("flat" if mc.startswith(("1.16", "1.17", "1.18")) else "minecraft\\:flat") + "\ngenerate-structures=false\nview-distance=3\nsimulation-distance=3\nspawn-protection=0\n")
 l = j("https://meta.fabricmc.net/v2/versions/loader")[0]["version"]; i = j("https://meta.fabricmc.net/v2/versions/installer")[0]["version"]
 get(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{l}/{i}/server/jar", s + "/server.jar")
 fa = mr("fabric-api"); get(fa["files"][0]["url"], s + "/mods/fabric-api.jar")
@@ -33,7 +33,8 @@ def cmd(c, wait=0.6):
     if p.poll() is None: p.stdin.write(c + "\n"); p.stdin.flush()
     time.sleep(wait)
 if started:
-    Y = "5" if mc.startswith(("1.16", "1.17")) else "-60"
+    Y = "4" if mc.startswith(("1.16", "1.17")) else "-60"
+    cmd("forceload add -16 -16 31 16", 2)
     cmd("player Tester spawn at 0 " + Y + " 0", 6)
     cmd("gamemode survival Tester", 1)
     cmd("give Tester minecraft:diamond 5", 1)

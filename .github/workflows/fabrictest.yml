@@ -1,0 +1,39 @@
+name: fabrictest
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        default: "1.16.5 1.17.1 1.18.2 1.19.2 1.19.4 1.20.1 1.20.2 1.20.4 1.20.6 1.21.1 1.21.3 1.21.4 1.21.5 1.21.8 1.21.10 1.21.11 26.1.2 26.2 26.3 26.4.1"
+      version:
+        default: "2.0.0"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix=$(echo '${{ inputs.versions }}' | jq -R -c 'split(" ") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        mc: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: j
+        run: |
+          case "${{ matrix.mc }}" in
+            26.*) echo "java=25" >> "$GITHUB_OUTPUT" ;;
+            1.20.6|1.21*) echo "java=21" >> "$GITHUB_OUTPUT" ;;
+            *) echo "java=17" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '${{ steps.j.outputs.java }}' }
+      - run: |
+          git fetch --depth 1 origin builds
+          git show "FETCH_HEAD:alexs-graves-${{ inputs.version }}+fabric-${{ matrix.mc }}.jar" > graves.jar
+          mkdir w && cd w && python3 ../tools/compat/playertest.py ${{ matrix.mc }} ../graves.jar | grep PLAYERTEST

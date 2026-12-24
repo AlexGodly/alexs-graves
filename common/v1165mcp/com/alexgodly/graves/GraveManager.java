@@ -401,7 +401,7 @@ public final class GraveManager {
         g.state = GraveRecord.State.WAITING;
         placeMarkers(level, g, pos, facing);
         data.setDirty();
-        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundCategory.BLOCKS, 1f, 0.8f);
+        level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundCategory.BLOCKS, 0.6f, 0.6f);
         if (!p.getUUID().equals(g.owner)) {
             tell(server, g.owner, prefix().append(new net.minecraft.util.text.StringTextComponent(p.getGameProfile().getName() + " put your " + (g.marker == 1 ? "corpse" : "grave") + " down at ").withStyle(TextFormatting.YELLOW))
                     .append(coords(g)).append(gray(" (" + dimName(g.dimension) + ").")));

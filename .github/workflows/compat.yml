@@ -32,6 +32,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '${{ inputs.java }}' }
+      - name: Jars from the builds branch
+        if: inputs.local == 'builds'
+        run: |
+          git fetch --depth 1 origin builds
+          rm -f tools/compat/local/*
+          for f in $(git ls-tree --name-only FETCH_HEAD | grep '\.jar$'); do git show "FETCH_HEAD:$f" > "tools/compat/local/$f"; done
       - name: Run
         run: |
           t=${{ matrix.t }}; mkdir work && cd work

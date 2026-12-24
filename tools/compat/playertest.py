@@ -18,6 +18,12 @@ get(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{l}/{i}/server/jar", s +
 fa = mr("fabric-api"); get(fa["files"][0]["url"], s + "/mods/fabric-api.jar")
 get(mr("carpet")["files"][0]["url"], s + "/mods/carpet.jar")
 shutil.copy(jar, s + "/mods/graves.jar")
+os.makedirs(s + "/config", exist_ok=True)
+def conf(**kw):
+    c = {"configVersion": 3, "protectionMinutes": 30}
+    c.update(kw)
+    json.dump(c, open(s + "/config/alexs_graves.json", "w"))
+conf(deathMarker=2)
 p = subprocess.Popen(["java", "-Xmx3G", "-jar", "server.jar", "nogui"], cwd=s, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
 out = []; threading.Thread(target=lambda: [out.append(x) for x in p.stdout], daemon=True).start()
 t = time.time()
@@ -27,12 +33,25 @@ def cmd(c, wait=0.6):
     if p.poll() is None: p.stdin.write(c + "\n"); p.stdin.flush()
     time.sleep(wait)
 if started:
-    cmd("player Tester spawn at 0 " + ("5" if mc.startswith(("1.16", "1.17")) else "-60") + " 0", 6)
+    Y = "5" if mc.startswith(("1.16", "1.17")) else "-60"
+    cmd("player Tester spawn at 0 " + Y + " 0", 6)
     cmd("give Tester minecraft:diamond 5", 1)
     cmd("kill Tester", 4)
     cmd("say PT alive", 2)
+    # grave + corpse: the grave where the player died, the corpse on a side next to it
+    cmd(f"execute if block 0 {Y} 0 alexs_graves:grave run say PT grave_ok", 1)
+    for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        cmd(f"execute if block {x} {Y} {z} alexs_graves:corpse_grave[buried=false] run say PT corpse_ok", 0.5)
+    # corpse only, buried
+    conf(deathMarker=1, buryCorpseOnly=True)
+    cmd("graves reload", 2)
+    cmd("player Tester2 spawn at 10 " + Y + " 0", 6)
+    cmd("give Tester2 minecraft:diamond 5", 1)
+    cmd("kill Tester2", 4)
+    cmd(f"execute if block 10 {Y} 0 alexs_graves:corpse_grave[buried=true] run say PT buried_ok", 1)
     cmd("stop", 8)
 log = "".join(out)
 bad = [x.strip()[:300] for x in out if ("Mixin" in x and ("ERROR" in x or "failed" in x or "conflict" in x)) or "has crashed" in x or "Exception" in x or x.lstrip().startswith("- ") or "requires" in x or "Replace mod" in x][:30]
 print("PLAYERTEST " + json.dumps({"mc": mc, "jar": os.path.basename(jar), "fabric_api": fa["version_number"], "started": started,
-      "player_joined": "Tester joined the game" in log, "alive_after_death": "PT alive" in log, "problems": bad}))
+      "player_joined": "Tester joined the game" in log, "alive_after_death": "PT alive" in log,
+      "grave": "PT grave_ok" in log, "corpse_next_to_grave": "PT corpse_ok" in log, "buried_corpse": "PT buried_ok" in log, "problems": bad}))

@@ -401,7 +401,7 @@ public final class GraveManager {
         g.state = GraveRecord.State.WAITING;
         placeMarkers(level, g, pos, facing);
         data.setDirty();
-        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1f, 0.8f);
+        level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.6f, 0.6f);
         if (!p.getUUID().equals(g.owner)) {
             tell(server, g.owner, prefix().append(Component.literal(p.getGameProfile().getName() + " put your " + (g.marker == 1 ? "corpse" : "grave") + " down at ").withStyle(ChatFormatting.YELLOW))
                     .append(coords(g)).append(gray(" (" + dimName(g.dimension) + ").")));

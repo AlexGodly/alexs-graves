@@ -68,7 +68,8 @@ public class SealedGraveItem extends Item {
         World level = ctx.getLevel();
         if (!level.isClientSide && ctx.getPlayer() instanceof ServerPlayerEntity sp) {
             net.minecraft.util.math.BlockPos pos = ctx.getClickedPos();
-            if (!level.getBlockState(pos).canBeReplaced()) pos = pos.relative(ctx.getClickedFace());
+            var here = level.getBlockState(pos);
+            if (!here.getMaterial().isReplaceable()) pos = pos.relative(ctx.getClickedFace());
             if (GraveManager.placeCarried(sp, data(ctx.getItemInHand()).getInt("grave"), pos, ctx.getHorizontalDirection().getOpposite())) {
                 ctx.getItemInHand().shrink(1);
             }
